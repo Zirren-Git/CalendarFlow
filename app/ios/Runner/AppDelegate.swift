@@ -1,5 +1,6 @@
 import UIKit
 import Flutter
+import workmanager_apple
 
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate {
@@ -9,6 +10,12 @@ import Flutter
   ) -> Bool {
     if #available(iOS 10.0, *) {
       UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
+    }
+
+    // Background tasks run in a separate Flutter engine. Register the same
+    // plugins there so preferences and the local database are available.
+    WorkmanagerPlugin.setPluginRegistrantCallback { registry in
+      GeneratedPluginRegistrant.register(with: registry)
     }
 
     GeneratedPluginRegistrant.register(with: self)

@@ -267,6 +267,27 @@ class FlowSettingsMapper extends ClassMapperBase<FlowSettings> {
     opt: true,
     def: CalendarView.list,
   );
+  static bool _$gtcEnabled(FlowSettings v) => v.gtcEnabled;
+  static const Field<FlowSettings, bool> _f$gtcEnabled = Field(
+    'gtcEnabled',
+    _$gtcEnabled,
+    opt: true,
+    def: false,
+  );
+  static String _$gtcClassCode(FlowSettings v) => v.gtcClassCode;
+  static const Field<FlowSettings, String> _f$gtcClassCode = Field(
+    'gtcClassCode',
+    _$gtcClassCode,
+    opt: true,
+    def: '',
+  );
+  static int _$gtcIntervalMinutes(FlowSettings v) => v.gtcIntervalMinutes;
+  static const Field<FlowSettings, int> _f$gtcIntervalMinutes = Field(
+    'gtcIntervalMinutes',
+    _$gtcIntervalMinutes,
+    opt: true,
+    def: 1440,
+  );
 
   @override
   final MappableFields<FlowSettings> fields = const {
@@ -280,6 +301,9 @@ class FlowSettingsMapper extends ClassMapperBase<FlowSettings> {
     #density: _f$density,
     #highContrast: _f$highContrast,
     #calendarView: _f$calendarView,
+    #gtcEnabled: _f$gtcEnabled,
+    #gtcClassCode: _f$gtcClassCode,
+    #gtcIntervalMinutes: _f$gtcIntervalMinutes,
   };
 
   static FlowSettings _instantiate(DecodingData data) {
@@ -294,6 +318,9 @@ class FlowSettingsMapper extends ClassMapperBase<FlowSettings> {
       density: data.dec(_f$density),
       highContrast: data.dec(_f$highContrast),
       calendarView: data.dec(_f$calendarView),
+      gtcEnabled: data.dec(_f$gtcEnabled),
+      gtcClassCode: data.dec(_f$gtcClassCode),
+      gtcIntervalMinutes: data.dec(_f$gtcIntervalMinutes),
     );
   }
 
@@ -376,6 +403,9 @@ abstract class FlowSettingsCopyWith<$R, $In extends FlowSettings, $Out>
     ThemeDensity? density,
     bool? highContrast,
     CalendarView? calendarView,
+    bool? gtcEnabled,
+    String? gtcClassCode,
+    int? gtcIntervalMinutes,
   });
   FlowSettingsCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -411,6 +441,9 @@ class _FlowSettingsCopyWithImpl<$R, $Out>
     ThemeDensity? density,
     bool? highContrast,
     CalendarView? calendarView,
+    bool? gtcEnabled,
+    String? gtcClassCode,
+    int? gtcIntervalMinutes,
   }) => $apply(
     FieldCopyWithData({
       if (locale != null) #locale: locale,
@@ -423,6 +456,9 @@ class _FlowSettingsCopyWithImpl<$R, $Out>
       if (density != null) #density: density,
       if (highContrast != null) #highContrast: highContrast,
       if (calendarView != null) #calendarView: calendarView,
+      if (gtcEnabled != null) #gtcEnabled: gtcEnabled,
+      if (gtcClassCode != null) #gtcClassCode: gtcClassCode,
+      if (gtcIntervalMinutes != null) #gtcIntervalMinutes: gtcIntervalMinutes,
     }),
   );
   @override
@@ -437,6 +473,12 @@ class _FlowSettingsCopyWithImpl<$R, $Out>
     density: data.get(#density, or: $value.density),
     highContrast: data.get(#highContrast, or: $value.highContrast),
     calendarView: data.get(#calendarView, or: $value.calendarView),
+    gtcEnabled: data.get(#gtcEnabled, or: $value.gtcEnabled),
+    gtcClassCode: data.get(#gtcClassCode, or: $value.gtcClassCode),
+    gtcIntervalMinutes: data.get(
+      #gtcIntervalMinutes,
+      or: $value.gtcIntervalMinutes,
+    ),
   );
 
   @override

@@ -1,9 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:args/args.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flow/cubits/alarm.dart';
 import 'package:flow/cubits/flow.dart';
+import 'package:flow/cubits/gtc.dart';
+import 'package:flow/api/storage/gtc/background.dart';
+import 'package:flow/api/storage/gtc/client.dart';
+import 'package:flow/api/storage/gtc/service.dart';
 import 'package:flow/api/storage/sources.dart';
 import 'package:flow/pages/alarm/countdown.dart';
 import 'package:flow/pages/alarm/page.dart';
@@ -63,6 +68,18 @@ Future<void> main(List<String> args) async {
   final sourcesService = SourcesService(settingsCubit);
   await sourcesService.setup();
 
+  final gtcService = GtcService(
+    sourcesService.local,
+    client: createGtcClient(),
+  );
+  final gtcCubit = GtcCubit(settingsCubit, gtcService);
+  try {
+    await initializeGtcBackgroundSync();
+  } catch (error) {
+    debugPrint('GTC background scheduling could not be initialized: $error');
+  }
+  unawaited(gtcCubit.initialize());
+
   await setup(settingsCubit, sourcesService, alarmCubit);
   FlutterNativeSplash.remove();
   runApp(
@@ -70,6 +87,7 @@ Future<void> main(List<String> args) async {
       providers: [
         BlocProvider.value(value: settingsCubit),
         BlocProvider.value(value: alarmCubit),
+        BlocProvider<GtcCubit>(create: (_) => gtcCubit, lazy: false),
       ],
       child: RepositoryProvider.value(
         value: sourcesService,
@@ -182,8 +200,32 @@ final GoRouter _router = GoRouter(
   ],
 );
 
-class FlowApp extends StatelessWidget {
+class FlowApp extends StatefulWidget {
   const FlowApp({super.key});
+
+  @override
+  State<FlowApp> createState() => _FlowAppState();
+}
+
+final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      context.read<GtcCubit>().handleResume();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

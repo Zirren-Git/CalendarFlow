@@ -5,10 +5,12 @@ import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flow_gtc/flow_gtc.dart';
 import 'package:material_leap/material_leap.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../api/storage/gtc/interval.dart';
 import '../api/storage/remote/model.dart';
 
 part 'settings.mapper.dart';
@@ -113,6 +115,12 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
   final bool highContrast;
   static const String calendarViewKey = 'calendarView';
   final CalendarView calendarView;
+  static const String gtcEnabledKey = 'gtcEnabled';
+  final bool gtcEnabled;
+  static const String gtcClassCodeKey = 'gtcClassCode';
+  final String gtcClassCode;
+  static const String gtcIntervalMinutesKey = 'gtcIntervalMinutes';
+  final int gtcIntervalMinutes;
 
   const FlowSettings({
     this.locale = '',
@@ -125,6 +133,9 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
     this.density = ThemeDensity.system,
     this.highContrast = false,
     this.calendarView = CalendarView.list,
+    this.gtcEnabled = false,
+    this.gtcClassCode = '',
+    this.gtcIntervalMinutes = 1440,
   });
 
   factory FlowSettings.fromPrefs(SharedPreferences prefs) => FlowSettings(
@@ -161,6 +172,13 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
     calendarView: CalendarView.values.byName(
       prefs.getString(calendarViewKey) ?? 'list',
     ),
+    gtcEnabled: prefs.getBool(gtcEnabledKey) ?? false,
+    gtcClassCode: _normalizedGtcClassCode(
+      prefs.getString(gtcClassCodeKey) ?? '',
+    ),
+    gtcIntervalMinutes: GtcInterval.normalize(
+      prefs.getInt(gtcIntervalMinutesKey) ?? GtcInterval.defaultMinutes,
+    ),
   );
   Future<void> saveThemeMode(SharedPreferences prefs) =>
       prefs.setString(themeModeKey, themeMode.name);
@@ -182,6 +200,12 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
       prefs.setBool(highContrastKey, highContrast);
   Future<void> saveCalendarView(SharedPreferences prefs) =>
       prefs.setString(calendarViewKey, calendarView.name);
+  Future<void> saveGtcEnabled(SharedPreferences prefs) =>
+      prefs.setBool(gtcEnabledKey, gtcEnabled);
+  Future<void> saveGtcClassCode(SharedPreferences prefs) =>
+      prefs.setString(gtcClassCodeKey, gtcClassCode);
+  Future<void> saveGtcIntervalMinutes(SharedPreferences prefs) =>
+      prefs.setInt(gtcIntervalMinutesKey, gtcIntervalMinutes);
 
   Future<void> save(SharedPreferences prefs) async {
     await saveThemeMode(prefs);
@@ -194,6 +218,9 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
     await saveDensity(prefs);
     await saveHighContrast(prefs);
     await saveCalendarView(prefs);
+    await saveGtcEnabled(prefs);
+    await saveGtcClassCode(prefs);
+    await saveGtcIntervalMinutes(prefs);
   }
 }
 
@@ -201,6 +228,11 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
 enum SyncMode { always, noMobile, manual }
 
 enum SyncStatus { synced, syncing, error }
+
+String _normalizedGtcClassCode(String value) {
+  final normalized = value.trim();
+  return isValidGtcClassCode(normalized) ? normalized : '';
+}
 
 class SettingsCubit extends Cubit<FlowSettings>
     with LeapSettingsBlocBaseMixin<FlowSettings> {
@@ -284,9 +316,39 @@ class SettingsCubit extends Cubit<FlowSettings>
     return _runSave(newState.saveCalendarView);
   }
 
+  Future<void> changeGtcEnabled(bool enabled) {
+    final newState = state.copyWith(gtcEnabled: enabled);
+    emit(newState);
+    return _runSave(newState.saveGtcEnabled);
+  }
+
+  Future<void> changeGtcClassCode(String classCode) async {
+    final normalized = _normalizedGtcClassCode(classCode);
+    if (normalized.isEmpty) {
+      throw ArgumentError.value(classCode, 'classCode', 'Invalid GTC class code.');
+    }
+    final newState = state.copyWith(gtcClassCode: normalized);
+    emit(newState);
+    await _runSave(newState.saveGtcClassCode);
+  }
+
+  Future<void> changeGtcIntervalMinutes(int minutes) {
+    final newState = state.copyWith(
+      gtcIntervalMinutes: GtcInterval.normalize(minutes),
+    );
+    emit(newState);
+    return _runSave(newState.saveGtcIntervalMinutes);
+  }
+
   Future<void> importSettings(String data) {
-    final settings = FlowSettingsMapper.fromJson(data)
-        .copyWith(remotes: state.remotes);
+    final decoded = FlowSettingsMapper.fromJson(data);
+    final settings = decoded.copyWith(
+      remotes: state.remotes,
+      gtcClassCode: _normalizedGtcClassCode(decoded.gtcClassCode),
+      gtcIntervalMinutes: GtcInterval.normalize(
+        decoded.gtcIntervalMinutes,
+      ),
+    );
     emit(settings);
     return _runSave(settings.save);
   }

@@ -19,6 +19,7 @@ void main() {
     );
     final databasePath = '${tempDirectory.path}/flow.db';
     final id = Uint8List.fromList(List<int>.generate(16, (index) => index));
+    DatabaseService? service;
 
     try {
       final oldDatabase = await databaseFactoryFfi.openDatabase(
@@ -89,9 +90,8 @@ void main() {
         ),
       );
 
-      final service = DatabaseService(openMigratedDatabase);
+      service = DatabaseService(openMigratedDatabase);
       await service.setup('flow');
-      addTearDown(service.db.close);
 
       expect(await service.getVersion(), databaseVersion);
       final migrated = await service.calendarItem.getCalendarItem(id);
@@ -102,7 +102,15 @@ void main() {
       expect(recurrence.interval, 2);
       expect(recurrence.count, 3);
       expect(recurrence.weeklyWeekdays, [DateTime.monday]);
+
+      final tables = await service.db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table'",
+      );
+      final tableNames = tables.map((row) => row['name']).toSet();
+      expect(tableNames, contains('calendarItemSources'));
+      expect(tableNames, contains('sourceSyncStates'));
     } finally {
+      await service?.db.close();
       await tempDirectory.delete(recursive: true);
     }
   });

@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        projects: [app, api, tools]
+        projects: [app, api, tools, packages/gtc, proxy]
     defaults:
       run:
         working-directory: ${{ matrix.projects }}
@@ -49,10 +49,10 @@ jobs:
       - name: Analyze project source
         run: flutter analyze --fatal-infos
       - name: Run build_runner
-        if: matrix.projects != 'tools'
+        if: matrix.projects == 'app' || matrix.projects == 'api'
         run: dart run build_runner build --delete-conflicting-outputs
       - name: Run format for generated files
-        if: matrix.projects != 'tools'
+        if: matrix.projects == 'app' || matrix.projects == 'api'
         run: dart format .
       - name: Test for git changes
         run: git diff --exit-code
@@ -60,5 +60,69 @@ jobs:
         if: matrix.projects == 'app'
         run: flutter test
       - name: Run Dart tests
-        if: matrix.projects == 'api'
+        if: matrix.projects == 'api' || matrix.projects == 'packages/gtc' || matrix.projects == 'proxy'
         run: dart test
+
+  proxy-container:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: ⬆️ Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build GTC proxy image
+        run: docker build --file proxy/Dockerfile --tag flow-gtc-proxy:test .
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Start GTC proxy
+        run: |
+          docker run --detach --name flow-gtc-proxy-test --publish 18080:8080 flow-gtc-proxy:test
+      - name: Wait for proxy health
+        run: |
+          for attempt in {1..30}; do
+            status="$(docker inspect --format='{{.State.Health.Status}}' flow-gtc-proxy-test 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs flow-gtc-proxy-test
+          docker inspect flow-gtc-proxy-test
+          exit 1
+      - name: Stop GTC proxy
+        if: always()
+        run: docker rm --force flow-gtc-proxy-test || true
+      - name: Verify Compose and nginx routing
+        run: |
+          docker compose up --detach --build gtc-proxy
+          proxy_id="$(docker compose ps --quiet gtc-proxy)"
+          network="$(docker inspect "$proxy_id" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}')"
+          docker run --detach \
+            --name flow-nginx-test \
+            --network "$network" \
+            --ip 172.29.240.2 \
+            --publish 13000:80 \
+            --volume "$PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            nginx:1-alpine
+          for attempt in {1..30}; do
+            if curl --silent --output /dev/null http://127.0.0.1:13000/; then
+              break
+            fi
+            if [ "$attempt" = "30" ]; then
+              docker logs flow-nginx-test
+              exit 1
+            fi
+            sleep 1
+          done
+          status="$(curl --silent --show-error --output /tmp/gtc-route.json --write-out '%{http_code}' 'http://127.0.0.1:13000/api/gtc/schedules/invalid!')"
+          if [ "$status" != "400" ]; then
+            cat /tmp/gtc-route.json
+            exit 1
+          fi
+          grep --quiet '"code":"invalid_class_code"' /tmp/gtc-route.json
+      - name: Stop Compose routing test
+        if: always()
+        run: |
+          docker rm --force flow-nginx-test || true
+          docker compose down --remove-orphans

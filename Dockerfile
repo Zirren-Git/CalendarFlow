@@ -38,3 +38,4 @@ EXPOSE 80
 
 # Copy build/web in container to /app/
 COPY --from=builder /flutter_app/app/build/web /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf

@@ -24,6 +24,7 @@ import 'package:flow_api/services/source.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 import '../models/event/database.dart';
+import '../models/event/item/provenance.dart';
 import '../models/note/item.dart';
 import '../models/resource/database.dart';
 import '../models/user/database.dart';
@@ -37,7 +38,7 @@ typedef DatabaseFactory = Future<Database> Function({
   FutureOr<void> Function(Database, int)? onCreate,
 });
 
-const databaseVersion = 5;
+const databaseVersion = 6;
 
 class DatabaseService extends SourceService {
   late final Database db;
@@ -102,6 +103,11 @@ class DatabaseService extends SourceService {
   @override
   final GroupLabelDatabaseConnector groupLabel = GroupLabelDatabaseConnector();
 
+  // Provenance for source-managed records in the editable local calendar.
+  final CalendarItemSourceConnector calendarItemSource =
+      CalendarItemSourceConnector();
+  final SourceSyncStateConnector sourceSyncState = SourceSyncStateConnector();
+
   final DatabaseFactory databaseFactory;
 
   DatabaseService(this.databaseFactory);
@@ -113,13 +119,17 @@ class DatabaseService extends SourceService {
       onUpgrade: _onUpgrade,
       onCreate: _onCreate,
     );
-    db.execute("PRAGMA foreign_keys = ON");
+    await db.execute("PRAGMA foreign_keys = ON");
     for (final table in tables) {
       table.opened(db);
     }
   }
 
-  List<TableService> get tables => [...models.cast<TableService>()];
+  List<TableService> get tables => [
+    ...models.cast<TableService>(),
+    calendarItemSource,
+    sourceSyncState,
+  ];
 
   FutureOr<void> _onCreate(Database db, int version) async {
     for (var table in tables) {

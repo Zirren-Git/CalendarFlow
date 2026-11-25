@@ -125,6 +125,11 @@ jobs:
         run: |
           dart run tools/check_android_page_sizes.dart \
             "app/build/app/outputs/bundle/${BUILD_FLAVOR}Release/app-${BUILD_FLAVOR}-release.aab"
+      - name: Archive Play bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: aab-build
+          path: app/build/app/outputs/bundle/${{ env.BUILD_FLAVOR }}Release/app-${{ env.BUILD_FLAVOR }}-release.aab
       - name: Analyze Android arm64 size
         run: |
           flutter build apk -v --release --flavor "$BUILD_FLAVOR" --target-platform android-arm64 --split-per-abi --analyze-size --code-size-directory=build/size-analysis/android-arm64
@@ -683,6 +688,17 @@ jobs:
           name: apk-build
       - uses: actions/download-artifact@v8
         with:
+          name: aab-build
+      - name: Normalize Android bundle
+        run: |
+          bundle="$(find . -type f -name 'app-*-release.aab' -print -quit)"
+          if [[ -z "$bundle" ]]; then
+            echo "The Android bundle artifact is missing." >&2
+            exit 1
+          fi
+          cp "$bundle" linwood-flow-android.aab
+      - uses: actions/download-artifact@v8
+        with:
           name: apk-arm-build
       - uses: actions/download-artifact@v8
         with:
@@ -793,6 +809,7 @@ jobs:
             linwood-flow-macos.zip
             linwood-flow-macos.dmg
             linwood-flow-android.apk
+            linwood-flow-android.aab
             linwood-flow-android-arm.apk
             linwood-flow-android-arm64.apk
             linwood-flow-android-x86_64.apk
@@ -829,6 +846,7 @@ jobs:
             linwood-flow-macos.zip
             linwood-flow-macos.dmg
             linwood-flow-android.apk
+            linwood-flow-android.aab
             linwood-flow-android-arm.apk
             linwood-flow-android-arm64.apk
             linwood-flow-android-x86_64.apk
@@ -863,6 +881,7 @@ jobs:
             linwood-flow-macos.zip
             linwood-flow-macos.dmg
             linwood-flow-android.apk
+            linwood-flow-android.aab
             linwood-flow-android-arm.apk
             linwood-flow-android-arm64.apk
             linwood-flow-android-x86_64.apk

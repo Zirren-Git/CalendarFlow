@@ -30,6 +30,67 @@ void main() {
     expect(restored.state.calendarView, CalendarView.week);
   });
 
+  test('GTC settings survive cubit recreation', () async {
+    final preferences = await SharedPreferences.getInstance();
+    final cubit = SettingsCubit(preferences);
+
+    expect(cubit.state.gtcEnabled, isFalse);
+    expect(cubit.state.gtcClassCode, isEmpty);
+    expect(cubit.state.gtcIntervalMinutes, 1440);
+
+    await cubit.changeGtcEnabled(true);
+    await cubit.changeGtcClassCode('T1b');
+    await cubit.changeGtcIntervalMinutes(90);
+    await cubit.close();
+
+    final restored = SettingsCubit(await SharedPreferences.getInstance());
+    addTearDown(restored.close);
+    expect(restored.state.gtcEnabled, isTrue);
+    expect(restored.state.gtcClassCode, 'T1b');
+    expect(restored.state.gtcIntervalMinutes, 90);
+  });
+
+  test('persisted and imported GTC settings are normalized', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'gtcClassCode': '  Söder  ',
+      'gtcIntervalMinutes': 1,
+    });
+    final cubit = SettingsCubit(await SharedPreferences.getInstance());
+    addTearDown(cubit.close);
+
+    expect(cubit.state.gtcClassCode, 'Söder');
+    expect(cubit.state.gtcIntervalMinutes, 60);
+
+    await cubit.importSettings(
+      const FlowSettings(
+        gtcClassCode: '  T1b  ',
+        gtcIntervalMinutes: 0,
+      ).toJson(),
+    );
+    expect(cubit.state.gtcClassCode, 'T1b');
+    expect(cubit.state.gtcIntervalMinutes, 60);
+
+    await cubit.importSettings(
+      const FlowSettings(gtcClassCode: '../T1b').toJson(),
+    );
+    expect(cubit.state.gtcClassCode, isEmpty);
+    await expectLater(
+      cubit.changeGtcClassCode('../T1b'),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
+  test('GTC interval is normalized to the supported range', () async {
+    final cubit = SettingsCubit(await SharedPreferences.getInstance());
+    addTearDown(cubit.close);
+
+    await cubit.changeGtcIntervalMinutes(0);
+    expect(cubit.state.gtcIntervalMinutes, 60);
+
+    await cubit.changeGtcIntervalMinutes(10 * 365 * 24 * 60);
+    expect(cubit.state.gtcIntervalMinutes, 365 * 24 * 60);
+  });
+
   test('settings import preserves locally stored remote accounts', () async {
     final preferences = await SharedPreferences.getInstance();
     final cubit = SettingsCubit(preferences);

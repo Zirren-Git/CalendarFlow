@@ -121,4 +121,10 @@ Future<void> migrateDatabase(
     });
     await db.execute("PRAGMA foreign_keys=on");
   }
+
+  // Database version 6: provenance and scheduler state for imported items.
+  if (oldVersion < 6) {
+    await service.calendarItemSource.create(db);
+    await service.sourceSyncState.create(db);
+  }
 }

@@ -10,11 +10,13 @@ import 'package:settings_leap/settings_leap.dart';
 
 import 'general.dart';
 import 'data.dart';
+import 'gtc.dart';
 import 'personalization.dart';
 
 final settingsTree = SettingsLeapTree<FlowSettings>({
   'general': generalSettingsPage,
   'data': dataSettingsPage,
+  'gtc': gtcSettingsPage,
   'personalization': personalizationSettingsPage,
 });
 

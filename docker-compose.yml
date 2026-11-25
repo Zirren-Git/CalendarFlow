@@ -3,6 +3,41 @@ services:
     build:
       context: .
     container_name: flow
-    #ports:
-    #  - "3000:80"
+    ports:
+      - "3000:80"
+    depends_on:
+      gtc-proxy:
+        condition: service_healthy
+    networks:
+      flow-internal:
+        ipv4_address: 172.29.240.2
     restart: always
+
+  gtc-proxy:
+    build:
+      context: .
+      dockerfile: proxy/Dockerfile
+    container_name: flow-gtc-proxy
+    environment:
+      PORT: "8080"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      TRUST_PROXY_HEADERS: "true"
+      TRUSTED_PROXY_ADDRESSES: "172.29.240.2"
+    expose:
+      - "8080"
+    networks:
+      flow-internal:
+        ipv4_address: 172.29.240.3
+    healthcheck:
+      test: ["CMD", "/app/gtc-proxy", "--health-check"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: always
+
+networks:
+  flow-internal:
+    ipam:
+      config:
+        - subnet: 172.29.240.0/24
