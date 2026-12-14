@@ -1,5 +1,6 @@
 import 'package:flow/api/storage/remote/model.dart';
 import 'package:flow/cubits/settings.dart';
+import 'package:flow/helpers/date.dart';
 import 'package:flow/pages/sources/dialog.dart';
 import 'package:flow/visualizer/storage.dart';
 import 'package:flow/visualizer/sync.dart';
@@ -78,7 +79,7 @@ class SourcesPage extends StatelessWidget {
                                   : l10n.lastSuccessfulSync(
                                       DateFormat.yMd(l10n.localeName)
                                           .add_Hm()
-                                          .format(lastSync),
+                                          .formatCapitalized(lastSync),
                                     ),
                             ),
                             const SizedBox(height: 16),

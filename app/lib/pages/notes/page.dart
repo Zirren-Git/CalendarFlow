@@ -69,7 +69,10 @@ class _NotesSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    return Container();
+    // Results are shown while the user types. An empty body here left the
+    // screen blank until the query was submitted, with no sign that typing had
+    // any effect at all.
+    return NotesBodyView(search: query, filter: filter, parent: parent);
   }
 }
 

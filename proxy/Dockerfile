@@ -2,6 +2,7 @@ FROM dart:3.13 AS build
 
 WORKDIR /app
 COPY packages/gtc /app/packages/gtc
+COPY packages/skola24 /app/packages/skola24
 COPY proxy /app/proxy
 
 WORKDIR /app/proxy

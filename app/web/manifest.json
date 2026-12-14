@@ -1,11 +1,11 @@
 {
-  "name": "Linwood Flow",
-  "short_name": "Linwood Flow",
+  "name": "Flux",
+  "short_name": "Flux",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#7c4dff",
   "theme_color": "#7c4dff",
-  "description": "Linwood Flow is a feature rich event and time management system",
+  "description": "Flux is a feature rich event and time management system",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

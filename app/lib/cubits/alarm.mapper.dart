@@ -59,6 +59,25 @@ class AlarmMapper extends ClassMapperBase<Alarm> {
     opt: true,
     def: true,
   );
+  static String? _$eventId(Alarm v) => v.eventId;
+  static const Field<Alarm, String> _f$eventId = Field(
+    'eventId',
+    _$eventId,
+    opt: true,
+  );
+  static int? _$offsetMinutes(Alarm v) => v.offsetMinutes;
+  static const Field<Alarm, int> _f$offsetMinutes = Field(
+    'offsetMinutes',
+    _$offsetMinutes,
+    opt: true,
+  );
+  static int _$snoozeMinutes(Alarm v) => v.snoozeMinutes;
+  static const Field<Alarm, int> _f$snoozeMinutes = Field(
+    'snoozeMinutes',
+    _$snoozeMinutes,
+    opt: true,
+    def: 10,
+  );
 
   @override
   final MappableFields<Alarm> fields = const {
@@ -68,6 +87,9 @@ class AlarmMapper extends ClassMapperBase<Alarm> {
     #title: _f$title,
     #description: _f$description,
     #isActive: _f$isActive,
+    #eventId: _f$eventId,
+    #offsetMinutes: _f$offsetMinutes,
+    #snoozeMinutes: _f$snoozeMinutes,
   };
 
   static Alarm _instantiate(DecodingData data) {
@@ -78,6 +100,9 @@ class AlarmMapper extends ClassMapperBase<Alarm> {
       title: data.dec(_f$title),
       description: data.dec(_f$description),
       isActive: data.dec(_f$isActive),
+      eventId: data.dec(_f$eventId),
+      offsetMinutes: data.dec(_f$offsetMinutes),
+      snoozeMinutes: data.dec(_f$snoozeMinutes),
     );
   }
 
@@ -134,6 +159,9 @@ abstract class AlarmCopyWith<$R, $In extends Alarm, $Out>
     String? title,
     String? description,
     bool? isActive,
+    String? eventId,
+    int? offsetMinutes,
+    int? snoozeMinutes,
   });
   AlarmCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -152,6 +180,9 @@ class _AlarmCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, Alarm, $Out>
     String? title,
     String? description,
     bool? isActive,
+    Object? eventId = $none,
+    Object? offsetMinutes = $none,
+    int? snoozeMinutes,
   }) => $apply(
     FieldCopyWithData({
       if (id != null) #id: id,
@@ -160,6 +191,9 @@ class _AlarmCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, Alarm, $Out>
       if (title != null) #title: title,
       if (description != null) #description: description,
       if (isActive != null) #isActive: isActive,
+      if (eventId != $none) #eventId: eventId,
+      if (offsetMinutes != $none) #offsetMinutes: offsetMinutes,
+      if (snoozeMinutes != null) #snoozeMinutes: snoozeMinutes,
     }),
   );
   @override
@@ -170,6 +204,9 @@ class _AlarmCopyWithImpl<$R, $Out> extends ClassCopyWithBase<$R, Alarm, $Out>
     title: data.get(#title, or: $value.title),
     description: data.get(#description, or: $value.description),
     isActive: data.get(#isActive, or: $value.isActive),
+    eventId: data.get(#eventId, or: $value.eventId),
+    offsetMinutes: data.get(#offsetMinutes, or: $value.offsetMinutes),
+    snoozeMinutes: data.get(#snoozeMinutes, or: $value.snoozeMinutes),
   );
 
   @override

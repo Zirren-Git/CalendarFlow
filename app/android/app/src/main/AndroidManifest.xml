@@ -46,9 +46,40 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
+        <!-- Home-screen widgets. One receiver serves every placed widget; each
+             instance remembers what the user chose for it in the configure
+             activity, so a user can place several and each shows its own thing.
+             The update broadcast is sent by the Flutter side whenever a
+             snapshot changes, and by the system on its own schedule. -->
+        <receiver
+            android:name="dev.flux.flow.widgets.FlowWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+        <!-- Shown when the user places a widget, which is the moment they say
+             what it should show. -->
+        <activity
+            android:name="dev.flux.flow.widgets.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/NormalTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
     </application>
     <!-- This is required for notifications, see
     https://pub.dev/packages/flutter_local_notifications#androidmanifestxml-setup -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Android 13 (API 33) and later will not show a notification at all until
+    this is granted at runtime. Declaring it here is what makes the system ask;
+    the app asks from the onboarding step and the settings page rather than
+    waiting until the first alarm is due, which is far too late for the user to
+    connect the two. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

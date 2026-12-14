@@ -1,8 +1,6 @@
 import 'package:flow/cubits/flow.dart';
-import 'package:flow/pages/groups/view.dart';
 import 'package:flow/pages/notes/view.dart';
 import 'package:flow/pages/resources/view.dart';
-import 'package:flow/pages/users/view.dart';
 import 'package:flow/widgets/save_dialog_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,18 +39,11 @@ class EventDialog extends StatelessWidget {
     }
     final noteConnector = service.eventNote;
     final resourceConnector = service.eventResource;
-    final userConnector = service.eventUser;
-    final groupConnector = service.eventGroup;
     final nameController = TextEditingController(text: currentEvent.name);
     final locationController = TextEditingController(
       text: currentEvent.location,
     );
-    final tabs =
-        !create &&
-        noteConnector != null &&
-        resourceConnector != null &&
-        userConnector != null &&
-        groupConnector != null;
+    final tabs = !create && noteConnector != null && resourceConnector != null;
     return ResponsiveAlertDialog(
       title: Text(
         create
@@ -61,7 +52,7 @@ class EventDialog extends StatelessWidget {
       ),
       constraints: const BoxConstraints(maxWidth: 600, maxHeight: 600),
       content: DefaultTabController(
-        length: tabs ? 5 : 1,
+        length: tabs ? 3 : 1,
         child: Column(
           spacing: 8,
           children: [
@@ -81,14 +72,6 @@ class EventDialog extends StatelessWidget {
                           (
                             PhosphorIconsLight.cube,
                             AppLocalizations.of(context).resources,
-                          ),
-                          (
-                            PhosphorIconsLight.user,
-                            AppLocalizations.of(context).users,
-                          ),
-                          (
-                            PhosphorIconsLight.usersThree,
-                            AppLocalizations.of(context).group,
                           ),
                         ]
                         .map(
@@ -180,16 +163,6 @@ class EventDialog extends StatelessWidget {
                     ResourcesView(
                       model: currentEvent,
                       connector: resourceConnector,
-                      source: currentSource,
-                    ),
-                    UsersView(
-                      model: currentEvent,
-                      connector: userConnector,
-                      source: currentSource,
-                    ),
-                    GroupsView(
-                      model: currentEvent,
-                      connector: groupConnector,
                       source: currentSource,
                     ),
                   ],

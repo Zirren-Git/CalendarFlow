@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
+import 'package:flow/helpers/date.dart';
 import 'package:flow/cubits/flow.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +19,7 @@ import 'package:flow_api/models/model.dart';
 import 'item.dart';
 import 'filter.dart';
 import '../../helpers/event.dart';
+import '../../widgets/paging/error.dart';
 import 'page.dart';
 
 class AutoScrollDragTarget extends StatefulWidget {
@@ -103,6 +105,7 @@ class _CalendarDayViewState extends State<CalendarDayView> {
         status: EventStatus.values
             .where((element) => !widget.filter.hiddenStatuses.contains(element))
             .toList(),
+        categories: widget.filter.visibleCategories,
         search: widget.search,
         groupIds: widget.filter.groups,
         eventId: widget.filter.event,
@@ -163,43 +166,52 @@ class _CalendarDayViewState extends State<CalendarDayView> {
                     child: const PhosphorIcon(PhosphorIconsLight.caretLeft),
                   ),
                 ),
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const PhosphorIcon(
-                        PhosphorIconsLight.calendarBlank,
-                      ),
-                      isSelected: _date.isSameDay(DateTime.now()),
-                      onPressed: () {
-                        setState(() {
-                          _date = DateTime.now();
-                          _dates = _fetchDates();
-                        });
-                      },
-                    ),
-                    GestureDetector(
-                      child: Text(
-                        DateFormat.yMMMMd(
-                          Localizations.localeOf(context).languageCode,
-                        ).format(_date),
-                        textAlign: TextAlign.center,
-                      ),
-                      onTap: () async {
-                        final date = await showDatePicker(
-                          context: context,
-                          initialDate: _date,
-                          firstDate: DateTime.fromMicrosecondsSinceEpoch(0),
-                          lastDate: _date.addYears(200),
-                        );
-                        if (date != null) {
+                // The date shrinks instead of pushing the buttons off the
+                // edge on a narrow screen.
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: const PhosphorIcon(
+                          PhosphorIconsLight.calendarBlank,
+                        ),
+                        isSelected: _date.isSameDay(DateTime.now()),
+                        onPressed: () {
                           setState(() {
-                            _date = date;
+                            _date = DateTime.now();
                             _dates = _fetchDates();
                           });
-                        }
-                      },
-                    ),
-                  ],
+                        },
+                      ),
+                      Flexible(
+                        child: GestureDetector(
+                          child: Text(
+                            DateFormat.yMMMMd(
+                              Localizations.localeOf(context).languageCode,
+                            ).formatCapitalized(_date),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          onTap: () async {
+                            final date = await showDatePicker(
+                              context: context,
+                              initialDate: _date,
+                              firstDate: DateTime.fromMicrosecondsSinceEpoch(0),
+                              lastDate: _date.addYears(200),
+                            );
+                            if (date != null) {
+                              setState(() {
+                                _date = date;
+                                _dates = _fetchDates();
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 AutoScrollDragTarget(
                   onAction: () => _addDay(1),
@@ -215,7 +227,13 @@ class _CalendarDayViewState extends State<CalendarDayView> {
               future: _dates,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Text(snapshot.error.toString());
+                  // A failed fetch shows the shared error indicator with a
+                  // retry, instead of the raw error text.
+                  return ErrorIndicatorDisplay(
+                    onTryAgain: () => setState(() {
+                      _dates = _fetchDates();
+                    }),
+                  );
                 }
                 if (!snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());

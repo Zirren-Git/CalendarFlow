@@ -1,5 +1,12 @@
 {
-  "dashboard": "Dashboard",
+  "dashboard": "Overview",
+  "overview": "Overview",
+  "overviewDescription": "The timetable, the tests and the tasks each have a tab of their own. This screen shows what today holds, so you can see it without opening any of them.",
+  "noLessonsToday": "No lessons today",
+  "noTestsToday": "No tests today",
+  "noTasksToday": "No open tasks",
+  "nextReminders": "Reminders ahead",
+  "lessons": "Lessons",
   "translate": "Translate",
   "calendar": "Calendar",
   "resources": "Resources",
@@ -10,7 +17,13 @@
   "readOnly": "Read-only",
   "readOnlySourceDescription": "This source is read-only. You can view its data, but cannot add, edit, or delete items.",
   "storedItems": "{count, plural, =0{No stored items} =1{1 stored item} other{{count} stored items}}",
-  "@storedItems": {"placeholders": {"count": {"type": "int"}}},
+  "@storedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "storedItemsDescription": "Counts reflect data stored on this device. Recurring calendar entries are counted once. Sync to update connected sources.",
   "sourceCountsUnavailable": "Item counts unavailable",
   "calendarEntries": "Calendar entries",
@@ -26,42 +39,107 @@
   "allDeviceCalendars": "All accessible calendars on this device",
   "selectedCalendars": "Selected calendar IDs",
   "settings": "Settings",
-  "gtcSettings": "GTC schedule",
-  "gtcSettingsDescription": "Import examinations, submissions, presentations, and other scheduled activities from GTC into your local calendar.",
-  "gtcEnabled": "Import GTC schedule",
-  "gtcDisabled": "GTC schedule import is disabled. Existing imported entries are retained.",
+  "gtcSettings": "GTC & GTG",
+  "gtcSettingsDescription": "Import examinations, submissions, presentations, and other scheduled activities from GTC, and the official timetable from Skola24.",
+  "gtcEnabled": "Import test schedule",
+  "gtcDisabled": "Test schedule import is disabled. Existing imported entries are retained.",
+  "skola24Disabled": "Timetable import is disabled. Existing imported entries are retained.",
+  "noReminders": "No reminders",
   "gtcClass": "Class",
   "gtcSelectClass": "Select a class",
   "gtcClassSearchHint": "Search classes",
   "gtcNoClasses": "No classes are currently available.",
   "gtcInterval": "Update interval",
   "gtcIntervalMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
-  "@gtcIntervalMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "@gtcIntervalMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gtcIntervalHours": "{count, plural, =1{1 hour} other{{count} hours}}",
-  "@gtcIntervalHours": {"placeholders": {"count": {"type": "int"}}},
+  "@gtcIntervalHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gtcIntervalDays": "{count, plural, =1{1 day} other{{count} days}}",
-  "@gtcIntervalDays": {"placeholders": {"count": {"type": "int"}}},
+  "@gtcIntervalDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gtcIntervalWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
-  "@gtcIntervalWeeks": {"placeholders": {"count": {"type": "int"}}},
+  "@gtcIntervalWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gtcCustomInterval": "Custom interval",
   "gtcInvalidInterval": "Enter an interval between one hour and one year.",
-  "gtcSyncNow": "Sync GTC schedule now",
-  "gtcSyncInProgress": "Updating the GTC schedule…",
+  "gtcSyncNow": "Sync test schedule now",
+  "gtcSyncInProgress": "Updating the test schedule…",
   "gtcLastSuccessful": "Last successful update: {time}",
-  "@gtcLastSuccessful": {"placeholders": {"time": {"type": "String"}}},
-  "gtcNeverSynchronized": "The GTC schedule has not been updated yet.",
+  "@gtcLastSuccessful": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gtcNeverSynchronized": "The test schedule has not been updated yet.",
   "gtcActiveClass": "Displayed class: {classCode}",
-  "@gtcActiveClass": {"placeholders": {"classCode": {"type": "String"}}},
+  "@gtcActiveClass": {
+    "placeholders": {
+      "classCode": {
+        "type": "String"
+      }
+    }
+  },
   "gtcSelectedClass": "Selected class: {classCode}",
-  "@gtcSelectedClass": {"placeholders": {"classCode": {"type": "String"}}},
+  "@gtcSelectedClass": {
+    "placeholders": {
+      "classCode": {
+        "type": "String"
+      }
+    }
+  },
   "gtcPendingClass": "{selectedClass} is selected, but {activeClass} is still displayed until the new schedule loads successfully.",
-  "@gtcPendingClass": {"placeholders": {"selectedClass": {"type": "String"}, "activeClass": {"type": "String"}}},
+  "@gtcPendingClass": {
+    "placeholders": {
+      "selectedClass": {
+        "type": "String"
+      },
+      "activeClass": {
+        "type": "String"
+      }
+    }
+  },
   "gtcNextRetry": "Next retry: {time}",
-  "@gtcNextRetry": {"placeholders": {"time": {"type": "String"}}},
-  "gtcSyncFailed": "The GTC schedule could not be updated: {error}",
-  "@gtcSyncFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@gtcNextRetry": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gtcSyncFailed": "The test schedule could not be updated: {error}",
+  "@gtcSyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "gtcPreviousEntriesRetained": "The previous schedule is still displayed because the update failed.",
-  "gtcClassRequired": "Choose a class before enabling the GTC schedule import.",
+  "gtcClassRequired": "Choose a class before enabling the test schedule import.",
   "create": "Create",
   "information": "Information",
   "source": "Source",
@@ -102,7 +180,7 @@
   "caldavDescription": "The CalDAV interface allows you to access your data from any CalDAV server. It has limited support and only basic functions are supported. You can use it to synchronize your data with other devices or services.",
   "webdavDescription": "The WebDAV interface allows you to access your data from any WebDAV server. It files and directories to store data. You can use it to synchronize your data with other devices or services.",
   "server": "Server",
-  "serverDescription": "Sync your data with a native Linwood Flow server. This is recommended for users that want to self-host their data.",
+  "serverDescription": "Sync your data with a native Flux server. This is recommended for users that want to self-host their data.",
   "googleDescription": "Sync your data with Google. This is recommended for users that want to use their Google account to access their data. Not all features are available with this option.",
   "microsoftDescription": "Sync your data with Microsoft. This is recommended for users that want to use their Microsoft account to access their data. Not all features are available with this option.",
   "addSource": "Add source",
@@ -257,7 +335,7 @@
   "decentralized": "Decentralized",
   "decentralizedDescription": "The decentralized interface allows you to access your data from any decentralized server. You can use it to synchronize your data with other devices or services.",
   "importFile": "Import file",
-  "importFileDescription": "Import a file from your device. You can import a database file from another Linwood Flow instance or a regular calendar file.",
+  "importFileDescription": "Import a file from your device. You can import a database file from another Flux instance or a regular calendar file.",
   "icalDescription": "The iCal interface allows you to access your data from any iCal server. It can only read data and does not support writing. You can use it to synchronize your data with other devices or services that do not support CalDAV.",
   "deviceCalendar": "Device calendar",
   "deviceCalendarDescription": "View and manage events in the calendars on this device.",
@@ -473,5 +551,321 @@
   "repeatMonthDays": "Month days",
   "repeatOccurrences": "Occurrences (optional)",
   "repeatOccurrencesHelper": "Leave empty for no count limit",
-  "repeatUntil": "Until (optional)"
-}
+  "repeatUntil": "Until (optional)",
+  "schedule": "Schedule",
+  "previous": "Previous",
+  "skola24ScheduleTitle": "School schedule",
+  "skola24ScheduleDescription": "The timetable from Skola24, shown on its own. Use Settings to choose a class or a personal ID, or to also add the lessons to the calendar.",
+  "skola24ScheduleInfo": "The timetable is read from Skola24. Choose a class or a personal ID under Settings to see it here.",
+  "skola24ScheduleRefresh": "Refresh",
+  "skola24ScheduleNoSelection": "Choose a class or a personal ID to see the timetable.",
+  "skola24ScheduleLoaded": "Updated {time}",
+  "@skola24ScheduleLoaded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "skola24ScheduleLessonReminder": "Reminder {offset} before",
+  "@skola24ScheduleLessonReminder": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "hideLesson": "Hide lesson",
+  "hideLessonHint": "Gone from every week. Show it again from the schedule menu.",
+  "showLesson": "Show lesson",
+  "hiddenLessonRestoreHint": "Back in the timetable.",
+  "preferLesson": "Only this lesson",
+  "preferLessonHint": "Lessons running at the same time are left out of this day.",
+  "stopPreferringLesson": "Show overlapping lessons",
+  "preferringLessonHint": "Lessons running at the same time appear beside it again.",
+  "notifyLesson": "Remind me",
+  "notifyLessonHint": "A reminder before every occurrence.",
+  "muteLesson": "Stop reminders",
+  "muteLessonHint": "Stays in the timetable, raises no reminder.",
+  "notifyOnlyChosenHint": "Every lesson reminds you until you switch one off.",
+  "muteOnlyChosen": "Only this lesson stays silent.",
+  "skola24HiddenLessons": "Hidden lessons ({count})",
+  "@skola24HiddenLessons": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skola24NoHiddenLessons": "No lessons are hidden.",
+  "skola24ShowAll": "Show all",
+  "skola24ImportToCalendar": "Also add lessons to the calendar",
+  "skola24ImportToCalendarDescription": "When on, lessons are added to the calendar next to your own events and can be edited there. When off, the schedule stays only on the schedule tab. Reminders work either way.",
+  "skola24Reminders": "Reminders for lessons",
+  "skola24RemindersDescription": "Reminders for lessons are built from the timetable, so they work whether or not the lessons are added to the calendar.",
+  "skola24Settings": "School schedule",
+  "skola24SettingsDescription": "Import the official timetable from Skola24.",
+  "skola24Enabled": "Import the timetable",
+  "skola24Class": "Class",
+  "skola24SelectClass": "Select a class",
+  "skola24NoClasses": "No classes are currently available.",
+  "skola24PersonId": "Personal ID",
+  "skola24PersonIdDescription": "Show the timetable of one person instead of a class.",
+  "skola24PersonIdHint": "Optional",
+  "skola24NoPersonId": "No personal ID is set.",
+  "skola24SelectionRequired": "Choose a class or enter a personal ID first.",
+  "skola24ChooseClassFirst": "Choose a Skola24 class first.",
+  "skola24ClassNoLongerOffered": "The selected class is no longer offered by the school.",
+  "skola24WeeksAhead": "Weeks ahead",
+  "skola24WeeksAheadDescription": "How many weeks of the timetable to import after the current week.",
+  "skola24WeeksAheadValue": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@skola24WeeksAheadValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skola24WeeksBehind": "Weeks behind",
+  "skola24WeeksBehindDescription": "How many weeks of the timetable to import before the current week.",
+  "skola24WeeksBehindValue": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@skola24WeeksBehindValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skola24SyncNow": "Update the timetable now",
+  "skola24NeverSynchronized": "The timetable has not been updated yet.",
+  "skola24SelectedSelection": "Selected: {selection}",
+  "@skola24SelectedSelection": {
+    "placeholders": {
+      "selection": {
+        "type": "String"
+      }
+    }
+  },
+  "skola24ActiveSelection": "Displayed: {selection}",
+  "@skola24ActiveSelection": {
+    "placeholders": {
+      "selection": {
+        "type": "String"
+      }
+    }
+  },
+  "skola24PendingSelection": "{selected} is selected, but {active} is still displayed until the new timetable loads successfully.",
+  "@skola24PendingSelection": {
+    "placeholders": {
+      "selected": {
+        "type": "String"
+      },
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "skola24SyncFailed": "The timetable could not be updated: {error}",
+  "@skola24SyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "gtcChooseClassFirst": "Choose a test schedule class first.",
+  "gtcClassNoLongerOffered": "The selected class is no longer offered by the school.",
+  "gtcTestsTitle": "Test schedule",
+  "gtcTestsTab": "Tests on their own tab",
+  "gtcTestsTabDescription": "Off, the tests only appear in the calendar next to your own events. On, they are also shown on a tab of their own, and the calendar stops offering the test and lesson categories, because that is where they are read now.",
+  "gtcImportToCalendar": "Also add tests to the calendar",
+  "gtcImportToCalendarDescription": "On, the tests are also written into the calendar next to your own events. Off, they are read only on the tests tab. Turning the tests tab on turns this off, because a test then has one place to be read; turn it back on here if you want both.",
+  "gtcAlarmTime": "Time of day for test reminders",
+  "gtcAlarmTimeDescription": "The test schedule gives a test a date and no time of day, so a reminder cannot be placed a few minutes before it. They are delivered at this time on the day of the test instead. Lessons keep their own times and are unaffected. Each weekday can have its own time, so a school morning can differ from a weekend one.",
+  "gtcAlarmTimeEveryDay": "Every day at {time}",
+  "@gtcAlarmTimeEveryDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gtcAlarmTimeOneTime": "Use one time for every day",
+  "weekdayMon": "Monday",
+  "weekdayTue": "Tuesday",
+  "weekdayWed": "Wednesday",
+  "weekdayThu": "Thursday",
+  "weekdayFri": "Friday",
+  "weekdaySat": "Saturday",
+  "weekdaySun": "Sunday",
+  "gtcTestsRefresh": "Refresh",
+  "gtcTestsDescription": "The tests are read from GTC. Choose a class under Settings > GTC & GTG to see them here.",
+  "gtcTestsInfo": "The tests are read from GTC. Choose a class under Settings to see them here.",
+  "gtcTestsNoSelection": "Choose a class under Settings to see the test schedule.",
+  "gtcExcludeTest": "Remove this test",
+  "gtcExcludeTestHint": "The test disappears from this tab, from the calendar, and stops reminding you. You can include it again from this tab's menu.",
+  "gtcIncludeTest": "Include this test",
+  "gtcIncludeAll": "Include all",
+  "gtcHiddenTests": "Removed tests ({count})",
+  "@gtcHiddenTests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gtcNoExcludedTests": "No tests are removed.",
+  "gtcShowPastTests": "Show tests that already happened",
+  "gtcShowPastTestsDescription": "Off, the tab starts at today and only lists the tests still ahead of you. On, the whole timetable is kept, so you can look back at what you already sat. The calendar and the reminders behave the same either way.",
+  "category": "Category",
+  "categoryNone": "No category",
+  "categoryExam": "Exam",
+  "categoryLesson": "Lesson",
+  "categoryDescription": "Categorise the event so that exams and lessons can be told apart and filtered on.",
+  "filterByCategory": "Filter by category",
+  "color": "Colour",
+  "lessonColor": "Lesson colour",
+  "lessonColorDescription": "The colour lessons are shown in when they do not keep the colour of their subject.",
+  "categoryLessonColorAuto": "Colour of the subject",
+  "useScheduleColors": "Use the colour of each subject",
+  "useScheduleColorsDescription": "When on, a lesson keeps the colour its subject has on the school's own timetable. When off, every lesson uses the colour above.",
+  "dashboardNoEventsToday": "No events today",
+  "dashboardNoNotes": "No notes",
+  "deleteNote": "Delete note {name}",
+  "deleteNoteDescription": "Are you sure you want to delete the note {name}?",
+  "markdownDoubleTapToEdit": "Double-tap to edit",
+  "onboardingWelcomeTitle": "Welcome to Flow",
+  "onboardingWelcomeSubtitle": "Your schedule, all in one place",
+  "onboardingWelcomeDescription": "Flow keeps your calendar, tasks and notes together. Let's set up the things that matter to you.",
+  "onboardingLanguageTitle": "Choose your language",
+  "onboardingClassTitle": "Import your class schedule",
+  "onboardingClassDescription": "Pick the class whose test schedule should be imported. You can change this later under Settings > Test schedule.",
+  "onboardingClassHint": "Optional - you can also import a schedule later.",
+  "onboardingSkola24Title": "Import your timetable",
+  "onboardingSkola24Description": "Pick the class whose Skola24 timetable should be imported, or enter a personal ID later to see one person's schedule. You can change this under Settings > GTC & GTG.",
+  "onboardingAppearanceTitle": "Pick your look",
+  "onboardingAppearanceDescription": "Choose how Flow should look. You can change this later under Settings > Personalization.",
+  "onboardingFinish": "Start using Flow",
+  "onboardingSkip": "Skip",
+  "onboardingDone": "Setup complete",
+  "showOnboarding": "Show the setup guide",
+  "showOnboardingDescription": "Walks through language, class and appearance again. Every choice can also be changed from the pages themselves, so this is only needed if you would like to see it again.",
+  "notificationsTitle": "Notifications",
+  "notificationsDescription": "Let Flux tell you before a lesson or an event starts. You can change this at any time in Settings.",
+  "notificationsEnable": "Deliver reminders",
+  "notificationsPermissionGranted": "Allowed - reminders will be delivered.",
+  "notificationsPermissionDenied": "Not allowed - reminders cannot be shown.",
+  "notificationsPermissionDeniedHint": "To turn this on again, open Settings > Apps > Flux > Notifications on your device.",
+  "notificationsNotAsked": "Turn this on and Flux will ask for permission.",
+  "classicTheme": "Classic",
+  "customTheme": "Custom",
+  "customMainColor": "Main colour",
+  "customAccentColor": "Accent colour",
+  "customMainColorHint": "The colour the interface is built from.",
+  "customAccentColorHint": "The colour that marks what you can act on.",
+  "customGradient": "Blend the two colours",
+  "customGradientHint": "Paints the two colours as a gradient across the app bar, the drawer and the surfaces that draw themselves.",
+  "customColorsOnlyForCustomDesign": "Only used while the custom design is selected.",
+  "pickColor": "Pick a colour",
+  "hue": "Hue",
+  "saturation": "Saturation",
+  "lightness": "Lightness",
+  "presetColors": "Presets",
+  "noAlarmsForEvent": "No alarms for this event",
+  "alarmActive": "Alarm on",
+  "alarmInactive": "Alarm off",
+  "alarmAdded": "Alarm added to the event",
+  "alarmMinutesBefore": "{count, plural, =1{1 minute before} other{{count} minutes before}}",
+  "@alarmMinutesBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmHoursBefore": "{count, plural, =1{1 hour before} other{{count} hours before}}",
+  "@alarmHoursBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmDaysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
+  "@alarmDaysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmsForImportedEvents": "Alarms for imported events",
+  "alarmsForImportedEventsDescription": "Choose how long before an imported test schedule entry its alarms should ring. The setting applies to future imports and to entries already imported.",
+  "gtcAlarmOffsets": "Alarm offsets (minutes)",
+  "addAlarm": "Add alarm",
+  "tasks": "Tasks",
+  "task": "Task",
+  "addTask": "Add task",
+  "editTask": "Edit task",
+  "taskTitle": "Task",
+  "taskNotes": "Notes",
+  "dueDate": "Due date",
+  "dueTime": "Due time",
+  "markDone": "Mark done",
+  "markNotDone": "Mark not done",
+  "noTasks": "No tasks yet",
+  "noTasksDescription": "Add preparation tasks manually or from a lesson or test.",
+  "linkedTask": "Attached to",
+  "addTaskFor": "Add task for {name}",
+  "schoolToday": "School today",
+  "schoolTodayDescription": "Next lesson, next test, next alarm and tasks in one place.",
+  "nextLesson": "Next lesson",
+  "nextTest": "Next test",
+  "nextAlarm": "Next alarm",
+  "noSchoolToday": "Nothing scheduled today",
+  "freePeriods": "Free periods",
+  "matchLessons": "Suggested related lessons",
+  "matchReasonTeacher": "Matched by teacher",
+  "matchReasonSubject": "Matched by subject",
+  "matchReasonBoth": "Matched by teacher and subject",
+  "matchReasonUnknown": "Possible match",
+  "savedFilters": "Saved timetable filters",
+  "saveFilter": "Save current filter",
+  "filterName": "Filter name",
+  "filterSubject": "Subject",
+  "filterTeacher": "Teacher",
+  "filterRoom": "Room",
+  "clearFilters": "Clear filters",
+  "noSavedFilters": "No saved filters yet",
+  "deleteFilter": "Delete filter",
+  "filterApplied": "Filter applied",
+  "snooze": "Snooze",
+  "quietHours": "Quiet hours",
+  "quietHoursDescription": "Move imported reminders that fall inside quiet hours to the end of the window.",
+  "quietStart": "Quiet hours start",
+  "quietEnd": "Quiet hours end",
+  "snoozeMinutes": "Snooze length",
+  "snoozeMinutesDescription": "How many minutes the snooze button postpones an alarm.",
+  "alarmSettings": "Alarms",
+  "encryptedBackup": "Encrypted backup",
+  "encryptedBackupDescription": "Export or restore settings, alarms, tasks, and your local database with a password.",
+  "exportEncryptedBackup": "Export encrypted backup",
+  "importEncryptedBackup": "Restore encrypted backup",
+  "backupPassword": "Backup password",
+  "backupPasswordHint": "Use a strong password. It cannot be recovered.",
+  "createBackup": "Create backup",
+  "restoreBackup": "Restore backup",
+  "backupRestored": "Backup restored",
+  "backupFailed": "Backup failed",
+  "backupPasswordRequired": "Enter a backup password",
+  "lastUpdated": "Last updated: {time}",
+  "online": "Online",
+  "offline": "Offline",
+  "syncRetry": "Retry sync",
+  "syncFailed": "Sync failed",
+  "deleteTask": "Delete task {name}",
+  "@deleteTask": {"placeholders": {"name": {"type": "String"}}},
+  "deleteTaskDescription": "Are you sure you want to delete the task {name}?",
+  "@deleteTaskDescription": {"placeholders": {"name": {"type": "String"}}},
+  "clearCompleted": "Clear completed tasks"
+}

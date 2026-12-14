@@ -1,0 +1,6 @@
+* Draw overlapping lessons side by side in the schedule tab instead of on top of each other, so every lesson that runs at the same time is readable
+* Add a way to choose which lessons are shown: tap a lesson to hide it or show it again, and restore them all from the schedule tab's menu
+* Remember the hidden lessons, so a lesson the user hid stays hidden after a re-fetch or a restart
+* Stop reminders for a hidden lesson, so a lesson the user took off their timetable no longer rings
+
+Read more here: https://flux.dev/flow/1.2.2

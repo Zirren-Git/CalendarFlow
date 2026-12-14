@@ -1,9 +1,9 @@
-Package: linwood-flow
-Version: 0.7.2
+Package: flux
+Version: 3.2.0
 Section: base
 Priority: optional
-Homepage: https://github.com/LinwoodDev/Flo
+Homepage: https://github.com/FluxDev/Flo
 Architecture: amd64
-Maintainer: Linwood <contact@linwood.dev>
-Description: Linwood Flow
+Maintainer: Flux <contact@flux.dev>
+Description: Flux
   A feature rich event and time management system.

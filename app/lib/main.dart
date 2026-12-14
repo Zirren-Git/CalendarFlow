@@ -1,17 +1,21 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:args/args.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flow/cubits/alarm.dart';
 import 'package:flow/cubits/flow.dart';
 import 'package:flow/cubits/gtc.dart';
+import 'package:flow/cubits/skola24.dart';
+import 'package:flow/cubits/task.dart';
 import 'package:flow/api/storage/gtc/background.dart';
 import 'package:flow/api/storage/gtc/client.dart';
 import 'package:flow/api/storage/gtc/service.dart';
+import 'package:flow/api/storage/skola24/background.dart';
+import 'package:flow/api/storage/skola24/client.dart';
+import 'package:flow/api/storage/skola24/service.dart';
 import 'package:flow/api/storage/sources.dart';
-import 'package:flow/pages/alarm/countdown.dart';
-import 'package:flow/pages/alarm/page.dart';
+import 'package:flow/widgets/snapshot_builder.dart';
+import 'package:flow/widgets/widget_sync.dart';
 import 'package:flow/pages/calendar/filter.dart';
 import 'package:flow/pages/settings/home.dart';
 import 'package:flow/theme.dart';
@@ -26,7 +30,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_leap/l10n/leap_localizations.dart';
-import 'package:flow_api/models/model.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
@@ -36,13 +40,10 @@ import 'cubits/settings.dart';
 import 'pages/events/page.dart';
 import 'pages/calendar/page.dart';
 import 'pages/dashboard/page.dart';
-import 'pages/sources/page.dart';
-import 'pages/resources/page.dart';
-import 'pages/groups/page.dart';
-import 'pages/users/filter.dart';
-import 'pages/users/page.dart';
+import 'pages/onboarding/onboarding_page.dart';
 
-import 'pages/notes/page.dart';
+import 'pages/gtc/tests.dart';
+import 'pages/skola24/schedule.dart';
 import 'setup.dart'
     if (dart.library.js_interop) 'setup_web.dart'
     if (dart.library.io) 'setup_io.dart';
@@ -64,6 +65,7 @@ Future<void> main(List<String> args) async {
   final prefs = await SharedPreferences.getInstance();
   final settingsCubit = SettingsCubit(prefs);
   final alarmCubit = AlarmCubit(prefs);
+  final taskCubit = TaskCubit(prefs);
 
   final sourcesService = SourcesService(settingsCubit);
   await sourcesService.setup();
@@ -72,22 +74,67 @@ Future<void> main(List<String> args) async {
     sourcesService.local,
     client: createGtcClient(),
   );
-  final gtcCubit = GtcCubit(settingsCubit, gtcService);
+  final gtcCubit = GtcCubit(settingsCubit, gtcService, alarmCubit: alarmCubit);
+  final skola24Service = Skola24Service(
+    sourcesService.local,
+    client: createSkola24Client(),
+  );
+  final skola24Cubit = Skola24Cubit(
+    settingsCubit,
+    skola24Service,
+    alarmCubit: alarmCubit,
+  );
   try {
     await initializeGtcBackgroundSync();
   } catch (error) {
     debugPrint('GTC background scheduling could not be initialized: $error');
   }
+  try {
+    await initializeSkola24BackgroundSync();
+  } catch (error) {
+    debugPrint(
+      'Skola24 background scheduling could not be initialized: $error',
+    );
+  }
   unawaited(gtcCubit.initialize());
+  unawaited(skola24Cubit.initialize());
 
   await setup(settingsCubit, sourcesService, alarmCubit);
+
+  // The home-screen widgets draw whatever the snapshot holds, so the snapshot
+  // is rebuilt whenever any of the three cubits they read from changes. One
+  // build serves every placed widget.
+  final widgetSync = WidgetSync();
+  final widgetBuilder = WidgetSnapshotBuilder(
+    database: sourcesService.local,
+    alarmCubit: alarmCubit,
+    gtcCubit: gtcCubit,
+    skola24Cubit: skola24Cubit,
+    taskCubit: taskCubit,
+  );
+  unawaited(_republishWidgets(widgetSync, widgetBuilder));
+  alarmCubit.stream.listen(
+    (_) => unawaited(_republishWidgets(widgetSync, widgetBuilder)),
+  );
+  gtcCubit.stream.listen(
+    (_) => unawaited(_republishWidgets(widgetSync, widgetBuilder)),
+  );
+  skola24Cubit.stream.listen(
+    (_) => unawaited(_republishWidgets(widgetSync, widgetBuilder)),
+  );
+  taskCubit.stream.listen(
+    (_) => unawaited(_republishWidgets(widgetSync, widgetBuilder)),
+  );
+
   FlutterNativeSplash.remove();
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider.value(value: settingsCubit),
         BlocProvider.value(value: alarmCubit),
+        BlocProvider.value(value: taskCubit),
         BlocProvider<GtcCubit>(create: (_) => gtcCubit, lazy: false),
+        BlocProvider<Skola24Cubit>(create: (_) => skola24Cubit, lazy: false),
       ],
       child: RepositoryProvider.value(
         value: sourcesService,
@@ -100,8 +147,51 @@ Future<void> main(List<String> args) async {
   );
 }
 
+/// Rebuilds and publishes the widget snapshot.
+///
+/// The cubits emit often, so this is deliberately cheap to call: the write is
+/// serialised inside [WidgetSync] and a failure to write is not worth taking
+/// the application down, because a widget showing stale data is better than one
+/// that crashes it.
+Future<void> _republishWidgets(
+  WidgetSync widgetSync,
+  WidgetSnapshotBuilder widgetBuilder,
+) async {
+  try {
+    await widgetSync.publish(await widgetBuilder.build(now: DateTime.now()));
+  } catch (error) {
+    debugPrint('The widget snapshot could not be written: $error');
+  }
+}
+
+/// The app's router, for tests that need to drive the real redirect rules.
+///
+/// The first-run redirect is the only thing that decides whether onboarding is
+/// seen, so it is worth exercising through the router the app actually uses
+/// rather than through a copy of the rules in a test.
+@visibleForTesting
+GoRouter get appRouter => _router;
+
 final GoRouter _router = GoRouter(
+  redirect: (context, state) {
+    // The first-run setup owns the whole screen until it is finished.
+    final settings = context.read<SettingsCubit>().state;
+    final onboarding = state.matchedLocation == '/onboarding';
+    // The guide can also be opened deliberately from Settings after setup is
+    // done, so only an unattended visit is redirected away.
+    if (!settings.onboardingCompleted && !onboarding) return '/onboarding';
+    if (settings.onboardingCompleted &&
+        onboarding &&
+        state.uri.queryParameters['source'] != 'settings') {
+      return '/';
+    }
+    return null;
+  },
   routes: <RouteBase>[
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingPage(),
+    ),
     GoRoute(
       path: '/settings',
       builder: (context, state) => const SettingsPage(),
@@ -121,7 +211,7 @@ final GoRouter _router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => const DashboardPage(),
+          builder: (context, state) => const OverviewPage(),
           routes: [
             GoRoute(
               path: 'calendar',
@@ -132,66 +222,16 @@ final GoRouter _router = GoRouter(
               ),
             ),
             GoRoute(
-              path: 'alarm',
-              builder: (context, state) => const AlarmPage(),
-              routes: [
-                GoRoute(
-                  path: ':id',
-                  name: 'alarm-countdown',
-                  builder: (context, state) =>
-                      AlarmCountdownPage(id: state.pathParameters['id']!),
-                ),
-              ],
-            ),
-            GoRoute(
               path: 'events',
               builder: (context, state) => const EventsPage(),
             ),
             GoRoute(
-              path: 'groups',
-              builder: (context, state) => const GroupsPage(),
+              path: 'schedule',
+              builder: (context, state) => const Skola24SchedulePage(),
             ),
             GoRoute(
-              path: 'notes',
-              builder: (context, state) => const NotesPage(),
-              routes: [
-                GoRoute(
-                  path: ':source/:id',
-                  name: 'subnote',
-                  builder: (context, state) => NotesPage(
-                    parent: SourcedModel(
-                      state.pathParameters['source']!,
-                      base64Decode(state.pathParameters['id']!),
-                    ),
-                  ),
-                ),
-                GoRoute(
-                  path: ':id',
-                  name: 'subnote-local',
-                  builder: (context, state) => NotesPage(
-                    parent: SourcedModel(
-                      '',
-                      base64Decode(state.pathParameters['id']!),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            GoRoute(
-              path: 'resources',
-              builder: (context, state) => const ResourcesPage(),
-            ),
-            GoRoute(
-              path: 'users',
-              builder: (context, state) => UsersPage(
-                filter: state.extra is UserFilter
-                    ? state.extra as UserFilter
-                    : const UserFilter(),
-              ),
-            ),
-            GoRoute(
-              path: 'sources',
-              builder: (context, state) => const SourcesPage(),
+              path: 'tests',
+              builder: (context, state) => const GtcTestsPage(),
             ),
           ],
         ),
@@ -224,6 +264,7 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       context.read<GtcCubit>().handleResume();
+      context.read<Skola24Cubit>().handleResume();
     }
   }
 
@@ -241,44 +282,64 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
     return BlocBuilder<SettingsCubit, FlowSettings>(
       buildWhen: (previous, current) =>
           previous.design != current.design ||
+          previous.customPrimary != current.customPrimary ||
+          previous.customAccent != current.customAccent ||
+          previous.customGradient != current.customGradient ||
           previous.themeMode != current.themeMode ||
           previous.locale != current.locale ||
           previous.density != current.density ||
           previous.highContrast != current.highContrast,
-      builder: (context, state) => MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        routerConfig: _router,
-        title: applicationName,
-        theme: getThemeData(
-          state.design,
-          false,
-          state.density.toFlutter(),
-          lightDynamic,
-          state.highContrast,
-        ),
-        darkTheme: getThemeData(
-          state.design,
-          true,
-          state.density.toFlutter(),
-          darkDynamic,
-          state.highContrast,
-        ),
-        themeMode: state.themeMode,
-        locale: state.locale.isEmpty ? null : Locale(state.locale),
-        localizationsDelegates: const [
-          ...AppLocalizations.localizationsDelegates,
-          GlobalMaterialLocalizations.delegate,
-          LeapLocalizations.delegate,
-          LocaleNamesLocalizationsDelegate(),
-        ],
-        builder: (context, child) {
-          if (!state.nativeTitleBar) {
-            child = virtualWindowFrameBuilder(context, child);
-          }
-          return child ?? Container();
-        },
-        supportedLocales: AppLocalizations.supportedLocales,
-      ),
+      builder: (context, state) {
+        // Date and time formatting without an explicit locale falls back to
+        // the Intl default, which is otherwise English. Keeping it in step
+        // with the chosen language means a missed format call still reads
+        // correctly.
+        Intl.defaultLocale = state.locale.isEmpty
+            ? null
+            : state.locale.replaceAll('-', '_');
+        return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          routerConfig: _router,
+          title: applicationName,
+          theme: getThemeData(
+            state.design,
+            false,
+            state.density.toFlutter(),
+            lightDynamic,
+            state.highContrast,
+            customColorsFromSettings(state.customPrimary, state.customAccent),
+            state.customGradient,
+          ),
+          darkTheme: getThemeData(
+            state.design,
+            true,
+            state.density.toFlutter(),
+            darkDynamic,
+            state.highContrast,
+            customColorsFromSettings(state.customPrimary, state.customAccent),
+            state.customGradient,
+          ),
+          themeMode: state.themeMode,
+          // An empty locale means "follow the device language"; MaterialApp
+          // then picks the supported locale that best matches. Substituting
+          // the app's own default here made "System default" resolve to
+          // Swedish on every device, whatever its language.
+          locale: state.locale.isEmpty ? null : Locale(state.locale),
+          localizationsDelegates: const [
+            ...AppLocalizations.localizationsDelegates,
+            GlobalMaterialLocalizations.delegate,
+            LeapLocalizations.delegate,
+            LocaleNamesLocalizationsDelegate(),
+          ],
+          builder: (context, child) {
+            if (!state.nativeTitleBar) {
+              child = virtualWindowFrameBuilder(context, child);
+            }
+            return child ?? Container();
+          },
+          supportedLocales: AppLocalizations.supportedLocales,
+        );
+      },
     );
   }
 }
@@ -286,9 +347,9 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
 const flavor = appFlavor ?? String.fromEnvironment('flavor');
 const isNightly =
     flavor == 'nightly' || flavor == 'dev' || flavor == 'development';
-const shortApplicationName = isNightly ? 'Flow Nightly' : 'Flow';
-const applicationMinorVersion = "0.7.0";
-const applicationName = 'Linwood $shortApplicationName';
+const shortApplicationName = isNightly ? 'Flux Nightly' : 'Flux';
+const applicationMinorVersion = "3.0.6";
+const applicationName = shortApplicationName;
 
 Future<String> getCurrentVersion() async {
   const envVersion = String.fromEnvironment('version');

@@ -1,6 +1,6 @@
 # Flow app
 
-The Flutter application for Linwood Flow.
+The Flutter application for Flux.
 
 ## Offline web builds
 

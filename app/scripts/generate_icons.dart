@@ -1,12 +1,18 @@
 import 'dart:io';
 
 import 'package:flutter_launcher_icons/config/config.dart';
+import 'package:flutter_launcher_icons/config/macos_config.dart';
+import 'package:flutter_launcher_icons/config/windows_config.dart';
 import 'package:flutter_launcher_icons/logger.dart';
 import 'package:flutter_launcher_icons/main.dart';
 import 'package:image/image.dart' as img;
 
+import 'render_icons.dart';
+
 Future<void> main() async {
   Directory.current = File.fromUri(Platform.script).parent.parent;
+  // Rasterise the vector artwork first: everything below reads PNGs.
+  await renderLogo();
   final logger = FLILogger(false);
   final temporary = Directory.systemTemp.createTempSync('flow-launcher-icons-');
   try {
@@ -63,6 +69,36 @@ Future<void> main() async {
     }
   } finally {
     temporary.deleteSync(recursive: true);
+  }
+
+  // Windows, macOS and Linux share one icon across every build flavor, so they
+  // cannot be generated inside the flavor loop above (the last flavor would
+  // win). Regenerate them once from the production logo instead.
+  await createIconsFromConfig(
+    Config(
+      imagePath: 'images/logo.png',
+      windowsConfig: WindowsConfig(generate: true),
+      macOSConfig: MacOSConfig(generate: true),
+    ),
+    logger,
+    '.',
+  );
+
+  for (final size in const [128, 256]) {
+    final icon = img.decodePng(File('images/logo.png').readAsBytesSync())!;
+    File(
+      'linux/debian/usr/share/icons/hicolor/$size'
+      'x$size/apps/dev.flux.flow.png',
+    ).writeAsBytesSync(
+      img.encodePng(
+        img.copyResize(
+          icon,
+          width: size,
+          height: size,
+          interpolation: img.Interpolation.average,
+        ),
+      ),
+    );
   }
 
   // Remove the old Android Studio resources that conflict with generated icons.

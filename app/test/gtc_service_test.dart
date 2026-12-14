@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flow/api/storage/gtc/service.dart';
 import 'package:flow_api/helpers/setup.dart';
+import 'package:flow_api/models/event/item/model.dart';
 import 'package:flow_api/services/database.dart';
 import 'package:flow_gtc/flow_gtc.dart' as gtc;
 import 'package:flutter_test/flutter_test.dart';
@@ -123,7 +124,10 @@ void main() {
     expect(state.activeScope, 'Söder');
     final provenance = await _provenanceRows(database);
     expect(provenance.single['scope'], 'Söder');
-    expect((await _calendarItems(database)).single['name'], 'Unicode class exam');
+    expect(
+      (await _calendarItems(database)).single['name'],
+      'Unicode class exam',
+    );
   });
 
   test('invalid class codes are rejected before a request is made', () async {
@@ -180,44 +184,50 @@ void main() {
     expect(await _calendarItems(database), originalItems);
   });
 
-  test('a failed class switch retains the previously installed class', () async {
-    upstream.schedule = _schedule(
-      'T1b',
-      items: <gtc.GtcScheduleItem>[_item(title: 'Old class item')],
-    );
-    await service.synchronize(classCode: 'T1b');
+  test(
+    'a failed class switch retains the previously installed class',
+    () async {
+      upstream.schedule = _schedule(
+        'T1b',
+        items: <gtc.GtcScheduleItem>[_item(title: 'Old class item')],
+      );
+      await service.synchronize(classCode: 'T1b');
 
-    upstream.schedule = null;
-    upstream.error = const gtc.GtcException('offline');
-    await expectLater(
-      service.synchronize(classCode: 'T2c'),
-      throwsA(isA<gtc.GtcException>()),
-    );
+      upstream.schedule = null;
+      upstream.error = const gtc.GtcException('offline');
+      await expectLater(
+        service.synchronize(classCode: 'T2c'),
+        throwsA(isA<gtc.GtcException>()),
+      );
 
-    final state = await service.getState();
-    expect(state.activeScope, 'T1b');
-    expect(state.lastSuccess, now.millisecondsSinceEpoch);
-    final rows = await _calendarItems(database);
-    expect(rows, hasLength(1));
-    expect(rows.single['name'], 'Old class item');
-  });
+      final state = await service.getState();
+      expect(state.activeScope, 'T1b');
+      expect(state.lastSuccess, now.millisecondsSinceEpoch);
+      final rows = await _calendarItems(database);
+      expect(rows, hasLength(1));
+      expect(rows.single['name'], 'Old class item');
+    },
+  );
 
-  test('duplicate activity identities are rejected before installation', () async {
-    upstream.schedule = _schedule(
-      'T1b',
-      items: <gtc.GtcScheduleItem>[
-        _item(title: 'First'),
-        _item(title: 'Second'),
-      ],
-    );
+  test(
+    'duplicate activity identities are rejected before installation',
+    () async {
+      upstream.schedule = _schedule(
+        'T1b',
+        items: <gtc.GtcScheduleItem>[
+          _item(title: 'First'),
+          _item(title: 'Second'),
+        ],
+      );
 
-    await expectLater(
-      service.synchronize(classCode: 'T1b'),
-      throwsA(isA<gtc.GtcParseException>()),
-    );
-    expect(await _calendarItems(database), isEmpty);
-    expect((await service.getState()).lastError, contains('duplicate'));
-  });
+      await expectLater(
+        service.synchronize(classCode: 'T1b'),
+        throwsA(isA<gtc.GtcParseException>()),
+      );
+      expect(await _calendarItems(database), isEmpty);
+      expect((await service.getState()).lastError, contains('duplicate'));
+    },
+  );
 
   test('a valid empty schedule clears the active GTC items', () async {
     upstream.schedule = _schedule('T1b');
@@ -317,72 +327,63 @@ void main() {
     expect(row['description'], contains('Lärare: Grace Hopper'));
   });
 
-  test('local location and status edits survive an unchanged refresh', () async {
-    upstream.schedule = _schedule('T1b');
+  test(
+    'local location and status edits survive an unchanged refresh',
+    () async {
+      upstream.schedule = _schedule('T1b');
+      await service.synchronize(classCode: 'T1b');
+      final rows = await _calendarItems(database);
+      await database.db.update(
+        'calendarItems',
+        <String, Object?>{'location': 'Room B12', 'status': 'tentative'},
+        where: 'id = ?',
+        whereArgs: <Object?>[rows.single['id']],
+      );
+
+      await service.synchronize(classCode: 'T1b');
+
+      final updated = (await _calendarItems(database)).single;
+      expect(updated['location'], 'Room B12');
+      expect(updated['status'], 'tentative');
+    },
+  );
+
+  test('local date edits survive until the upstream date changes', () async {
+    upstream.schedule = _schedule(
+      'T1b',
+      items: <gtc.GtcScheduleItem>[
+        _item(date: DateTime(2026, 9, 3), title: 'Original title'),
+      ],
+    );
     await service.synchronize(classCode: 'T1b');
-    final rows = await _calendarItems(database);
-    await database.db.update(
-      'calendarItems',
-      <String, Object?>{
-        'location': 'Room B12',
-        'status': 'tentative',
-      },
-      where: 'id = ?',
-      whereArgs: <Object?>[rows.single['id']],
+    await _updateCalendarItemTime(
+      database,
+      start: DateTime(2026, 9, 4, 9),
+      end: DateTime(2026, 9, 4, 10),
     );
 
     await service.synchronize(classCode: 'T1b');
+    var row = (await _calendarItems(database)).single;
+    expect(
+      row['start'],
+      DateTime(2026, 9, 4, 9).millisecondsSinceEpoch ~/ 1000,
+    );
+    expect(row['end'], DateTime(2026, 9, 4, 10).millisecondsSinceEpoch ~/ 1000);
 
-    final updated = (await _calendarItems(database)).single;
-    expect(updated['location'], 'Room B12');
-    expect(updated['status'], 'tentative');
+    upstream.schedule = _schedule(
+      'T1b',
+      items: <gtc.GtcScheduleItem>[
+        _item(date: DateTime(2026, 9, 5), title: 'Original title'),
+      ],
+    );
+    await service.synchronize(classCode: 'T1b');
+    row = (await _calendarItems(database)).single;
+    expect(row['start'], DateTime(2026, 9, 5).millisecondsSinceEpoch ~/ 1000);
+    expect(
+      row['end'],
+      DateTime(2026, 9, 5, 23, 59).millisecondsSinceEpoch ~/ 1000,
+    );
   });
-
-  test(
-    'local date edits survive until the upstream date changes',
-    () async {
-      upstream.schedule = _schedule(
-        'T1b',
-        items: <gtc.GtcScheduleItem>[
-          _item(date: DateTime(2026, 9, 3), title: 'Original title'),
-        ],
-      );
-      await service.synchronize(classCode: 'T1b');
-      await _updateCalendarItemTime(
-        database,
-        start: DateTime(2026, 9, 4, 9),
-        end: DateTime(2026, 9, 4, 10),
-      );
-
-      await service.synchronize(classCode: 'T1b');
-      var row = (await _calendarItems(database)).single;
-      expect(
-        row['start'],
-        DateTime(2026, 9, 4, 9).millisecondsSinceEpoch ~/ 1000,
-      );
-      expect(
-        row['end'],
-        DateTime(2026, 9, 4, 10).millisecondsSinceEpoch ~/ 1000,
-      );
-
-      upstream.schedule = _schedule(
-        'T1b',
-        items: <gtc.GtcScheduleItem>[
-          _item(date: DateTime(2026, 9, 5), title: 'Original title'),
-        ],
-      );
-      await service.synchronize(classCode: 'T1b');
-      row = (await _calendarItems(database)).single;
-      expect(
-        row['start'],
-        DateTime(2026, 9, 5).millisecondsSinceEpoch ~/ 1000,
-      );
-      expect(
-        row['end'],
-        DateTime(2026, 9, 5, 23, 59).millisecondsSinceEpoch ~/ 1000,
-      );
-    },
-  );
 
   test(
     'a moved upstream date replaces the date and retains unchanged local edits',
@@ -539,17 +540,20 @@ void main() {
     },
   );
 
-  test('clear removes provenance even without foreign-key enforcement', () async {
-    upstream.schedule = _schedule('T1b');
-    await service.synchronize(classCode: 'T1b');
-    await database.db.execute('PRAGMA foreign_keys = OFF');
+  test(
+    'clear removes provenance even without foreign-key enforcement',
+    () async {
+      upstream.schedule = _schedule('T1b');
+      await service.synchronize(classCode: 'T1b');
+      await database.db.execute('PRAGMA foreign_keys = OFF');
 
-    await service.clear();
+      await service.clear();
 
-    expect(await _calendarItems(database), isEmpty);
-    expect(await _provenanceRows(database), isEmpty);
-    expect((await service.getState()).activeScope, isNull);
-  });
+      expect(await _calendarItems(database), isEmpty);
+      expect(await _provenanceRows(database), isEmpty);
+      expect((await service.getState()).activeScope, isNull);
+    },
+  );
 
   test(
     'synchronization cleans provenance without foreign-key enforcement',
@@ -680,6 +684,130 @@ void main() {
       expect((await _calendarItems(database)).single['name'], 'Exam');
     },
   );
+
+  test('an imported exam reads back with the exam category', () async {
+    final diagnostic = DatabaseService(_openTestDatabase);
+    await diagnostic.setup('test');
+    final fake = _FakeGtc()..schedule = _schedule('T1b');
+
+    await GtcService(diagnostic, client: fake).synchronize(classCode: 'T1b');
+
+    // The import stores the category as the name of the enum, and the value
+    // reads back as the exam category, so an imported exam is never reported
+    // as uncategorised.
+    final raw = await diagnostic.db.query('calendarItems');
+    expect(raw.single['category'], CalendarItemCategory.exam.name);
+    final items = await diagnostic.calendarItem.getCalendarItems();
+    expect(items.single.source.category, CalendarItemCategory.exam);
+  });
+
+  test(
+    'fetchTests reads the schedule without writing to the calendar',
+    () async {
+      upstream.schedule = _schedule(
+        'T1b',
+        items: <gtc.GtcScheduleItem>[
+          _item(id: 'a1', date: DateTime(2026, 9, 3)),
+          _item(id: 'a2', date: DateTime(2026, 9, 1), title: 'Inlämning'),
+        ],
+      );
+
+      final days = await service.fetchTests(classCode: 'T1b');
+
+      // Days oldest first, and the tests within a day follow the timetable.
+      expect(days, hasLength(2));
+      expect(days.first.date, DateTime(2026, 9, 1));
+      expect(days.first.tests.single.name, 'Inlämning');
+      expect(days.last.date, DateTime(2026, 9, 3));
+      expect(days.last.tests.single.name, 'Exam');
+      // The upstream identity is carried, so a later exclusion can be keyed on it.
+      expect(days.last.tests.single.activityId, 'a1');
+
+      // Reading the timetable for the tab leaves the calendar untouched.
+      expect(await _calendarItems(database), isEmpty);
+      expect(await _provenanceRows(database), isEmpty);
+    },
+  );
+
+  test('an excluded test is not written to the calendar', () async {
+    upstream.schedule = _schedule(
+      'T1b',
+      items: <gtc.GtcScheduleItem>[
+        _item(id: 'a1', title: 'Exam'),
+        _item(
+          id: 'a2',
+          title: 'Inlämning',
+          registration: DateTime(2026, 8, 19, 9),
+        ),
+      ],
+    );
+
+    await service.synchronize(classCode: 'T1b');
+    expect(await _calendarItems(database), hasLength(2));
+
+    // Only the excluded test is dropped; the other is still imported.
+    await service.synchronize(
+      classCode: 'T1b',
+      excludedActivityIds: const <String>{'a1'},
+    );
+
+    final rows = await _calendarItems(database);
+    expect(rows, hasLength(1));
+    expect(rows.single['name'], 'Inlämning');
+  });
+
+  test(
+    'a test excluded on a later sync is removed from the calendar',
+    () async {
+      upstream.schedule = _schedule(
+        'T1b',
+        items: <gtc.GtcScheduleItem>[_item(id: 'a1')],
+      );
+
+      await service.synchronize(classCode: 'T1b');
+      expect(await _calendarItems(database), hasLength(1));
+
+      await service.synchronize(
+        classCode: 'T1b',
+        excludedActivityIds: const <String>{'a1'},
+      );
+
+      // Otherwise the test the user removed stays in their calendar.
+      expect(await _calendarItems(database), isEmpty);
+      expect(await _provenanceRows(database), isEmpty);
+    },
+  );
+
+  test('persisting off removes the tests the calendar already holds', () async {
+    upstream.schedule = _schedule(
+      'T1b',
+      items: <gtc.GtcScheduleItem>[_item(id: 'a1'), _item(id: 'a2')],
+    );
+
+    // The default is to write them, which is what a user who never asked for
+    // the tab of their own has always seen.
+    await service.synchronize(classCode: 'T1b');
+    expect(await _calendarItems(database), hasLength(2));
+
+    // Turning persisting off is what the tests tab asks for: the tests are
+    // read on the tab, so the calendar copies have to go.
+    await service.synchronize(classCode: 'T1b', persist: false);
+    expect(await _calendarItems(database), isEmpty);
+    expect(await _provenanceRows(database), isEmpty);
+    expect((await service.getState()).activeScope, 'T1b');
+  });
+
+  test('turning persisting back on writes them again', () async {
+    upstream.schedule = _schedule(
+      'T1b',
+      items: <gtc.GtcScheduleItem>[_item(id: 'a1')],
+    );
+
+    await service.synchronize(classCode: 'T1b', persist: false);
+    await service.synchronize(classCode: 'T1b');
+
+    expect(await _calendarItems(database), hasLength(1));
+  });
 }
 
 final class _CloseableFakeGtc implements gtc.CloseableGtcScheduleClient {

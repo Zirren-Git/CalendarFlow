@@ -1,17 +1,14 @@
-import 'dart:convert';
-
 import 'package:flow/cubits/settings.dart';
 import 'package:flow/main.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_leap/material_leap.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:settings_leap/settings_leap.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:http/http.dart' as http;
+import 'package:flow/helpers/local_page.dart';
 
-import '../intro/dialog.dart';
 import 'home.dart';
 
 final generalSettingsPage = SettingsLeapPage<FlowSettings>(
@@ -39,42 +36,40 @@ final generalSettingsPage = SettingsLeapPage<FlowSettings>(
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).documentation,
           icon: PhosphorIconsLight.article,
-          onTap: (context) => _openUrl(Uri.https('docs.flow.linwood.dev', '')),
+          onTap: (context) => openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).releaseNotes,
           icon: PhosphorIconsLight.flag,
-          onTap: (context) => _openUrl(
-            Uri.https('go.linwood.dev', 'flow/$applicationMinorVersion'),
-          ),
+          onTap: (context) => openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => 'Matrix',
           icon: PhosphorIconsLight.users,
-          onTap: (context) => _openUrl(Uri.https('go.linwood.dev', 'matrix')),
+          onTap: (context) => openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => 'Discord',
           icon: PhosphorIconsLight.users,
-          onTap: (context) => _openUrl(Uri.https('go.linwood.dev', 'discord')),
+          onTap: (context) => openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).translate,
           icon: PhosphorIconsLight.translate,
           onTap: (context) =>
-              _openUrl(Uri.https('go.linwood.dev', 'flow/translate')),
+              openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).source,
           icon: PhosphorIconsLight.code,
           onTap: (context) =>
-              _openUrl(Uri.https('go.linwood.dev', 'flow/source')),
+              openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).changelog,
           icon: PhosphorIconsLight.arrowCounterClockwise,
           onTap: (context) =>
-              _openUrl(Uri.https('docs.flow.linwood.dev', 'changelog')),
+              openLocalHelloPage(),
         ),
       ],
     ),
@@ -82,12 +77,12 @@ final generalSettingsPage = SettingsLeapPage<FlowSettings>(
       settings: [
         SettingsLeapActionSetting(
           id: 'intro',
-          displayName: (context) => AppLocalizations.of(context).intro,
+          displayName: (context) => AppLocalizations.of(context).showOnboarding,
+          descriptionBuilder: (context) =>
+              AppLocalizations.of(context).showOnboardingDescription,
           icon: PhosphorIconsLight.info,
-          onTap: (context) => showDialog(
-            context: context,
-            builder: (context) => const IntroDialog(),
-          ),
+          onTap: (context) =>
+              GoRouter.of(context).push('/onboarding?source=settings'),
         ),
       ],
     ),
@@ -97,18 +92,18 @@ final generalSettingsPage = SettingsLeapPage<FlowSettings>(
           displayName: (context) => AppLocalizations.of(context).license,
           icon: PhosphorIconsLight.stack,
           onTap: (context) =>
-              _openUrl(Uri.https('go.linwood.dev', 'flow/license')),
+              openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).imprint,
           icon: PhosphorIconsLight.identificationCard,
-          onTap: (context) => _openUrl(Uri.https('go.linwood.dev', 'imprint')),
+          onTap: (context) => openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).privacyPolicy,
           icon: PhosphorIconsLight.shield,
           onTap: (context) =>
-              _openUrl(Uri.https('docs.flow.linwood.dev', 'privacypolicy')),
+              openLocalHelloPage(),
         ),
         SettingsLeapActionSetting(
           displayName: (context) =>
@@ -129,11 +124,14 @@ class _Meta {
     required this.mainVersion,
   });
 
-  _Meta.fromJson(Map<String, dynamic> json)
-    : stableVersion = json['version']?['stable'] ?? '?',
-      nightlyVersion = json['version']?['nightly'] ?? '?',
-      developVersion = json['version']?['develop'] ?? '?',
-      mainVersion = json['version']?['main'] ?? '?';
+  /// Nothing to report, which is all that can be said when there is no server
+  /// to ask. Every field is unknown, so the update screen reads as "no update
+  /// available" rather than as a failure.
+  const _Meta.empty()
+    : stableVersion = '?',
+      nightlyVersion = '?',
+      developVersion = '?',
+      mainVersion = '?';
 
   final String stableVersion;
   final String nightlyVersion;
@@ -174,10 +172,11 @@ class _UpdateCheckSettingState extends State<_UpdateCheckSetting> {
   }
 
   Future<_Meta> _fetchMeta() async {
-    final response = await http.get(
-      Uri.parse('https://flow.linwood.dev/meta.json'),
-    );
-    return _Meta.fromJson({...json.decode(response.body)});
+    // There is no server to ask any more, so there is nothing this can report
+    // but "no update available". Deliberately no page is opened here: the user
+    // came to check for an update, and showing them a greeting instead would be
+    // a lie about what happened.
+    return _Meta.empty();
   }
 
   @override
@@ -250,9 +249,7 @@ class _UpdateCheckSettingState extends State<_UpdateCheckSetting> {
                     title: Text(AppLocalizations.of(context).updateAvailable),
                     subtitle: Text(AppLocalizations.of(context).updateNow),
                     leading: const PhosphorIcon(PhosphorIconsLight.arrowRight),
-                    onTap: () => _openUrl(
-                      Uri.parse('https://flow.linwood.dev/downloads'),
-                    ),
+                    onTap: openLocalHelloPage,
                   ),
               ],
             );
@@ -263,5 +260,3 @@ class _UpdateCheckSettingState extends State<_UpdateCheckSetting> {
   }
 }
 
-Future<void> _openUrl(Uri uri) =>
-    launchUrl(uri, mode: LaunchMode.externalApplication);

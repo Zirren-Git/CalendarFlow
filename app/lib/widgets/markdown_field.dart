@@ -100,12 +100,21 @@ class _MarkdownFieldState extends State<MarkdownField> {
                     children: [
                       SizedBox(height: widget.toolbar?.height),
                       GestureDetector(
+                        // Double-tapping is the only way in, and a single tap
+                        // does nothing at all, so the read view has to say so.
+                        // Without this hint the field looks broken.
                         onDoubleTap: () {
                           setState(() => _editMode = true);
                           _focusNode.requestFocus();
                         },
                         child: InputDecorator(
-                          decoration: widget.decoration,
+                          decoration: widget.decoration.copyWith(
+                            hintText:
+                                widget.decoration.hintText ??
+                                AppLocalizations.of(context)
+                                    .markdownDoubleTapToEdit,
+                            hintStyle: Theme.of(context).textTheme.bodySmall,
+                          ),
                           child: AnimatedBuilder(
                             animation: _controller,
                             builder: (context, child) =>

@@ -1,5 +1,12 @@
 {
-  "dashboard": "Instrumentpanel",
+  "dashboard": "Översikt",
+  "overview": "Översikt",
+  "overviewDescription": "Schemat, proven och uppgifterna har varsin flik. Den här skärmen visar vad dagén håller, så att du ser det utan att öppna någon av dem.",
+  "noLessonsToday": "Inga lektioner idag",
+  "noTestsToday": "Inga prov idag",
+  "noTasksToday": "Inga öppna uppgifter",
+  "nextReminders": "Påminnelser framöver",
+  "lessons": "Lektioner",
   "translate": "Översätt",
   "calendar": "Kalender",
   "resources": "Resurser",
@@ -32,42 +39,107 @@
   "allDeviceCalendars": "All accessible calendars on this device",
   "selectedCalendars": "Selected calendar IDs",
   "settings": "Inställningar",
-  "gtcSettings": "GTC-schema",
+  "gtcSettings": "GTC & GTG",
   "gtcSettingsDescription": "Importera tentamina, inlämningar, presentationer och annan schemalagd aktivitet från GTC till din lokala kalender.",
-  "gtcEnabled": "Importera GTC-schema",
+  "gtcEnabled": "Importera provschema",
   "gtcDisabled": "GTC-schemat är avstängt. Befintliga importerade poster behålls.",
+  "skola24Disabled": "Schemaintaget är avstängt. Befintliga importerade poster behålls.",
+  "noReminders": "Inga påminnelser",
   "gtcClass": "Klass",
   "gtcSelectClass": "Välj en klass",
   "gtcClassSearchHint": "Sök klasser",
   "gtcNoClasses": "Inga klasser är tillgängliga just nu.",
   "gtcInterval": "Uppdateringsintervall",
   "gtcIntervalMinutes": "{count, plural, =1{1 minut} other{{count} minuter}}",
-  "@gtcIntervalMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "@gtcIntervalMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gtcIntervalHours": "{count, plural, =1{1 timme} other{{count} timmar}}",
-  "@gtcIntervalHours": {"placeholders": {"count": {"type": "int"}}},
+  "@gtcIntervalHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gtcIntervalDays": "{count, plural, =1{1 dag} other{{count} dagar}}",
-  "@gtcIntervalDays": {"placeholders": {"count": {"type": "int"}}},
+  "@gtcIntervalDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gtcIntervalWeeks": "{count, plural, =1{1 vecka} other{{count} veckor}}",
-  "@gtcIntervalWeeks": {"placeholders": {"count": {"type": "int"}}},
+  "@gtcIntervalWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gtcCustomInterval": "Eget intervall",
   "gtcInvalidInterval": "Ange ett intervall mellan en timme och ett år.",
-  "gtcSyncNow": "Uppdatera GTC-schema nu",
-  "gtcSyncInProgress": "Uppdaterar GTC-schema…",
+  "gtcSyncNow": "Uppdatera provschemat nu",
+  "gtcSyncInProgress": "Uppdaterar provschemat…",
   "gtcLastSuccessful": "Senaste lyckade uppdatering: {time}",
-  "@gtcLastSuccessful": {"placeholders": {"time": {"type": "String"}}},
-  "gtcNeverSynchronized": "GTC-schemat har inte uppdaterats ännu.",
+  "@gtcLastSuccessful": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gtcNeverSynchronized": "Provschemat har inte uppdaterats ännu.",
   "gtcActiveClass": "Visad klass: {classCode}",
-  "@gtcActiveClass": {"placeholders": {"classCode": {"type": "String"}}},
+  "@gtcActiveClass": {
+    "placeholders": {
+      "classCode": {
+        "type": "String"
+      }
+    }
+  },
   "gtcSelectedClass": "Vald klass: {classCode}",
-  "@gtcSelectedClass": {"placeholders": {"classCode": {"type": "String"}}},
+  "@gtcSelectedClass": {
+    "placeholders": {
+      "classCode": {
+        "type": "String"
+      }
+    }
+  },
   "gtcPendingClass": "{selectedClass} är vald, men {activeClass} visas fortfarande tills det nya schemat har laddats utan problem.",
-  "@gtcPendingClass": {"placeholders": {"selectedClass": {"type": "String"}, "activeClass": {"type": "String"}}},
+  "@gtcPendingClass": {
+    "placeholders": {
+      "selectedClass": {
+        "type": "String"
+      },
+      "activeClass": {
+        "type": "String"
+      }
+    }
+  },
   "gtcNextRetry": "Nästa försök: {time}",
-  "@gtcNextRetry": {"placeholders": {"time": {"type": "String"}}},
-  "gtcSyncFailed": "GTC-schemat kunde inte uppdateras: {error}",
-  "@gtcSyncFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@gtcNextRetry": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gtcSyncFailed": "Provschemat kunde inte uppdateras: {error}",
+  "@gtcSyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "gtcPreviousEntriesRetained": "Det tidigare schemat visas fortfarande eftersom uppdateringen misslyckades.",
-  "gtcClassRequired": "Välj en klass innan du aktiverar importen av GTC-schema.",
+  "gtcClassRequired": "Välj en klass innan du aktiverar importen av provschemat.",
   "create": "Skapa",
   "information": "Information",
   "source": "Källa",
@@ -108,7 +180,7 @@
   "caldavDescription": "CalDAV-gränssnittet låter dig komma åt dina data från alla CalDAV-servrar. Det har begränsat stöd och endast grundläggande funktioner stöds. Du kan använda det för att synkronisera dina data med andra enheter eller tjänster.",
   "webdavDescription": "Med WebDAV-gränssnittet kan du komma åt dina data från vilken WebDAV-server som helst. Det filer och kataloger att lagra data. Du kan använda den för att synkronisera dina data med andra enheter eller tjänster.",
   "server": "Server",
-  "serverDescription": "Synkronisera dina data med en infödd Linwood Flow-server. Detta rekommenderas för användare som själv vill vara värd för sina data.",
+  "serverDescription": "Synkronisera dina data med en infödd Flux-server. Detta rekommenderas för användare som själv vill vara värd för sina data.",
   "googleDescription": "Synkronisera dina data med Google. Detta rekommenderas för användare som vill använda sitt Google-konto för att komma åt sina data. Alla funktioner är inte tillgängliga med det här alternativet.",
   "microsoftDescription": "Synkronisera dina data med Microsoft. Detta rekommenderas för användare som vill använda sitt Microsoft-konto för att komma åt sina data. Alla funktioner är inte tillgängliga med det här alternativet.",
   "addSource": "Lägg till källa",
@@ -223,7 +295,7 @@
   },
   "filter": "Filtrera",
   "done": "Klar",
-  "inProgress": "pågår",
+  "inProgress": "Pågår",
   "note": "Anteckning",
   "delete": "Radera",
   "edit": "Redigera",
@@ -263,7 +335,7 @@
   "decentralized": "Decentraliserad",
   "decentralizedDescription": "Det decentraliserade gränssnittet ger dig tillgång till dina data från alla decentraliserade servrar. Du kan använda den för att synkronisera dina data med andra enheter eller tjänster.",
   "importFile": "Importera fil",
-  "importFileDescription": "Importera en fil från din enhet. Du kan importera en databasfil från en annan Linwood Flow-instans eller en vanlig kalenderfil.",
+  "importFileDescription": "Importera en fil från din enhet. Du kan importera en databasfil från en annan Flux-instans eller en vanlig kalenderfil.",
   "icalDescription": "Med iCal-gränssnittet kan du komma åt dina data från alla iCal-servrar. Det kan bara läsa data och stöder inte skrivning. Du kan använda den för att synkronisera dina data med andra enheter eller tjänster som inte stöder CalDAV.",
   "deviceCalendar": "Device calendar",
   "deviceCalendarDescription": "View and manage events in the calendars on this device.",
@@ -479,5 +551,321 @@
   "repeatMonthDays": "Month days",
   "repeatOccurrences": "Occurrences (optional)",
   "repeatOccurrencesHelper": "Leave empty for no count limit",
-  "repeatUntil": "Until (optional)"
-}
+  "repeatUntil": "Until (optional)",
+  "schedule": "Schema",
+  "previous": "Föregående",
+  "skola24ScheduleTitle": "Skolschema",
+  "skola24ScheduleDescription": "Schemat från Skola24, visas för sig själv. Välj klass eller person-ID i inställningarna, eller välj att även lägga till lektionerna i kalendern.",
+  "skola24ScheduleInfo": "Schemat hämtas från Skola24. Välj klass eller person-ID under Inställningar för att se det här.",
+  "skola24ScheduleRefresh": "Uppdatera",
+  "skola24ScheduleNoSelection": "Välj klass eller person-ID för att se schemat.",
+  "skola24ScheduleLoaded": "Uppdaterad {time}",
+  "@skola24ScheduleLoaded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "skola24ScheduleLessonReminder": "Påminnelse {offset} innan",
+  "@skola24ScheduleLessonReminder": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "hideLesson": "Dälj lektion",
+  "hideLessonHint": "Borta frän alla veckor. Visa den igen frän schemamenyn.",
+  "showLesson": "Visa lektion",
+  "hiddenLessonRestoreHint": "Tillbaka i schemat.",
+  "preferLesson": "Bara den här lektionen",
+  "preferLessonHint": "Lektioner som gär samtidigt lämnas utanför den här dagen.",
+  "stopPreferringLesson": "Visa krockande lektioner",
+  "preferringLessonHint": "Lektioner som gär samtidigt visas bredvid den igen.",
+  "notifyLesson": "Päminn mig",
+  "notifyLessonHint": "En päminnelse före varje tillfälle.",
+  "muteLesson": "Sluta päminna",
+  "muteLessonHint": "Stannar i schemat, ger ingen päminnelse.",
+  "notifyOnlyChosenHint": "Alla lektioner päminner tills du stänger av en.",
+  "muteOnlyChosen": "Bara den här lektionen tystnar.",
+  "skola24HiddenLessons": "Dolda lektioner ({count})",
+  "@skola24HiddenLessons": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skola24NoHiddenLessons": "Inga lektioner är dolda.",
+  "skola24ShowAll": "Visa alla",
+  "skola24ImportToCalendar": "Lägg även till lektioner i kalendern",
+  "skola24ImportToCalendarDescription": "När det är på läggs lektionerna till i kalendern bredvid dina egna händelser och kan redigeras där. När det är av finns schemat bara under schemafliken. Påminnelser fungerar i båda lägena.",
+  "skola24Reminders": "Påminnelser för lektioner",
+  "skola24RemindersDescription": "Påminnelser för lektioner byggs av schemat, så de fungerar både när lektionerna läggs till i kalendern och när de inte gör det.",
+  "skola24Settings": "Skolschema",
+  "skola24SettingsDescription": "Importera det officiella schemat från Skola24.",
+  "skola24Enabled": "Importera schemat",
+  "skola24Class": "Klass",
+  "skola24SelectClass": "Välj en klass",
+  "skola24NoClasses": "Inga klasser är tillgängliga just nu.",
+  "skola24PersonId": "Person-ID",
+  "skola24PersonIdDescription": "Visa en enskild persons schema istället för en klass.",
+  "skola24PersonIdHint": "Valfritt",
+  "skola24NoPersonId": "Inget person-ID är angivet.",
+  "skola24SelectionRequired": "Välj en klass eller ange ett person-ID först.",
+  "skola24ChooseClassFirst": "Välj en Skola24-klass först.",
+  "skola24ClassNoLongerOffered": "Den valda klassen erbjuds inte längre av skolan.",
+  "skola24WeeksAhead": "Veckor framåt",
+  "skola24WeeksAheadDescription": "Hur många veckor av schemat som importeras efter den aktuella veckan.",
+  "skola24WeeksAheadValue": "{count, plural, =1{1 vecka} other{{count} veckor}}",
+  "@skola24WeeksAheadValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skola24WeeksBehind": "Veckor bakåt",
+  "skola24WeeksBehindDescription": "Hur många veckor av schemat som importeras före den aktuella veckan.",
+  "skola24WeeksBehindValue": "{count, plural, =1{1 vecka} other{{count} veckor}}",
+  "@skola24WeeksBehindValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skola24SyncNow": "Uppdatera schemat nu",
+  "skola24NeverSynchronized": "Schemat har inte uppdaterats ännu.",
+  "skola24SelectedSelection": "Vald: {selection}",
+  "@skola24SelectedSelection": {
+    "placeholders": {
+      "selection": {
+        "type": "String"
+      }
+    }
+  },
+  "skola24ActiveSelection": "Visad: {selection}",
+  "@skola24ActiveSelection": {
+    "placeholders": {
+      "selection": {
+        "type": "String"
+      }
+    }
+  },
+  "skola24PendingSelection": "{selected} är vald, men {active} visas fortfarande tills det nya schemat har laddats utan problem.",
+  "@skola24PendingSelection": {
+    "placeholders": {
+      "selected": {
+        "type": "String"
+      },
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "skola24SyncFailed": "Schemat kunde inte uppdateras: {error}",
+  "@skola24SyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "gtcChooseClassFirst": "Välj en klass för provschemat först.",
+  "gtcClassNoLongerOffered": "Den valda klassen erbjuds inte längre av skolan.",
+  "gtcTestsTitle": "Provschema",
+  "gtcTestsTab": "Proven på en egen flik",
+  "gtcTestsTabDescription": "Avstängd visas proven bara i kalendern bredvid dina egna händelser. Påslagen visas de även på en egen flik, och kalendern slutar erbjuda kategorierna prov och lektion, eftersom det är där de läses nu.",
+  "gtcImportToCalendar": "Lägg även till prov i kalendern",
+  "gtcImportToCalendarDescription": "Påslaget skrivs proven också in i kalendern bredvid dina egna händelser. Avstängt läses de bara på provfliken. Att slå på provfliken stänger av detta, eftersom provet då har en plats att läsas på; slå på det här igen om du vill ha båda.",
+  "gtcAlarmTime": "Tid på dygnet för provpåminnelser",
+  "gtcAlarmTimeDescription": "Provschemat ger ett prov ett datum men ingen tid på dygnet, så en påminnelse kan inte läggas några minuter innan. De läggs i stället vid den här tiden på provets dag. Lektioner har sina egna tider och påverkas inte. Varje veckodag kan ha sin egen tid, så att en skolimorgon kan skilja sig från en helg.",
+  "gtcAlarmTimeEveryDay": "Varje dag kl. {time}",
+  "@gtcAlarmTimeEveryDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gtcAlarmTimeOneTime": "Använd en tid för alla dagar",
+  "weekdayMon": "Måndag",
+  "weekdayTue": "Tisdag",
+  "weekdayWed": "Onsdag",
+  "weekdayThu": "Torsdag",
+  "weekdayFri": "Fredag",
+  "weekdaySat": "Lördag",
+  "weekdaySun": "Söndag",
+  "gtcTestsRefresh": "Uppdatera",
+  "gtcTestsDescription": "Proven hämtas från GTC. Välj klass under Inställningar > GTC & GTG för att se dem här.",
+  "gtcTestsInfo": "Proven hämtas från GTC. Välj klass under Inställningar för att se dem här.",
+  "gtcTestsNoSelection": "Välj klass under Inställningar för att se provschemat.",
+  "gtcExcludeTest": "Ta bort det här provet",
+  "gtcExcludeTestHint": "Provet försvinner från den här fliken, från kalendern och slår påminna dig. Du kan lägga tillbaka det från flikens meny.",
+  "gtcIncludeTest": "Lägg till det här provet",
+  "gtcIncludeAll": "Lägg till alla",
+  "gtcHiddenTests": "Borttagna prov ({count})",
+  "@gtcHiddenTests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gtcNoExcludedTests": "Inga prov är borttagna.",
+  "gtcShowPastTests": "Visa prov som redan har varit",
+  "gtcShowPastTestsDescription": "Av, börjar fliken på idag och visar bara proven som ligger framför dig. På, behålls hela schemat, så att du kan se tillbaka på det du redan har skrivit. Kalendern och påminnelserna beter sig likadant i båda lägena.",
+  "category": "Kategori",
+  "categoryNone": "Ingen kategori",
+  "categoryExam": "Prov",
+  "categoryLesson": "Lektion",
+  "categoryDescription": "Kategorisera händelsen så att prov och lektioner går att skilja åt och filtrera på.",
+  "filterByCategory": "Filtrera på kategori",
+  "color": "Färg",
+  "lessonColor": "Färg på lektioner",
+  "lessonColorDescription": "Färgen på lektionerna när de inte behåller ämnets egen färg.",
+  "categoryLessonColorAuto": "Ämnets färg",
+  "useScheduleColors": "Använd varje ämnets egen färg",
+  "useScheduleColorsDescription": "När det är på behåller en lektion färgen som ämnet har på skolans eget schema. När det är av får alla lektioner färgen ovan.",
+  "dashboardNoEventsToday": "Inga händelser idag",
+  "dashboardNoNotes": "Inga anteckningar",
+  "deleteNote": "Ta bort anteckningen {name}",
+  "deleteNoteDescription": "Är du säker på att du vill ta bort anteckningen {name}?",
+  "markdownDoubleTapToEdit": "Dubbeltryck för att redigera",
+  "onboardingWelcomeTitle": "Välkommen till Flow",
+  "onboardingWelcomeSubtitle": "Ditt schema, allt på ett ställe",
+  "onboardingWelcomeDescription": "Flow samlar din kalender, uppgifter och anteckningar. Låt oss ställa in det som är viktigt för dig.",
+  "onboardingLanguageTitle": "Välj ditt språk",
+  "onboardingClassTitle": "Importera ditt klasschema",
+  "onboardingClassDescription": "Välj den klass vars provschema ska importeras. Du kan ändra det senare under Inställningar > Provschema.",
+  "onboardingClassHint": "Valfritt – du kan också importera ett schema senare.",
+  "onboardingSkola24Title": "Importera ditt schema",
+  "onboardingSkola24Description": "Välj vilken klass som ska importeras från Skola24, eller ange ett person-ID senare för att se en enskild persons schema. Du kan ändra detta under Inställningar > GTC & GTG.",
+  "onboardingAppearanceTitle": "Välj din stil",
+  "onboardingAppearanceDescription": "Välj hur Flow ska se ut. Du kan ändra det senare under Inställningar > Anpassning.",
+  "onboardingFinish": "Börja använda Flow",
+  "onboardingSkip": "Hoppa över",
+  "onboardingDone": "Inställningen är klar",
+  "showOnboarding": "Visa installationsguiden",
+  "showOnboardingDescription": "Går igenom språk, klass och utseende igen. Varje val kan också ändras från sidorna själva, så detta behövs bara om du vill se guiden igen.",
+  "notificationsTitle": "Notiser",
+  "notificationsDescription": "L\u00e5t Flux tala om innan en lektion eller h\u00e4ndelse b\u00f6rjar. Du kan \u00e4ndra det n\u00e4r som helst i inst\u00e4llningarna.",
+  "notificationsEnable": "Leverera p\u00e5minnelser",
+  "notificationsPermissionGranted": "Till\u00e5tet - p\u00e5minnelser levereras.",
+  "notificationsPermissionDenied": "Inte till\u00e5tet - p\u00e5minnelser kan inte visas.",
+  "notificationsPermissionDeniedHint": "F\u00f6r att sl\u00e5 p\u00e5 det igen, \u00f6ppna Inst\u00e4llningar > Appar > Flux > Aviseringar p\u00e5 din enhet.",
+  "notificationsNotAsked": "Sl\u00e5 p\u00e5 detta s\u00e5 fr\u00e5gar Flux om till\u00e5telse.",
+  "classicTheme": "Klassisk",
+  "customTheme": "Anpassad",
+  "customMainColor": "Huvudfärg",
+  "customAccentColor": "Accentfärg",
+  "customMainColorHint": "Färgen som gränssnittet byggs av.",
+  "customAccentColorHint": "Färgen som markerar vad du kan göra.",
+  "customGradient": "Blanda de två färgerna",
+  "customGradientHint": "Målar de två färgerna som en gradient över appfältet, sidomenyn och de ytor som ritar sig själva.",
+  "customColorsOnlyForCustomDesign": "Används bara när den anpassade designen är vald.",
+  "pickColor": "Välj en färg",
+  "hue": "Nyans",
+  "saturation": "Mättnad",
+  "lightness": "Ljushet",
+  "presetColors": "Förval",
+  "noAlarmsForEvent": "Inga alarm för den här händelsen",
+  "alarmActive": "Alarm på",
+  "alarmInactive": "Alarm av",
+  "alarmAdded": "Alarm har lagts till händelsen",
+  "alarmMinutesBefore": "{count, plural, =1{1 minut före} other{{count} minuter före}}",
+  "@alarmMinutesBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmHoursBefore": "{count, plural, =1{1 timme före} other{{count} timmar före}}",
+  "@alarmHoursBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmDaysBefore": "{count, plural, =1{1 dag före} other{{count} dagar före}}",
+  "@alarmDaysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmsForImportedEvents": "Alarm för importerade händelser",
+  "alarmsForImportedEventsDescription": "Välj hur långt innan en importerad provpost alarmet ska ringa. Inställningen gäller framtida importer och redan importerade poster.",
+  "gtcAlarmOffsets": "Alarmtider (minuter)",
+  "addAlarm": "Lägg till alarm",
+  "tasks": "Uppgifter",
+  "task": "Uppgift",
+  "addTask": "Lägg till uppgift",
+  "editTask": "Redigera uppgift",
+  "taskTitle": "Uppgift",
+  "taskNotes": "Anteckning",
+  "dueDate": "Datum",
+  "dueTime": "Tid",
+  "markDone": "Markera klar",
+  "markNotDone": "Markera inte klar",
+  "noTasks": "Inga uppgifter än",
+  "noTasksDescription": "Lägg till förberedelseuppgifter själv eller från en lektion eller ett prov.",
+  "linkedTask": "Kopplad till",
+  "addTaskFor": "Lägg till uppgift för {name}",
+  "schoolToday": "Skoldag i dag",
+  "schoolTodayDescription": "Nästa lektion, nästa prov, nästa alarm och uppgifter på ett ställe.",
+  "nextLesson": "Nästa lektion",
+  "nextTest": "Nästa prov",
+  "nextAlarm": "Nästa alarm",
+  "noSchoolToday": "Inget schemalagt i dag",
+  "freePeriods": "Fria pass",
+  "matchLessons": "Föreslagna relaterade lektioner",
+  "matchReasonTeacher": "Matchad på lärare",
+  "matchReasonSubject": "Matchad på ämne",
+  "matchReasonBoth": "Matchad på lärare och ämne",
+  "matchReasonUnknown": "Möjlig matchning",
+  "savedFilters": "Sparliga schemafilter",
+  "saveFilter": "Spara nuvarande filter",
+  "filterName": "Filternamn",
+  "filterSubject": "Ämne",
+  "filterTeacher": "Lärare",
+  "filterRoom": "Rum",
+  "clearFilters": "Rensa filter",
+  "noSavedFilters": "Inga sparade filter än",
+  "deleteFilter": "Ta bort filter",
+  "filterApplied": "Filter använt",
+  "snooze": "Skjut upp",
+  "quietHours": "Tysta timmar",
+  "quietHoursDescription": "Flytta importerade påminnelser som hamnar i tysta timmar till slutet av intervallet.",
+  "quietStart": "Tysta timmar start",
+  "quietEnd": "Tysta timmar slut",
+  "snoozeMinutes": "Uppskjutning",
+  "snoozeMinutesDescription": "Hur många minuter skjut upp-knappen fördröjer ett alarm.",
+  "alarmSettings": "Alarm",
+  "encryptedBackup": "Krypterad säkerhetskopia",
+  "encryptedBackupDescription": "Exportera eller återställ inställningar, alarm, uppgifter och din lokala databas med ett lösenord.",
+  "exportEncryptedBackup": "Exportera krypterad säkerhetskopia",
+  "importEncryptedBackup": "Återställ krypterad säkerhetskopia",
+  "backupPassword": "Lösenord för säkerhetskopia",
+  "backupPasswordHint": "Använd ett starkt lösenord. Det kan inte återställas.",
+  "createBackup": "Skapa säkerhetskopia",
+  "restoreBackup": "Återställ säkerhetskopia",
+  "backupRestored": "Säkerhetskopia återställd",
+  "backupFailed": "Säkerhetskopian misslyckades",
+  "backupPasswordRequired": "Ange ett lösenord för säkerhetskopian",
+  "lastUpdated": "Senast uppdaterad: {time}",
+  "online": "Online",
+  "offline": "Offline",
+  "syncRetry": "Försök synka igen",
+  "syncFailed": "Synkroniseringen misslyckades",
+  "deleteTask": "Ta bort uppgiften {name}",
+  "@deleteTask": {"placeholders": {"name": {"type": "String"}}},
+  "deleteTaskDescription": "Är du säker på att du vill ta bort uppgiften {name}?",
+  "@deleteTaskDescription": {"placeholders": {"name": {"type": "String"}}},
+  "clearCompleted": "Rensa klara uppgifter"
+}

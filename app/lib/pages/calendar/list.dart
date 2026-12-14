@@ -1,3 +1,4 @@
+import 'package:flow/helpers/date.dart';
 import 'package:flow/blocs/sourced_paging.dart';
 import 'package:flow/cubits/flow.dart';
 import 'package:flow/widgets/paging/list.dart';
@@ -75,6 +76,7 @@ class _CalendarListViewState extends State<CalendarListView> {
                 (element) => !widget.filter.hiddenStatuses.contains(element),
               )
               .toList(),
+          categories: widget.filter.visibleCategories,
           search: widget.search,
           groupIds: widget.filter.groups,
           eventId: widget.filter.event,
@@ -136,10 +138,10 @@ class _CalendarListViewState extends State<CalendarListView> {
                             ),
                           ),
                         Text(
-                          dateFormatter.format(date),
+                          dateFormatter.formatCapitalized(date),
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        Text(DateFormat.EEEE(locale).format(date)),
+                        Text(DateFormat.EEEE(locale).formatCapitalized(date)),
                       ],
                     ),
                   );

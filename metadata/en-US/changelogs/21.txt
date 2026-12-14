@@ -1,0 +1,7 @@
+* Add the categories Exam and Lesson, so imported events are grouped and can be filtered
+* Import the Skola24 timetable under Lesson and the GTC examination schedule under Exam
+* Show the colour of each subject from the Skola24 timetable, with a setting for a single lesson colour instead
+* Change the month by dragging two fingers up or down
+* Read the number of events on a calendar day together with the date it belongs to
+
+Read more here: https://flux.dev/flow/1.1.0

@@ -1,5 +1,5 @@
-* Fix app cannot be started on android ([#111](https://github.com/LinwoodDev/Flow/issues/111))
-* Fix remotes won't be parsed correctly ([#111](https://github.com/LinwoodDev/Flow/issues/111))
+* Fix app cannot be started on android ([#111](https://github.com/FluxDev/Flow/issues/111))
+* Fix remotes won't be parsed correctly ([#111](https://github.com/FluxDev/Flow/issues/111))
 * Improve alarm scheduling and storage
 
-Read more here: https://linwood.dev/flow/0.5.1
+Read more here: https://flux.dev/flow/0.5.1

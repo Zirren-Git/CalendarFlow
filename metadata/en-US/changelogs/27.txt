@@ -1,0 +1,3 @@
+* Translate the Windows installation into Swedish, so it offers the same languages as the application instead of English, French and German
+* Add Swedish translations for the installer's own text, such as the desktop shortcut task and the website and documentation entries
+* Read more here: https://flux.dev/flow/1.2.1

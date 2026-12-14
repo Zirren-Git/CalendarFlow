@@ -53,10 +53,10 @@ END
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 #ifdef FLOW_NIGHTLY
-#define FLOW_DISPLAY_NAME "Linwood Flow Nightly"
+#define FLOW_DISPLAY_NAME "Flux Nightly"
 IDI_APP_ICON            ICON                    "resources\\app_icon_nightly.ico"
 #else
-#define FLOW_DISPLAY_NAME "Linwood Flow"
+#define FLOW_DISPLAY_NAME "Flux"
 IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
 #endif
 
@@ -95,11 +95,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "LinwoodDev" "\0"
+            VALUE "CompanyName", "FluxDev" "\0"
             VALUE "FileDescription", FLOW_DISPLAY_NAME "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", FLOW_DISPLAY_NAME "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2022 LinwoodDev. Licensed under AGPL-3.0-only." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2022 FluxDev. Licensed under AGPL-3.0-only." "\0"
             VALUE "OriginalFilename", "flow.exe" "\0"
             VALUE "ProductName", FLOW_DISPLAY_NAME "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

@@ -10,6 +10,7 @@ abstract class CalendarItemService extends ModelService {
   FutureOr<CalendarItem?> getCalendarItem(Uint8List id);
   FutureOr<List<ConnectedModel<CalendarItem, Event?>>> getCalendarItems({
     List<EventStatus>? status,
+    List<CalendarItemCategory>? categories,
     Uint8List? eventId,
     List<Uint8List>? groupIds,
     List<Uint8List>? resourceIds,

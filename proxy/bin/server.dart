@@ -20,7 +20,15 @@ Future<void> main(List<String> arguments) async {
   try {
     final config = ProxyConfig.fromEnvironment(Platform.environment);
     final upstream = PackageGtcUpstream(timeout: config.upstreamTimeout);
-    final handler = GtcProxyHandler(upstream: upstream, config: config);
+    final skola24Upstream = PackageSkola24Upstream(
+      host: config.skola24Host,
+      schoolName: config.skola24SchoolName,
+    );
+    final handler = GtcProxyHandler(
+      upstream: upstream,
+      config: config,
+      skola24Upstream: skola24Upstream,
+    );
     final server = await GtcProxyServer.bind(
       handler: handler,
       address: _resolveAddress(config.host),
@@ -36,6 +44,7 @@ Future<void> main(List<String> arguments) async {
       await server.serve();
     } finally {
       upstream.close();
+      skola24Upstream.close();
     }
   } on FormatException catch (error) {
     stderr.writeln('Invalid configuration: ${error.message}');

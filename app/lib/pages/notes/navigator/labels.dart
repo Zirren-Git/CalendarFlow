@@ -129,6 +129,20 @@ class _NoteLabelsViewState extends State<_NoteLabelsView> {
                                         .label
                                         ?.deleteLabel(id);
                                     _bloc.refresh();
+                                    // Deleting the label the list is filtered
+                                    // by has to clear the filter too. The chip
+                                    // disappears with the label, so without
+                                    // this the filter stays active with no
+                                    // control left to remove it, and the list
+                                    // keeps fetching by an id that no longer
+                                    // exists.
+                                    if (widget.filter.selectedLabel == id) {
+                                      widget.onChanged?.call(
+                                        widget.filter.copyWith(
+                                          selectedLabel: null,
+                                        ),
+                                      );
+                                    }
                                     if (context.mounted) {
                                       Navigator.of(context).pop();
                                     }

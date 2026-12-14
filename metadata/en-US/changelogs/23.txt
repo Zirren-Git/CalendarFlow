@@ -1,0 +1,4 @@
+* Rename the application to Flux
+* Sign Android builds with the project's own release key instead of the debug certificate
+
+Read more here: https://flux.dev/flow/1.1.2

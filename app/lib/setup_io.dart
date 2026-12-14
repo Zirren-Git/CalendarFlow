@@ -43,8 +43,8 @@ Future<void> setup(
         LinuxInitializationSettings(defaultActionName: 'Open notification');
     final WindowsInitializationSettings initializationSettingsWindows =
         WindowsInitializationSettings(
-          appName: 'Linwood Flow',
-          appUserModelId: 'LinwoodDev.Flow',
+          appName: shortApplicationName,
+          appUserModelId: 'FluxDev.Flux',
           guid: 'f978c727-9642-4756-a836-cd0fe97a5941',
         );
     final InitializationSettings initializationSettings =

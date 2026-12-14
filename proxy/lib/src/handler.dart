@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flow_gtc/flow_gtc.dart';
+import 'package:flow_skola24/flow_skola24.dart';
 
 import 'cache.dart';
 import 'config.dart';
@@ -10,6 +11,7 @@ import 'cors.dart';
 import 'http.dart';
 import 'json.dart';
 import 'rate_limiter.dart';
+import 'skola24_upstream.dart';
 import 'upstream.dart';
 
 /// Handles all proxy routes independently of the HTTP server implementation.
@@ -22,11 +24,15 @@ final class GtcProxyHandler {
   final Now _now;
   late final DateTime _startedAt;
 
+  /// The Skola24 upstream, when the proxy serves the Skola24 routes.
+  final Skola24Upstream? skola24Upstream;
+
   int _activeRequests = 0;
 
   GtcProxyHandler({
     required this.upstream,
     required this.config,
+    this.skola24Upstream,
     CorsPolicy? corsPolicy,
     TtlCache? cache,
     SlidingWindowRateLimiter? rateLimiter,
@@ -106,6 +112,15 @@ final class GtcProxyHandler {
         );
       }
       return _handleSchedule(request, classCode);
+    }
+
+    if (_isSkola24ClassListPath(segments)) {
+      return _handleSkola24ClassList(request);
+    }
+
+    final skola24Selection = _skola24Selection(segments);
+    if (skola24Selection != null) {
+      return _handleSkola24Schedule(request, skola24Selection);
     }
 
     return _notFound(request);
@@ -220,6 +235,178 @@ final class GtcProxyHandler {
     } finally {
       _releaseRequestSlot();
     }
+  }
+
+  Future<ProxyResponse> _handleSkola24ClassList(ProxyRequest request) async {
+    final upstream = skola24Upstream;
+    if (upstream == null) return _notFound(request);
+
+    final decision = rateLimiter.check(_clientId(request));
+    final headers = _rateLimitHeaders(decision);
+    if (!decision.allowed) {
+      return jsonError(
+        429,
+        'rate_limit_exceeded',
+        'Too many requests. Retry after the rate-limit window resets.',
+        headers: {
+          ...corsPolicy.headersFor(request),
+          ...headers,
+          'Cache-Control': 'no-store',
+          'Retry-After': '${_retryAfterSeconds(decision)}',
+        },
+      );
+    }
+
+    if (!_tryAcquireRequestSlot()) {
+      return jsonError(
+        503,
+        'service_busy',
+        'The proxy is handling too many concurrent requests.',
+        headers: {
+          ...corsPolicy.headersFor(request),
+          ...headers,
+          'Cache-Control': 'no-store',
+        },
+      );
+    }
+
+    try {
+      final lookup = await cache.getOrLoad('skola24:classes', () async {
+        final classes = await upstream.fetchClasses();
+        return jsonEncode({
+          'classes': [for (final item in classes) skola24ClassToJson(item)],
+        });
+      });
+      return _cachedResponse(request, lookup, headers);
+    } catch (error) {
+      return _skola24UpstreamError(request, error, headers: headers);
+    } finally {
+      _releaseRequestSlot();
+    }
+  }
+
+  Future<ProxyResponse> _handleSkola24Schedule(
+    ProxyRequest request,
+    _Skola24Selection selection,
+  ) async {
+    final upstream = skola24Upstream;
+    if (upstream == null) return _notFound(request);
+
+    final query = request.uri.queryParameters;
+    final week = int.tryParse(query['week'] ?? '');
+    final year = int.tryParse(query['year'] ?? '');
+    if (week == null || year == null || week < 1 || week > 53) {
+      return jsonError(
+        400,
+        'invalid_week',
+        'The week and year query parameters must be valid ISO week numbers.',
+        headers: {
+          ...corsPolicy.headersFor(request),
+          'Cache-Control': 'no-store',
+        },
+      );
+    }
+
+    final decision = rateLimiter.check(_clientId(request));
+    final headers = _rateLimitHeaders(decision);
+    if (!decision.allowed) {
+      return jsonError(
+        429,
+        'rate_limit_exceeded',
+        'Too many requests. Retry after the rate-limit window resets.',
+        headers: {
+          ...corsPolicy.headersFor(request),
+          ...headers,
+          'Cache-Control': 'no-store',
+          'Retry-After': '${_retryAfterSeconds(decision)}',
+        },
+      );
+    }
+
+    if (!_tryAcquireRequestSlot()) {
+      return jsonError(
+        503,
+        'service_busy',
+        'The proxy is handling too many concurrent requests.',
+        headers: {
+          ...corsPolicy.headersFor(request),
+          ...headers,
+          'Cache-Control': 'no-store',
+        },
+      );
+    }
+
+    try {
+      final cacheKey = 'skola24:schedule:${selection.kind}:${selection.value}:'
+          '$year-$week';
+      final lookup = await cache.getOrLoad(cacheKey, () async {
+        final result = await upstream.fetchLessons(
+          selectionType: selection.selectionType,
+          selection: selection.value,
+          week: week,
+          year: year,
+        );
+        return jsonEncode(skola24RenderToJson(result));
+      });
+      return _cachedResponse(request, lookup, headers);
+    } catch (error) {
+      return _skola24UpstreamError(request, error, headers: headers);
+    } finally {
+      _releaseRequestSlot();
+    }
+  }
+
+  ProxyResponse _skola24UpstreamError(
+    ProxyRequest request,
+    Object error, {
+    required Map<String, String> headers,
+  }) {
+    final responseHeaders = {
+      ...corsPolicy.headersFor(request),
+      ...headers,
+      'Cache-Control': 'no-store',
+    };
+
+    if (error is FormatException) {
+      return jsonError(
+        502,
+        'invalid_upstream_response',
+        'Skola24 returned a response that could not be parsed.',
+        headers: responseHeaders,
+      );
+    }
+    if (error is TimeoutException ||
+        (error is Skola24Exception && _looksLikeTimeout(error.message))) {
+      return jsonError(
+        503,
+        'upstream_timeout',
+        'Skola24 did not respond before the upstream timeout.',
+        headers: responseHeaders,
+      );
+    }
+    if (error is Skola24Exception) {
+      if (error.statusCode == 404) {
+        return jsonError(
+          404,
+          'selection_not_found',
+          'No Skola24 schedule was found for that selection.',
+          headers: responseHeaders,
+        );
+      }
+      return jsonError(
+        502,
+        'upstream_error',
+        'Skola24 could not provide a usable response.',
+        headers: responseHeaders,
+      );
+    }
+
+    return jsonError(
+      502,
+      'upstream_error',
+      'Skola24 could not provide a usable response.',
+      headers: responseHeaders,
+    );
   }
 
   ProxyResponse _cachedResponse(
@@ -393,7 +580,10 @@ final class GtcProxyHandler {
   }
 
   bool _isKnownApiPath(List<String> segments) {
-    return _isClassListPath(segments) || _scheduleClassCode(segments) != null;
+    return _isClassListPath(segments) ||
+        _scheduleClassCode(segments) != null ||
+        _isSkola24ClassListPath(segments) ||
+        _skola24Selection(segments) != null;
   }
 
   bool _isClassListPath(List<String> segments) {
@@ -413,10 +603,63 @@ final class GtcProxyHandler {
     return segments[3];
   }
 
+  bool _isSkola24ClassListPath(List<String> segments) {
+    return segments.length == 3 &&
+        segments[0] == 'api' &&
+        segments[1] == 'skola24' &&
+        segments[2] == 'classes';
+  }
+
+  /// Parses a Skola24 schedule path.
+  ///
+  /// The class form is `/api/skola24/schedules/{groupGuid}` and the personal
+  /// form is `/api/skola24/persons/{id}`.
+  _Skola24Selection? _skola24Selection(List<String> segments) {
+    if (segments.length != 4 || segments[0] != 'api' || segments[1] != 'skola24') {
+      return null;
+    }
+    final value = segments[3];
+    if (value.isEmpty) return null;
+    switch (segments[2]) {
+      case 'schedules':
+        return _Skola24Selection(
+          kind: 'class',
+          value: value,
+          selectionType: Skola24SelectionType.classGuid,
+        );
+      case 'persons':
+        return _Skola24Selection(
+          kind: 'person',
+          value: value,
+          selectionType: Skola24SelectionType.person,
+        );
+      default:
+        return null;
+    }
+  }
+
   bool _looksLikeTimeout(String message) {
     final normalized = message.toLowerCase();
     return normalized.contains('timeout') ||
         normalized.contains('timed out') ||
         normalized.contains('time out');
   }
+}
+
+/// The selection of one Skola24 schedule request.
+final class _Skola24Selection {
+  const _Skola24Selection({
+    required this.kind,
+    required this.value,
+    required this.selectionType,
+  });
+
+  /// Either `class` or `person`.
+  final String kind;
+
+  /// The class guid or the personal ID.
+  final String value;
+
+  /// The upstream selection type.
+  final Skola24SelectionType selectionType;
 }

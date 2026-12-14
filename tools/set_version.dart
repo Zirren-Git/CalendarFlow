@@ -88,7 +88,7 @@ const _maximumAppDataChanges = 10;
 
 Future<void> updateAppData(String version, String changelog) async {
   var file = File(
-    'app/linux/debian/usr/share/metainfo/dev.linwood.flow.appdata.xml',
+    'app/linux/debian/usr/share/metainfo/dev.flux.flow.appdata.xml',
   );
   var currentDate = DateTime.now();
   var dateString = DateFormat('yyyy-MM-dd').format(currentDate);
@@ -172,7 +172,7 @@ ${changes.map((change) => '\t\t\t\t\t<li>${_escapeXml(change)}</li>').join('\n')
   var escapedVersion = _escapeXml(version);
   return '''\t\t<release version="$escapedVersion" type="$type" date="$date">
 $description
-			<url type="details">https://linwood.dev/flow/$escapedVersion</url>
+			<url type="details">https://flux.dev/flow/$escapedVersion</url>
 		</release>''';
 }
 

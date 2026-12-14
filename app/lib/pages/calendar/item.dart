@@ -1,11 +1,15 @@
+import 'package:flow/helpers/color.dart';
+import 'package:flow/helpers/date.dart';
 import 'package:flow/cubits/alarm.dart';
 import 'package:flow/cubits/flow.dart';
+import 'package:flow/cubits/settings.dart';
 import 'package:flow/helpers/event.dart';
 import 'package:flow/helpers/validation.dart';
+import 'package:flow/pages/alarm/event_alarms.dart';
+// The page is unreachable through the router, but `AlarmDialog` still lives in
+// it, so it stays imported for that one symbol and nothing else.
 import 'package:flow/pages/alarm/page.dart';
-import 'package:flow/pages/groups/view.dart';
 import 'package:flow/pages/resources/view.dart';
-import 'package:flow/pages/users/view.dart';
 import 'package:flow/widgets/markdown_field.dart';
 import 'package:flow/widgets/confirm_delete.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +51,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
   CalendarItemService? _service;
   late CalendarItem _item;
   late bool _isRepeating;
+
   late RepeatType _repeatType;
   late int _repeatInterval;
   late int _repeatCount;
@@ -55,6 +60,66 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
   late Set<int> _repeatMonthlyDays;
   bool _saving = false;
   String? _error;
+
+  /// The colour the item is shown in, honouring a colour the user picked and
+  /// the category colour from the settings.
+  ///
+  /// The dialog can be opened without a settings cubit above it, for example
+  /// from a source dialog, so the built-in category colour is used there.
+  Color get _displayColor {
+    final settings = SettingsCubit.maybeOf(context)?.state;
+    final lesson = settings == null ? null : _categoryColor(settings);
+    final exam = settings == null
+        ? null
+        : parseCalendarItemColor(settings.examColor) ??
+              CalendarItemCategory.exam.getColor();
+    return _item.resolveColor(
+      useScheduleColors: settings?.useScheduleColors ?? true,
+      lessonColor: lesson,
+      examColor: exam,
+    );
+  }
+
+  Color _categoryColor(FlowSettings settings) {
+    final raw = switch (_item.category) {
+      CalendarItemCategory.none => '',
+      CalendarItemCategory.exam => settings.examColor,
+      CalendarItemCategory.lesson => settings.lessonColor,
+    };
+    return parseCalendarItemColor(raw) ?? _item.category.getColor();
+  }
+
+  Future<void> _showCategoryPicker(BuildContext context) async {
+    final selected = await showModalBottomSheet<CalendarItemCategory>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => _CategoryPicker(initial: _item.category),
+    );
+    if (selected == null) return;
+    setState(() {
+      // Clearing the colour keeps an imported subject colour from following
+      // the item into a category that does not use it.
+      _item = _item.copyWith(
+        category: selected,
+        color: selected == CalendarItemCategory.lesson ? _item.color : null,
+      );
+    });
+  }
+
+  Future<void> _showColorPicker(BuildContext context) async {
+    final selected = await showModalBottomSheet<String?>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => _LessonColorPicker(
+        initial: _item.color,
+        lessonColor: SettingsCubit.maybeOf(context)?.state.lessonColor ?? '',
+      ),
+    );
+    if (selected == null) return;
+    setState(() => _item = _item.copyWith(color: selected));
+  }
 
   @override
   void initState() {
@@ -96,7 +161,9 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
   String _weekdayLabel(BuildContext context, int weekday) {
     final baseMonday = DateTime(2020, 1, 6);
     return DateFormat.EEEE(AppLocalizations.of(context).localeName)
-        .format(baseMonday.add(Duration(days: weekday - DateTime.monday)));
+        .formatCapitalized(
+          baseMonday.add(Duration(days: weekday - DateTime.monday)),
+        );
   }
 
   CalendarItem _buildPersistedItem() {
@@ -241,14 +308,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
     final readOnly = _service?.isEditable == false;
     final noteConnector = service.calendarItemNote;
     final resourceConnector = service.calendarItemResource;
-    final userConnector = service.calendarItemUser;
-    final groupConnector = service.calendarItemGroup;
-    final tabs =
-        !_create &&
-        noteConnector != null &&
-        resourceConnector != null &&
-        userConnector != null &&
-        groupConnector != null;
+    final tabs = !_create && noteConnector != null && resourceConnector != null;
     final type = _item.type;
     final title = switch (type) {
       CalendarItemType.appointment =>
@@ -280,7 +340,10 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
       ),
       constraints: const BoxConstraints(maxWidth: 600, maxHeight: 800),
       headerActions: [
-        if (tabs && !readOnly)
+        // Deleting is available whenever the item is editable. It used to be
+        // hidden unless the source also happened to support notes and
+        // resources, which left some sources with no way to delete anything.
+        if (!_create && !readOnly)
           IconButton(
             icon: const PhosphorIcon(PhosphorIconsLight.trash),
             tooltip: AppLocalizations.of(context).delete,
@@ -364,7 +427,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
           ),
       ],
       content: DefaultTabController(
-        length: tabs ? 5 : 1,
+        length: tabs ? 4 : 1,
         child: Column(
           spacing: 8,
           children: [
@@ -398,12 +461,8 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                             AppLocalizations.of(context).resources,
                           ),
                           (
-                            PhosphorIconsLight.user,
-                            AppLocalizations.of(context).users,
-                          ),
-                          (
-                            PhosphorIconsLight.usersThree,
-                            AppLocalizations.of(context).group,
+                            PhosphorIconsLight.alarm,
+                            AppLocalizations.of(context).alarm,
                           ),
                         ]
                         .map(
@@ -487,6 +546,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                   expandedInsets: const EdgeInsets.all(4),
                                 ),
                                 const SizedBox(height: 16),
+                                const SizedBox(height: 16),
                                 TextFormField(
                                   readOnly: readOnly,
                                   initialValue: _item.name,
@@ -533,6 +593,57 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                   onChanged: (value) =>
                                       _item = _item.copyWith(location: value),
                                 ),
+                                const SizedBox(height: 16),
+                                // The category is set here rather than read
+                                // from the import, because a lesson can turn
+                                // out to be an exam and the other way around.
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: PhosphorIcon(
+                                    _item.category.icon.light,
+                                    color: _displayColor,
+                                  ),
+                                  title: Text(
+                                    AppLocalizations.of(context).category,
+                                  ),
+                                  subtitle: Text(
+                                    _item.category.getLocalizedName(context),
+                                  ),
+                                  trailing: const PhosphorIcon(
+                                    PhosphorIconsLight.caretRight,
+                                  ),
+                                  onTap: readOnly
+                                      ? null
+                                      : () => _showCategoryPicker(context),
+                                ),
+                                const SizedBox(height: 16),
+                                // Only lessons carry a colour, because only
+                                // the Skola24 import paints by subject.
+                                if (_item.category ==
+                                    CalendarItemCategory.lesson)
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: PhosphorIcon(
+                                      PhosphorIconsLight.palette,
+                                      color: _displayColor,
+                                    ),
+                                    title: Text(
+                                      AppLocalizations.of(context).color,
+                                    ),
+                                    subtitle: Text(
+                                      _item.color == null ||
+                                              _item.color!.isEmpty
+                                          ? AppLocalizations.of(context)
+                                                .categoryLessonColorAuto
+                                          : _item.color!,
+                                    ),
+                                    trailing: const PhosphorIcon(
+                                      PhosphorIconsLight.caretRight,
+                                    ),
+                                    onTap: readOnly
+                                        ? null
+                                        : () => _showColorPicker(context),
+                                  ),
                                 const SizedBox(height: 16),
                                 if (type == CalendarItemType.appointment) ...[
                                   CheckboxListTile(
@@ -849,15 +960,10 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                       connector: resourceConnector,
                       source: _source,
                     ),
-                    UsersView(
-                      model: widget.item!,
-                      connector: userConnector,
-                      source: _source,
-                    ),
-                    GroupsView(
-                      model: widget.item!,
-                      connector: groupConnector,
-                      source: _source,
+                    EventAlarmsView(
+                      eventId: eventAlarmId(widget.item!.id),
+                      eventStart: widget.item!.start,
+                      eventName: _item.name,
                     ),
                   ],
                 ],
@@ -888,6 +994,198 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                 : Text(AppLocalizations.of(context).save),
           ),
       ],
+    );
+  }
+}
+
+/// Picks the category of a calendar item.
+final class _CategoryPicker extends StatelessWidget {
+  const _CategoryPicker({required this.initial});
+
+  final CalendarItemCategory initial;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              AppLocalizations.of(context).category,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              AppLocalizations.of(context).categoryDescription,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            // Every category is offered, including "no category", so an event the user
+            // categorised by mistake can be put back.
+            for (final category in CalendarItemCategory.values)
+              ListTile(
+                leading: PhosphorIcon(
+                  category.icon.light,
+                  color: category.getColor(),
+                ),
+                title: Text(category.getLocalizedName(context)),
+                trailing: category == initial
+                    ? const PhosphorIcon(PhosphorIconsLight.check)
+                    : null,
+                onTap: () => Navigator.of(context).pop(category),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Picks the colour of a lesson.
+///
+/// The first entry clears the colour, which shows the lesson in the colour its
+/// subject has on the school's own timetable. Nothing is applied until the user
+/// presses save, so a mis-tap costs nothing and the clear entry is a value the
+/// sheet returns rather than a null that would read as a cancel.
+final class _LessonColorPicker extends StatefulWidget {
+  const _LessonColorPicker({required this.initial, required this.lessonColor});
+
+  final String? initial;
+  final String lessonColor;
+
+  @override
+  State<_LessonColorPicker> createState() => _LessonColorPickerState();
+}
+
+final class _LessonColorPickerState extends State<_LessonColorPicker> {
+  late String? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = widget.initial;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = resolveCategoryColor(
+      CalendarItemCategory.lesson,
+      lessonColor: widget.lessonColor,
+      examColor: '',
+    );
+    final entries = <(String?, Color)>[
+      (null, fallback),
+      for (final hex in const [
+        '#F44336',
+        '#E91E63',
+        '#9C27B0',
+        '#673AB7',
+        '#3F51B5',
+        '#2196F3',
+        '#03A9F4',
+        '#00BCD4',
+        '#009688',
+        '#4CAF50',
+        '#8BC34A',
+        '#CDDC39',
+        '#FFC107',
+        '#FF9800',
+        '#FF5722',
+        '#795548',
+        '#9E9E9E',
+        '#607D8B',
+      ])
+        (hex, parseCalendarItemColor(hex)!),
+    ];
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              AppLocalizations.of(context).lessonColor,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              AppLocalizations.of(context).lessonColorDescription,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final (hex, color) in entries)
+                  _ColorSwatch(
+                    color: color,
+                    selected: hex == _selected,
+                    label:
+                        hex ??
+                        AppLocalizations.of(context).categoryLessonColorAuto,
+                    onTap: () => setState(() => _selected = hex),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              // Returns the chosen value, including the empty string that means
+              // "use the colour of the subject", so dismissing the sheet
+              // without pressing save leaves the colour untouched.
+              onPressed: () => Navigator.of(context).pop(_selected ?? ''),
+              child: Text(AppLocalizations.of(context).save),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _ColorSwatch extends StatelessWidget {
+  const _ColorSwatch({
+    required this.color,
+    required this.selected,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Color color;
+  final bool selected;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected
+                  ? Theme.of(context).colorScheme.onSurface
+                  : Theme.of(context).colorScheme.outlineVariant,
+              width: selected ? 3 : 1,
+            ),
+          ),
+          child: selected
+              ? PhosphorIcon(
+                  PhosphorIconsLight.check,
+                  color: onColorFor(color),
+                )
+              : null,
+        ),
+      ),
     );
   }
 }

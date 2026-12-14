@@ -41,19 +41,19 @@ rm -rf build/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 mkdir -p build/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 
 # Copy files
-cp linux/rpm/linwood-flow.spec build/SPECS/linwood-flow.spec
-cp -r build/linux/${DIRECTORY_ARCH}/${BUILD_FLAVOR}/release/bundle build/SOURCES/linwood-flow-$RPM_VERSION
-chmod 755 build/SOURCES/linwood-flow-$RPM_VERSION/flow
-mv build/SOURCES/linwood-flow-$RPM_VERSION/flow build/SOURCES/linwood-flow-$RPM_VERSION/linwood-flow
-cp linux/rpm/linwood-flow.desktop build/SOURCES/linwood-flow-$RPM_VERSION/linwood-flow.desktop
+cp linux/rpm/flux.spec build/SPECS/flux.spec
+cp -r build/linux/${DIRECTORY_ARCH}/${BUILD_FLAVOR}/release/bundle build/SOURCES/flux-$RPM_VERSION
+chmod 755 build/SOURCES/flux-$RPM_VERSION/flow
+mv build/SOURCES/flux-$RPM_VERSION/flow build/SOURCES/flux-$RPM_VERSION/flux
+cp linux/rpm/flux.desktop build/SOURCES/flux-$RPM_VERSION/flux.desktop
 
 # Update the .spec file with the correct version without relying on line numbers.
-sed -i "s/^Version:.*/Version:        $RPM_VERSION/" build/SPECS/linwood-flow.spec
+sed -i "s/^Version:.*/Version:        $RPM_VERSION/" build/SPECS/flux.spec
 
 # Create tarball
 cd build/SOURCES/
 # Fix .so files using patchelf
-cd linwood-flow-$RPM_VERSION/lib
+cd flux-$RPM_VERSION/lib
 for file in *.so; do
   PATCHELF_OUTPUT=$(patchelf --print-rpath "$file")
   echo "Checking $file: $PATCHELF_OUTPUT"
@@ -66,11 +66,11 @@ for file in *.so; do
   patchelf --set-rpath '$ORIGIN' "$file"
 done
 cd ../../
-tar --create --file linwood-flow-$RPM_VERSION.tar.gz linwood-flow-$RPM_VERSION
+tar --create --file flux-$RPM_VERSION.tar.gz flux-$RPM_VERSION
 cd ../../
 
 # Build RPM
-QA_RPATHS=$[ 0x0001|0x0010 ] rpmbuild -bb build/SPECS/linwood-flow.spec --define "_topdir $(pwd)/build"
+QA_RPATHS=$[ 0x0001|0x0010 ] rpmbuild -bb build/SPECS/flux.spec --define "_topdir $(pwd)/build"
 
 # Copy the RPM to the build folder
-cp build/RPMS/${RPM_ARCH}/linwood-flow-*.rpm build/linwood-flow-linux-${BINARY_ARCH}.rpm
+cp build/RPMS/${RPM_ARCH}/flux-*.rpm build/flux-linux-${BINARY_ARCH}.rpm

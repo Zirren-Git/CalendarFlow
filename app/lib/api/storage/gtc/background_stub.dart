@@ -2,7 +2,7 @@
 library;
 
 const String gtcBackgroundTaskName = 'gtcScheduleSync';
-const String gtcBackgroundUniqueName = 'dev.linwood.flow.gtc';
+const String gtcBackgroundUniqueName = 'dev.flux.flow.gtc';
 
 Future<void> initializeGtcBackgroundSync() async {}
 

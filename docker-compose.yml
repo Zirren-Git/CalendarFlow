@@ -23,6 +23,8 @@ services:
       ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
       TRUST_PROXY_HEADERS: "true"
       TRUSTED_PROXY_ADDRESSES: "172.29.240.2"
+      SKOLA24_HOST: "${SKOLA24_HOST:-goteborgstekniskacollege.skola24.se}"
+      SKOLA24_SCHOOL_NAME: "${SKOLA24_SCHOOL_NAME:-Göteborgs Tekniska College}"
     expose:
       - "8080"
     networks:

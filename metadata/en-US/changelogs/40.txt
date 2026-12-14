@@ -1,0 +1,6 @@
+* Remove Tasks and Resources from the navigation: they were reachable from the lessons and events that use them, so the drawer offered two doors into the same rooms
+* Say "Only this lesson" out loud when lessons overlap, so the choice is a sentence rather than a guess about what a preference does
+* Shorten the explanations under the lesson buttons; the actions were explained in more words than they take to use
+* Fix a blank screen on Android when anything still navigated to the removed Tasks page; the overview now opens a task's editor directly instead
+
+Read more here: https://flux.dev/flow/3.2.0

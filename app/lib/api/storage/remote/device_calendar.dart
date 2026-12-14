@@ -279,6 +279,7 @@ final class DeviceCalendarItemService extends CalendarItemService {
   @override
   Future<List<ConnectedModel<CalendarItem, Event?>>> getCalendarItems({
     List<EventStatus>? status,
+    List<CalendarItemCategory>? categories,
     Uint8List? eventId,
     List<Uint8List>? groupIds,
     List<Uint8List>? resourceIds,
@@ -327,6 +328,13 @@ final class DeviceCalendarItemService extends CalendarItemService {
         .where((event) => _includesCalendar(event.calendarId))
         .where(
           (event) => status?.contains(_statusFromNative(event.status)) ?? true,
+        )
+        // A device calendar has no categories, so only uncategorised items
+        // can match a category filter.
+        .where(
+          (event) =>
+              categories == null ||
+              categories.contains(CalendarItemCategory.none),
         )
         .where(
           (event) =>

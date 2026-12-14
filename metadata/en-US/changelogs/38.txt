@@ -1,0 +1,4 @@
+* Check the first-run guide: a new install still opens on it, and a returning user lands straight on the overview
+* Say in Settings what the setup guide is for, so it can be found again without hunting
+
+Read more here: https://flux.dev/flow/3.0.6

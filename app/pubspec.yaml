@@ -1,5 +1,5 @@
 name: flow
-description: Linwood Flow is a feature rich event and time management system
+description: Flux is a feature rich event and time management system
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `pub publish`. This is preferred for private packages.
@@ -15,7 +15,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 0.7.2+18
+version: 3.2.0+40
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -30,12 +30,16 @@ dependencies:
     sdk: flutter
   intl: any
   http: ^1.6.0
+  cryptography: ^2.7.0
+  archive: ^4.6.0
   url_launcher: ^6.3.3
   path_provider: ^2.1.6
   flow_api:
     path: ../api
   flow_gtc:
     path: ../packages/gtc
+  flow_skola24:
+    path: ../packages/skola24
   workmanager: ^0.10.10
   settings_leap:
     git:
@@ -115,6 +119,8 @@ flutter:
   uses-material-design: true
   assets:
     - images/
+    # The page a link opens when there is no website to point at yet.
+    - assets/
     - data/
   fonts:
     - family: Comfortaa
@@ -156,9 +162,9 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
 msix_config:
-  display_name: Linwood Flow
-  publisher_display_name: Linwood Development
-  identity_name: LinwoodDevelopment.linwood-flow
+  display_name: Flux
+  publisher_display_name: Flux
+  identity_name: FluxDevelopment.flux
   logo_path: images/logo.png
   capabilities: documentsLibrary
   languages: en-us, af, ar, ca, cs, da, de, el, es, fi, fr, he, hi, hu, it, ja, ko, nl, no, pl, pt-br, pt, ro, ru, sr, sv, th, tr, uk, vi, zh-Hans, zh-Hant

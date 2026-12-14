@@ -69,7 +69,7 @@ void main() {
             return http.Response(
               jsonEncode(<String, Object?>{
                 'classes': <Object?>[
-                  <String, Object?>{'code': 'In1', 'displayName': 'In1>'},
+                  <String, Object?>{'code': 'In1', 'displayName': 'In1'},
                 ],
               }),
               200,
@@ -123,7 +123,7 @@ void main() {
           Uri.parse('https://www.gtc.com/provschema/provschema.asp'),
         );
         expect(classes.single.code, 'Söder');
-        expect(classes.single.displayName, 'Söder>');
+        expect(classes.single.displayName, 'Söder');
       },
     );
 
@@ -308,7 +308,7 @@ void main() {
         return http.Response(
           jsonEncode(<String, Object?>{
             'classes': <Object?>[
-              <String, Object?>{'code': 'In1', 'displayName': 'In1>'},
+              <String, Object?>{'code': 'In1', 'displayName': 'In1'},
             ],
           }),
           200,
@@ -336,7 +336,7 @@ void main() {
           return http.Response(
             jsonEncode(<String, Object?>{
               'classes': <Object?>[
-                <String, Object?>{'code': 'In1', 'displayName': 'In1>'},
+                <String, Object?>{'code': 'In1', 'displayName': 'In1'},
               ],
             }),
             200,
@@ -372,7 +372,7 @@ void main() {
           return http.Response(
             jsonEncode(<String, Object?>{
               'classes': <Object?>[
-                <String, Object?>{'code': 'In1', 'displayName': 'In1>'},
+                <String, Object?>{'code': 'In1', 'displayName': 'In1'},
               ],
             }),
             200,

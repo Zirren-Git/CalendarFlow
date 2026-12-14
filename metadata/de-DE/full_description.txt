@@ -1,4 +1,4 @@
-Linwood Flow is a free, opensource time and event management software. You can choose where your data is stored and who can access it. Group your events and manage places and people. The app is available for Windows, Linux, Android and Web.
+Flux is a free, opensource time and event management software. You can choose where your data is stored and who can access it. Group your events and manage places and people. The app is available for Windows, Linux, Android and Web.
 
 * Simple and intuitive: Every tool is in the right place. Open the app and start managing your time. Invite people to your events and share your calendar with them.
 * Support your favorite formats: Import and export your old notes and events. Set the app as your default calendar app and use it with your favorite apps.

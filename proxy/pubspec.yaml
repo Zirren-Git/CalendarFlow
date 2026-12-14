@@ -9,6 +9,8 @@ environment:
 dependencies:
   flow_gtc:
     path: ../packages/gtc
+  flow_skola24:
+    path: ../packages/skola24
   http: ^1.6.0
 
 dev_dependencies:

@@ -1,0 +1,4 @@
+* Fix imported events being shown without a category
+* Remove the category "no category" from the category picker and the category filters
+
+Read more here: https://flux.dev/flow/1.1.3

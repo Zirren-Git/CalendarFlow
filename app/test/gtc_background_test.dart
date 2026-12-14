@@ -14,39 +14,42 @@ void main() {
     expect(isGtcBackgroundTaskName(''), isFalse);
   });
 
-  test('cancels the unique GTC task when background sync is disabled', () async {
-    final platform = _FakeWorkmanagerPlatform();
+  test(
+    'cancels the unique GTC task when background sync is disabled',
+    () async {
+      final platform = _FakeWorkmanagerPlatform();
 
-    await configureGtcBackgroundSyncForTesting(
-      enabled: false,
-      intervalMinutes: 1440,
-      platform: platform,
-    );
+      await configureGtcBackgroundSyncForTesting(
+        enabled: false,
+        intervalMinutes: 1440,
+        platform: platform,
+      );
 
-    expect(platform.cancelledUniqueName, gtcBackgroundUniqueName);
-    expect(platform.registerCalls, 0);
-  });
+      expect(platform.cancelledUniqueName, gtcBackgroundUniqueName);
+      expect(platform.registerCalls, 0);
+    },
+  );
 
-  test('registers a connected periodic task with the selected interval', () async {
-    final platform = _FakeWorkmanagerPlatform();
+  test(
+    'registers a connected periodic task with the selected interval',
+    () async {
+      final platform = _FakeWorkmanagerPlatform();
 
-    await configureGtcBackgroundSyncForTesting(
-      enabled: true,
-      intervalMinutes: 360,
-      platform: platform,
-    );
+      await configureGtcBackgroundSyncForTesting(
+        enabled: true,
+        intervalMinutes: 360,
+        platform: platform,
+      );
 
-    expect(platform.registerCalls, 1);
-    expect(platform.registeredUniqueName, gtcBackgroundUniqueName);
-    expect(platform.registeredTaskName, gtcBackgroundTaskName);
-    expect(platform.frequency, const Duration(hours: 6));
-    expect(platform.initialDelay, const Duration(hours: 6));
-    expect(platform.constraints?.networkType, NetworkType.connected);
-    expect(
-      platform.existingWorkPolicy,
-      ExistingPeriodicWorkPolicy.update,
-    );
-  });
+      expect(platform.registerCalls, 1);
+      expect(platform.registeredUniqueName, gtcBackgroundUniqueName);
+      expect(platform.registeredTaskName, gtcBackgroundTaskName);
+      expect(platform.frequency, const Duration(hours: 6));
+      expect(platform.initialDelay, const Duration(hours: 6));
+      expect(platform.constraints?.networkType, NetworkType.connected);
+      expect(platform.existingWorkPolicy, ExistingPeriodicWorkPolicy.update);
+    },
+  );
 
   test('enforces the platform minimum periodic frequency', () async {
     final platform = _FakeWorkmanagerPlatform();

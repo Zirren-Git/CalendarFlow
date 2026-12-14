@@ -8,16 +8,23 @@ import 'package:material_leap/material_leap.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:settings_leap/settings_leap.dart';
 
-import 'general.dart';
-import 'data.dart';
+// The General and Data pages are still on disk, in general.dart and data.dart,
+// with their settings and the update checker intact. They are only left out of
+// the tree: the update checker is being reworked and the Data page's sync and
+// backup settings are not where they belong yet, so they are kept out of the way
+// rather than deleted. Re-adding a page is one import and one line here.
+import 'alarms.dart';
+import 'backup.dart';
 import 'gtc.dart';
 import 'personalization.dart';
 
 final settingsTree = SettingsLeapTree<FlowSettings>({
-  'general': generalSettingsPage,
-  'data': dataSettingsPage,
-  'gtc': gtcSettingsPage,
+  // Personalization is the general page: it is what the settings open on, so
+  // it comes first.
   'personalization': personalizationSettingsPage,
+  'gtc': gtcSettingsPage,
+  'alarms': alarmSettingsPage,
+  'backup': backupSettingsPage,
 });
 
 class SettingsPage extends StatelessWidget {

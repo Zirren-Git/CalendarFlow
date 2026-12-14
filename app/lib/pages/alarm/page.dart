@@ -1,3 +1,4 @@
+import 'package:flow/helpers/date.dart';
 import 'package:flow/cubits/alarm.dart';
 import 'package:flow/helpers/validation.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
@@ -26,6 +27,7 @@ class AlarmPage extends StatefulWidget {
 class _AlarmPageState extends State<AlarmPage> {
   @override
   Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
     return FlowNavigation(
       title: AppLocalizations.of(context).alarm,
       body: BlocBuilder<AlarmCubit, AlarmState>(
@@ -124,6 +126,22 @@ class _AlarmPageState extends State<AlarmPage> {
                                 ),
                                 IconButton(
                                   icon: const PhosphorIcon(
+                                    PhosphorIconsLight.clock,
+                                  ),
+                                  tooltip:
+                                      '${AppLocalizations.of(context).snooze} '
+                                      '${e.snoozeMinutes} min',
+                                  onPressed: () async {
+                                    final alarmCubit = context
+                                        .read<AlarmCubit>();
+                                    await alarmCubit.snoozeAlarm(
+                                      e.id,
+                                      minutes: e.snoozeMinutes,
+                                    );
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const PhosphorIcon(
                                     PhosphorIconsLight.trash,
                                   ),
                                   tooltip: AppLocalizations.of(context).delete,
@@ -152,11 +170,12 @@ class _AlarmPageState extends State<AlarmPage> {
                               spacing: 4,
                               children: [
                                 Text(
-                                  DateFormat.Hm().format(e.date),
+                                  DateFormat.Hm(locale).format(e.date),
                                   style: TextTheme.of(context).displayLarge,
                                 ),
                                 Text(
-                                  DateFormat.yMMMMEEEEd().format(e.date),
+                                  DateFormat.yMMMMEEEEd(locale)
+                                      .formatCapitalized(e.date),
                                   style: TextTheme.of(context).titleSmall,
                                 ),
                               ],

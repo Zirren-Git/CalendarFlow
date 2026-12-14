@@ -1,8 +1,8 @@
 # GTC proxy
 
-A small Dart service that exposes the GTC class list and class schedules as JSON. It uses the shared `flow_gtc` package for upstream fetching, parsing, and canonical class-code validation, adds validation and timeouts at the HTTP boundary, and keeps a short in-memory cache.
+A small Dart service that exposes the GTC class list and class schedules as JSON, and the Skola24 class list and timetables as JSON. It uses the shared `flow_gtc` and `flow_skola24` packages for upstream fetching, parsing, and validation, adds validation and timeouts at the HTTP boundary, and keeps a short in-memory cache.
 
-The proxy never accepts an upstream URL. The only client-controlled upstream identifier is a class code, which must satisfy `isValidGtcClassCode` from the shared `flow_gtc` package.
+The proxy never accepts an upstream URL. The only client-controlled upstream identifiers are a GTC class code, a Skola24 class guid, and a Skola24 personal ID. The GTC class code must satisfy `isValidGtcClassCode` from the shared `flow_gtc` package.
 
 ## Build and run
 
@@ -43,6 +43,8 @@ dart test
 | `RATE_LIMIT_PER_MINUTE` | `120` | Per-IP request limit over a sliding one-minute window. |
 | `MAX_RATE_LIMIT_CLIENTS` | `10000` | Maximum number of client-IP buckets retained in memory. |
 | `UPSTREAM_TIMEOUT_SECONDS` | `20` | Timeout for each upstream GTC request. |
+| `SKOLA24_HOST` | `goteborgstekniskacollege.skola24.se` | Skola24 host whose schedules the proxy serves. |
+| `SKOLA24_SCHOOL_NAME` | `Göteborgs Tekniska College` | Skola24 display name of the school. |
 | `TRUST_PROXY_HEADERS` | `false` | Trust `X-Real-IP` and `X-Forwarded-For` for the rate-limit client IP. Requires at least one exact address in `TRUSTED_PROXY_ADDRESSES`. |
 | `TRUSTED_PROXY_ADDRESSES` | empty | Comma-separated exact socket addresses of reverse proxies allowed to supply client-IP headers. |
 
@@ -56,7 +58,7 @@ The included Compose topology gives nginx the fixed address `172.29.240.2`, give
 
 ## Docker
 
-The image must be built with the `Flow` repository root as the context and `proxy/Dockerfile` as the Dockerfile. The context includes both `proxy` and the path dependency at `packages/gtc`:
+The image must be built with the `Flow` repository root as the context and `proxy/Dockerfile` as the Dockerfile. The context includes `proxy` and the path dependencies at `packages/gtc` and `packages/skola24`:
 
 ```sh
 cd Flow
@@ -120,6 +122,59 @@ Returns one class schedule. `{class}` must satisfy the canonical GTC class-code 
 
 `type` is the stable `GtcActivityType` name. `typeLabel` is its Swedish display label. `categories` contains the primary label followed by any combined activity labels.
 
+### `GET /api/skola24/classes`
+
+Returns the classes offered by the configured Skola24 school:
+
+```json
+{
+  "classes": [
+    {
+      "groupGuid": "ZTA1ZWE2YzYtMDI2YS1mNGMzLWFhZDEtODIwNjFjMjQ2OTZh",
+      "groupName": "T1cs"
+    }
+  ]
+}
+```
+
+### `GET /api/skola24/schedules/{groupGuid}`
+
+Returns one week of a class timetable. The `week` and `year` query parameters are required and must be a valid ISO week number and a four-digit year.
+
+```sh
+curl "http://localhost:8080/api/skola24/schedules/ZTA1ZWE2YzYt...?week=48&year=2026"
+```
+
+```json
+{
+  "lessons": [
+    {
+      "guidId": "a1b2c3",
+      "texts": ["Programmering 1", "SJK", "T13"],
+      "name": "Programmering 1",
+      "teacher": "SJK",
+      "location": "T13",
+      "dayOfWeekNumber": 1,
+      "start": "2026-11-23T08:10:00.000",
+      "end": "2026-11-23T11:30:00.000",
+      "blockName": ""
+    }
+  ],
+  "lastPublished": null,
+  "validationMessages": []
+}
+```
+
+### `GET /api/skola24/persons/{id}`
+
+Returns one week of a person's timetable. The `week` and `year` query parameters are required, exactly as for the class route.
+
+```sh
+curl "http://localhost:8080/api/skola24/persons/T1cs?week=48&year=2026"
+```
+
+The response envelope is identical to the class route. The personal ID is encrypted into the upstream signature by the proxy, so the browser never learns the upstream selection format.
+
 ### `GET /health`
 
 A liveness check that does not contact GTC:
@@ -151,11 +206,11 @@ Errors use a stable envelope and never include raw upstream HTML:
 
 | Status | Typical code | Meaning |
 | --- | --- | --- |
-| `400` | `invalid_class_code` | The class code failed validation. |
-| `404` | `class_not_found`, `not_found` | The class or route does not exist. |
+| `400` | `invalid_class_code`, `invalid_week` | The class code or the ISO week failed validation. |
+| `404` | `class_not_found`, `selection_not_found`, `not_found` | The class, selection, or route does not exist. |
 | `429` | `rate_limit_exceeded` | The per-IP limit was reached. |
-| `502` | `upstream_error`, `invalid_upstream_response` | GTC failed or returned unusable data. |
-| `503` | `upstream_timeout`, `service_busy` | GTC timed out or this process is at its concurrency limit. |
+| `502` | `upstream_error`, `invalid_upstream_response` | GTC or Skola24 failed or returned unusable data. |
+| `503` | `upstream_timeout`, `service_busy` | The upstream timed out or this process is at its concurrency limit. |
 
 Successful API responses include `Age`, `X-Cache-Age`, and `X-Cache` (`MISS`, `HIT`, or `STALE`) headers. A fresh entry is returned for five minutes by default. Once expired, the proxy tries to refresh it. If the refresh fails and the entry is still inside the stale window, the cached response is returned with `X-Cache: STALE` and an HTTP `Warning: 110` header.
 

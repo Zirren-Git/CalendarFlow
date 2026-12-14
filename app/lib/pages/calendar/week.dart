@@ -1,3 +1,4 @@
+import 'package:flow/helpers/date.dart';
 import 'package:flow/cubits/flow.dart';
 import 'package:flow/pages/calendar/page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'package:flow_api/models/event/model.dart';
 import 'package:flow_api/models/model.dart';
 
 import '../../cubits/settings.dart';
+import '../../widgets/paging/error.dart';
 import 'day.dart';
 import 'filter.dart';
 
@@ -79,6 +81,7 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                 (element) => !widget.filter.hiddenStatuses.contains(element),
               )
               .toList(),
+          categories: widget.filter.visibleCategories,
           search: widget.search,
           eventId: widget.filter.event,
           groupIds: widget.filter.groups,
@@ -117,6 +120,7 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
+    final locale = Localizations.localeOf(context).languageCode;
 
     return LayoutBuilder(
       builder: (context, constraints) => CreateEventScaffold(
@@ -146,46 +150,61 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                         child: const PhosphorIcon(PhosphorIconsLight.caretLeft),
                       ),
                     ),
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: const PhosphorIcon(
-                            PhosphorIconsLight.calendarBlank,
-                          ),
-                          isSelected:
-                              _date.year == now.year &&
-                              _date.getWeek(_startOfWeek) ==
-                                  now.getWeek(_startOfWeek),
-                          onPressed: () {
-                            setState(() {
-                              _week = now.getWeek(_startOfWeek);
-                              _year = now.year;
-                              _appointments = _fetchCalendarItems();
-                            });
-                          },
-                        ),
-                        GestureDetector(
-                          child: Text(
-                            "$_week - $_year",
-                            textAlign: TextAlign.center,
-                          ),
-                          onTap: () async {
-                            final date = await showDatePicker(
-                              context: context,
-                              initialDate: _date,
-                              firstDate: DateTime.fromMicrosecondsSinceEpoch(0),
-                              lastDate: _date.addYears(200),
-                            );
-                            if (date != null) {
+                    // The label shrinks instead of pushing the buttons off the
+                    // edge on a narrow screen.
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            icon: const PhosphorIcon(
+                              PhosphorIconsLight.calendarBlank,
+                            ),
+                            isSelected:
+                                _date.year == now.year &&
+                                _date.getWeek(_startOfWeek) ==
+                                    now.getWeek(_startOfWeek),
+                            onPressed: () {
                               setState(() {
-                                _week = date.getWeek(_startOfWeek);
-                                _year = date.year;
+                                _week = now.getWeek(_startOfWeek);
+                                _year = now.year;
                                 _appointments = _fetchCalendarItems();
                               });
-                            }
-                          },
-                        ),
-                      ],
+                            },
+                          ),
+                          Flexible(
+                            child: GestureDetector(
+                              child: Text(
+                                // The heading shows the range of dates the
+                                // view is showing, which is what the user needs
+                                // in order to know where they are. A bare
+                                // "48 - 2026" does not say which days are on
+                                // screen or which week numbering is meant.
+                                _formatWeekRange(context),
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              onTap: () async {
+                                final date = await showDatePicker(
+                                  context: context,
+                                  initialDate: _date,
+                                  firstDate:
+                                      DateTime.fromMicrosecondsSinceEpoch(0),
+                                  lastDate: _date.addYears(200),
+                                );
+                                if (date != null) {
+                                  setState(() {
+                                    _week = date.getWeek(_startOfWeek);
+                                    _year = date.year;
+                                    _appointments = _fetchCalendarItems();
+                                  });
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     AutoScrollDragTarget(
                       onAction: () => _addWeek(1),
@@ -221,7 +240,14 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                             future: _appointments,
                             builder: (context, snapshot) {
                               if (snapshot.hasError) {
-                                return Text(snapshot.error.toString());
+                                // A failed fetch shows the shared error
+                                // indicator with a retry, instead of the raw
+                                // error text.
+                                return ErrorIndicatorDisplay(
+                                  onTryAgain: () => setState(() {
+                                    _appointments = _fetchCalendarItems();
+                                  }),
+                                );
                               }
                               if (!snapshot.hasData) {
                                 return const Center(
@@ -239,7 +265,8 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                                     children: [
                                       // Weekday
                                       Text(
-                                        DateFormat.EEEE().format(date),
+                                        DateFormat.EEEE(locale)
+                                            .formatCapitalized(date),
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodyMedium
@@ -322,5 +349,17 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
         ),
       ),
     );
+  }
+
+  /// The range of dates the current week view covers, in the user's language.
+  ///
+  /// _week and _year are constrained to be valid together, so parsing _date
+  /// back through the same week start is unnecessary; the state is consistent.
+  String _formatWeekRange(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    final start = _date;
+    final end = start.addDays(6);
+    return '${DateFormat.yMd(locale).formatCapitalized(start)} - '
+        '${DateFormat.yMd(locale).formatCapitalized(end)}';
   }
 }

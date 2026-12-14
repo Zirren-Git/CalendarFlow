@@ -15,7 +15,7 @@ endif()
 set(BINARY_NAME "flow")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "dev.linwood.flow")
+set(APPLICATION_ID "dev.flux.flow")
 set(APPLICATION_NAME "Flow")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent

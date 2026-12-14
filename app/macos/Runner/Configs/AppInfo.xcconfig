@@ -6,10 +6,10 @@
 
 // The application's name. By default this is also the title of the Flutter window.
 PRODUCT_NAME = flow
-APP_DISPLAY_NAME = Linwood Flow
+APP_DISPLAY_NAME = Flux
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = dev.linwood.flow
+PRODUCT_BUNDLE_IDENTIFIER = dev.flux.flow
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2023 dev.linwood. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2023 dev.flux. All rights reserved.

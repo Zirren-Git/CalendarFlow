@@ -1,9 +1,9 @@
-* Unify settings dialog with other linwood apps
+* Unify settings dialog with other flux apps
 * Improve dashboard design
 * Use linking instead of creating inside details tab views
-* Fix calendar fetching not working correctly ([#86](https://github.com/LinwoodDev/Flow/issues/86))
+* Fix calendar fetching not working correctly ([#86](https://github.com/FluxDev/Flow/issues/86))
 * Fix group list view not working correctly
 * Fix user list view not working correctly
 * Fix note list view not working correctly
 
-Read more here: https://linwood.dev/flow/0.4.1
+Read more here: https://flux.dev/flow/0.4.1

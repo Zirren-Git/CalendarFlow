@@ -10,10 +10,10 @@ void main() {
 
       expect(classes, hasLength(3));
       expect(classes[0].code, 'In1');
-      expect(classes[0].displayName, 'In1>');
+      expect(classes[0].displayName, 'In1');
       expect(classes[1].code, 'T1a');
       expect(classes[2].code, 'Söder');
-      expect(classes[2].displayName, 'Söder>');
+      expect(classes[2].displayName, 'Söder');
     });
 
     test(
@@ -29,7 +29,7 @@ void main() {
 
         expect(classes, hasLength(1));
         expect(classes.single.code, 'In1');
-        expect(classes.single.displayName, 'Första In1>');
+        expect(classes.single.displayName, 'Första In1');
       },
     );
 
@@ -392,8 +392,8 @@ void main() {
       final original = parseGtcSchedule(_fixture('schedule.html'), 'In1');
       final corrected = parseGtcSchedule(
         _fixture('schedule.html').replaceFirst(
-          'Music and Lyrics – analys',
-          'Music and Lyrics – corrected title',
+          'Music and Lyrics - analys',
+          'Music and Lyrics - corrected title',
         ),
         'In1',
       );

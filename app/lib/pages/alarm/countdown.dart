@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flow/helpers/date.dart';
 import 'package:flow/cubits/alarm.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flow/widgets/navigation.dart';
@@ -46,6 +47,7 @@ class _AlarmCountdownPageState extends State<AlarmCountdownPage> {
 
   @override
   Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
     final size = MediaQuery.sizeOf(context);
     var fontSize = switch (size.width) {
       < LeapBreakpoints.compact => 64,
@@ -73,10 +75,10 @@ class _AlarmCountdownPageState extends State<AlarmCountdownPage> {
             Text(_alarm.title, style: TextTheme.of(context).headlineLarge),
             const SizedBox(height: 4),
             Text(
-              DateFormat.yMMMMEEEEd().format(_alarm.date),
+              DateFormat.yMMMMEEEEd(locale).formatCapitalized(_alarm.date),
               style: TextTheme.of(context).bodyLarge,
             ),
-            Text(DateFormat.Hm().format(_alarm.date)),
+            Text(DateFormat.Hm(locale).format(_alarm.date)),
           ],
         ),
       ),

@@ -4,6 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:flow/api/storage/db/database.dart';
+import 'package:flow/api/storage/skola24/background_io.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flow_api/helpers/setup.dart';
 import 'package:flow_api/services/database.dart';
@@ -15,7 +16,7 @@ import 'package:workmanager/workmanager.dart';
 import 'service.dart';
 
 const String gtcBackgroundTaskName = 'gtcScheduleSync';
-const String gtcBackgroundUniqueName = 'dev.linwood.flow.gtc';
+const String gtcBackgroundUniqueName = 'dev.flux.flow.gtc';
 
 /// Initializes the native Workmanager bridge.
 ///
@@ -82,9 +83,15 @@ Future<void> _configureGtcBackgroundSync({
 }
 
 /// Entry point invoked by Workmanager in a background Flutter engine.
+///
+/// One dispatcher serves every background import, so the task name decides
+/// which import runs.
 @pragma('vm:entry-point')
 void gtcCallbackDispatcher() {
   Workmanager().executeTask((taskName, _) async {
+    if (isSkola24BackgroundTaskName(taskName)) {
+      return runSkola24BackgroundSync();
+    }
     if (!isGtcBackgroundTaskName(taskName)) return true;
     return _runBackgroundSync();
   });

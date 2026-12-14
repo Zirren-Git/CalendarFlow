@@ -1,0 +1,5 @@
+* Add home-screen widgets, so the timetable can be read without opening the app
+* Choose what each widget shows when it is placed: the next event, the next lesson, today's events, today's lessons, the next test, the coming tests, the next alarm, or a button that opens the app
+* Widgets are drawn by Android from a snapshot the app writes, so they work whether the app is running or not
+
+Read more here: https://flux.dev/flow/2.0.0

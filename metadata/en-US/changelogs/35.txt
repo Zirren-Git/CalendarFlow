@@ -1,0 +1,6 @@
+* Read the tests only on their own tab, so a test has one place to be seen; turning the tab on takes them out of the calendar, and a separate switch puts them back in both if you want that
+* Turn "Also add tests to the calendar" on or off and have the change take effect straight away
+* Fix the schedule status naming the wrong import as disabled
+* Remind you about a lesson out of the box, so there is something for the per-lesson reminder choice to switch on and off
+
+Read more here: https://flux.dev/flow/3.0.3

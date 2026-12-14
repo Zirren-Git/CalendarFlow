@@ -1,19 +1,19 @@
-name: linwood-flow
+name: flux
 grade: stable
-adopt-info: linwood-flow
-icon: linux/debian/usr/share/icons/hicolor/256x256/apps/dev.linwood.flow.png
+adopt-info: flux
+icon: linux/debian/usr/share/icons/hicolor/256x256/apps/dev.flux.flow.png
 base: core24
 confinement: strict
 compression: lzo
-title: 'Linwood Flow' #For future, if changes needed, it can be easily done from here
-issues: https://github.com/LinwoodDev/Flow/issues #for metadata
-website: https://github.com/LinwoodDev/Flow #for metadata in gnome-software, kde-discover
+title: 'Flux' #For future, if changes needed, it can be easily done from here
+issues: https://github.com/FluxDev/Flow/issues #for metadata
+website: https://github.com/FluxDev/Flow #for metadata in gnome-software, kde-discover
 license: AGPL-3.0 #for metadata
 platforms:
   amd64:
   arm64:
 apps:
-  linwood-flow:
+  flux:
     command: flow
     extensions: [gnome]
     plugs:
@@ -21,13 +21,13 @@ apps:
       - network
       - optical-drive
       - removable-media
-    common-id: dev.linwood.flow
-    desktop: meta/gui/linwood-flow.desktop
+    common-id: dev.flux.flow
+    desktop: meta/gui/flux.desktop
 
 parts:
   flutter-git:
     source: https://github.com/flutter/flutter.git
-    #source-tag: $(curl https://raw.githubusercontent.com/LinwoodDev/Flow/nightly/FLUTTER_VERSION)
+    #source-tag: $(curl https://raw.githubusercontent.com/FluxDev/Flow/nightly/FLUTTER_VERSION)
     plugin: nil
     override-pull: |
       set -eux
@@ -51,7 +51,7 @@ parts:
       - ninja-build
       - unzip
     override-prime: ''
-  linwood-flow:
+  flux:
     after: [ flutter-git ]
     plugin: nil
     #plugin: flutter
@@ -79,13 +79,13 @@ parts:
       flutter build linux --release --verbose --target lib/main.dart --flavor "$BUILD_FLAVOR"
       cp -r build/linux/*/"$BUILD_FLAVOR"/release/bundle/* $CRAFT_PART_INSTALL/
       mkdir -p $CRAFT_PART_INSTALL/metainfo
-      cp -r linux/debian/usr/share/metainfo/dev.linwood.flow.appdata.xml $CRAFT_PART_INSTALL/metainfo/
+      cp -r linux/debian/usr/share/metainfo/dev.flux.flow.appdata.xml $CRAFT_PART_INSTALL/metainfo/
       mkdir -p $CRAFT_PART_INSTALL/meta/gui
-      mv linux/debian/usr/share/applications/dev.linwood.flow.desktop $CRAFT_PART_INSTALL/meta/gui/linwood-flow.desktop
+      mv linux/debian/usr/share/applications/dev.flux.flow.desktop $CRAFT_PART_INSTALL/meta/gui/flux.desktop
       mkdir -p $CRAFT_PART_INSTALL/usr/share/icons/hicolor
       cp linux/debian/usr/share/icons/hicolor $CRAFT_PART_INSTALL/usr/share/icons/ -r
     stage-packages:
       - libsecret-1-0
       - libjsoncpp25
-    parse-info: [ metainfo/dev.linwood.flow.appdata.xml ]
+    parse-info: [ metainfo/dev.flux.flow.appdata.xml ]
 

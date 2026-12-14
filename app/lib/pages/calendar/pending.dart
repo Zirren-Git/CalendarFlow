@@ -44,6 +44,9 @@ class _CalendarPendingViewState extends State<CalendarPendingView> {
                 )
                 .toList(),
             search: widget.search,
+            categories: widget.filter.visibleCategories,
+            eventId: widget.filter.event,
+            groupIds: widget.filter.groups,
             pending: true,
             offset: offset,
             limit: limit,

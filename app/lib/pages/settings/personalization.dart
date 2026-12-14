@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:flow/helpers/color_picker.dart';
+import 'package:flow/helpers/date.dart';
+import 'package:flow/helpers/notifications.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
@@ -31,11 +34,29 @@ String _getDensityName(BuildContext context, ThemeDensity density) =>
       ThemeDensity.comfortable => AppLocalizations.of(context).comfortable,
     };
 
+// Personalization is the general page: it is the one the settings open on, so
+// it carries the general name and comes first in the tree.
 final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
-  displayName: (context) => AppLocalizations.of(context).personalization,
+  displayName: (context) => AppLocalizations.of(context).general,
   icon: PhosphorIconsLight.monitor,
   appBarBuilder: flowSettingsAppBar,
   sections: {
+    'notifications': SettingsLeapSection(
+      displayName: (context) => AppLocalizations.of(context).notificationsTitle,
+      settings: [
+        SettingsLeapCustomSetting<FlowSettings>(
+          id: 'notificationsEnabled',
+          displayName: (context) =>
+              AppLocalizations.of(context).notificationsEnable,
+          descriptionBuilder: (context) =>
+              AppLocalizations.of(context).notificationsDescription,
+          icon: PhosphorIconsLight.bell,
+          enabled: (context, state) => needsNotificationPermission(),
+          builder: (context, state) =>
+              _NotificationsSetting(enabled: state.notificationsEnabled),
+        ),
+      ],
+    ),
     'appearance': SettingsLeapSection(
       settings: [
         SettingsLeapEnumSetting<FlowSettings, String>(
@@ -46,11 +67,77 @@ final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
           read: (state) => state.design,
           write: (context, value) =>
               context.read<SettingsCubit>().changeDesign(value),
+          // The design names are the scheme names, which are proper nouns in English.
+          // Localising them here keeps the row reading like the onboarding chips that
+          // introduce them, rather than mixing "Anpassad" and "Classic" in one screen.
           valueLabel: (context, value) => value.isEmpty
               ? AppLocalizations.of(context).systemDefault
-              : value.toDisplayString(),
-          valueLeadingBuilder: (context, value) =>
-              _ThemeBox(theme: getThemeData(value, false)),
+              : designDisplayName(context, value),
+          valueLeadingBuilder: (context, value) => _ThemeBox(
+            theme: getThemeData(
+              value,
+              false,
+              null,
+              null,
+              false,
+              // The custom design is only previewed correctly with the colours
+              // actually picked, so the box reads them rather than trusting the
+              // name to describe a palette.
+              customColorsFromSettings(
+                SettingsCubit.maybeOf(context)?.state.customPrimary ??
+                    kCustomDefaultPrimaryHex,
+                SettingsCubit.maybeOf(context)?.state.customAccent ??
+                    kCustomDefaultAccentHex,
+              ),
+              SettingsCubit.maybeOf(context)?.state.customGradient ?? false,
+            ),
+          ),
+        ),
+        SettingsLeapCustomSetting<FlowSettings>(
+          id: 'customPrimary',
+          displayName: (context) =>
+              AppLocalizations.of(context).customMainColor,
+          icon: PhosphorIconsLight.palette,
+          enabled: (context, state) => isCustomDesign(context),
+          descriptionBuilder: (context) =>
+              AppLocalizations.of(context).customMainColorHint,
+          builder: (context, state) => _ColorSettingTile(
+            label: AppLocalizations.of(context).customMainColor,
+            hex: state.customPrimary,
+            onPicked: (hex) =>
+                context.read<SettingsCubit>().changeCustomPrimary(hex),
+          ),
+        ),
+        SettingsLeapCustomSetting<FlowSettings>(
+          id: 'customAccent',
+          displayName: (context) =>
+              AppLocalizations.of(context).customAccentColor,
+          icon: PhosphorIconsLight.drop,
+          enabled: (context, state) => isCustomDesign(context),
+          descriptionBuilder: (context) =>
+              AppLocalizations.of(context).customAccentColorHint,
+          builder: (context, state) => _ColorSettingTile(
+            label: AppLocalizations.of(context).customAccentColor,
+            hex: state.customAccent,
+            onPicked: (hex) =>
+                context.read<SettingsCubit>().changeCustomAccent(hex),
+          ),
+        ),
+        SettingsLeapCustomSetting<FlowSettings>(
+          id: 'customGradient',
+          displayName: (context) => AppLocalizations.of(context).customGradient,
+          icon: PhosphorIconsLight.gradient,
+          enabled: (context, state) => isCustomDesign(context),
+          descriptionBuilder: (context) =>
+              AppLocalizations.of(context).customGradientHint,
+          builder: (context, state) => SwitchListTile(
+            title: Text(
+              AppLocalizations.of(context).customColorsOnlyForCustomDesign,
+            ),
+            value: state.customGradient,
+            onChanged: (value) =>
+                context.read<SettingsCubit>().changeCustomGradient(value),
+          ),
         ),
         SettingsLeapEnumSetting<FlowSettings, ThemeMode>(
           id: 'themeMode',
@@ -94,9 +181,11 @@ final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
           read: (state) => state.startOfWeek,
           write: (context, value) =>
               context.read<SettingsCubit>().changeStartOfWeek(value),
-          valueLabel: (context, value) => DateFormat.EEEE(
-            Localizations.localeOf(context).languageCode,
-          ).format(DateTime.now().startOfWeek.add(Duration(days: value))),
+          valueLabel: (context, value) =>
+              DateFormat.EEEE(Localizations.localeOf(context).languageCode)
+                  .formatCapitalized(
+                    DateTime.now().startOfWeek.add(Duration(days: value)),
+                  ),
         ),
         SettingsLeapBoolSetting(
           id: 'nativeTitleBar',
@@ -125,6 +214,68 @@ final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
     ),
   },
 );
+
+/// Whether the design the user picked is the one built from their own colours.
+///
+/// A setting whose `enabled` is false is not shown at all, so returning false
+/// here is what keeps the colour rows out of the way until they mean something.
+bool isCustomDesign(BuildContext context) =>
+    SettingsCubit.maybeOf(context)?.state.design == kCustomDesign;
+
+/// A settings row that opens the picker for one of the custom design's colours.
+/// The notifications switch, which asks for the permission again as soon as it
+/// is turned back on.
+///
+/// The request lives here as well as in the onboarding because the two are the
+/// same decision at different times: someone who turned notifications off and
+/// later wants them back should not have to find their way through the system
+/// settings to get there.
+class _NotificationsSetting extends StatelessWidget {
+  final bool enabled;
+
+  const _NotificationsSetting({required this.enabled});
+
+  Future<void> _setEnabled(BuildContext context, bool enabled) async {
+    await context.read<SettingsCubit>().changeNotificationsEnabled(enabled);
+    if (!enabled || !context.mounted) return;
+    await requestNotificationPermissions();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      value: enabled,
+      onChanged: (value) => _setEnabled(context, value),
+    );
+  }
+}
+
+class _ColorSettingTile extends StatelessWidget {
+  final String label;
+  final String hex;
+  final ValueChanged<String> onPicked;
+
+  const _ColorSettingTile({
+    required this.label,
+    required this.hex,
+    required this.onPicked,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = parseHexColor(hex, kCustomDefaultPrimary);
+    return ListTile(
+      leading: CircleAvatar(backgroundColor: color),
+      title: Text(hex),
+      subtitle: Text(label),
+      trailing: const PhosphorIcon(PhosphorIconsLight.pen),
+      onTap: () async {
+        final picked = await showColorPicker(context, initial: color);
+        if (picked != null) onPicked(colorToHex(picked));
+      },
+    );
+  }
+}
 
 class _ThemeBox extends StatelessWidget {
   final ThemeData theme;

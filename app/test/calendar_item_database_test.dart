@@ -162,4 +162,58 @@ void main() {
     expect(dated, isEmpty);
     expect(pending.map((entry) => entry.source.name), ['Backlog']);
   });
+
+  test('categories filter the stored items', () async {
+    await database.calendarItem.createCalendarItem(
+      const FixedCalendarItem(
+        name: 'Discrete mathematics',
+        category: CalendarItemCategory.exam,
+      ),
+    );
+    await database.calendarItem.createCalendarItem(
+      const FixedCalendarItem(
+        name: 'Programmering 1',
+        category: CalendarItemCategory.lesson,
+        color: '#A875DB',
+      ),
+    );
+    await database.calendarItem.createCalendarItem(
+      const FixedCalendarItem(name: 'Meeting'),
+    );
+
+    final exams = await database.calendarItem.getCalendarItems(
+      categories: [CalendarItemCategory.exam],
+    );
+    final lessons = await database.calendarItem.getCalendarItems(
+      categories: [CalendarItemCategory.lesson],
+    );
+    final both = await database.calendarItem.getCalendarItems(
+      categories: [CalendarItemCategory.exam, CalendarItemCategory.lesson],
+    );
+
+    expect(exams.map((entry) => entry.source.name), ['Discrete mathematics']);
+    expect(lessons.map((entry) => entry.source.name), ['Programmering 1']);
+    expect(both, hasLength(2));
+    // A lesson keeps the colour of its subject.
+    expect(lessons.single.source.color, '#A875DB');
+    expect(exams.single.source.color, isNull);
+  });
+
+  test('reading a row with an unknown category yields no category', () async {
+    await database.db.insert('calendarItems', <String, Object?>{
+      'runtimeType': 'FixedCalendarItem',
+      'id': createUniqueUint8List(),
+      'name': 'From a newer version',
+      'category': 'somethingElse',
+      'status': 'confirmed',
+      'repeatType': 'daily',
+      'interval': 1,
+      'variation': 0,
+      'count': 0,
+    });
+
+    final items = await database.calendarItem.getCalendarItems();
+
+    expect(items.single.source.category, CalendarItemCategory.none);
+  });
 }

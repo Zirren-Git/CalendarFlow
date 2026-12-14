@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Flux
+Comment=A feature rich event and time management system
+Exec=flow %f
+Icon=dev.flux.flow
+Terminal=false
+Type=Application
+Categories=Office;Calendar;

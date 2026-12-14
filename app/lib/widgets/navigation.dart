@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flow/api/settings.dart';
-import 'package:flow/cubits/flow.dart';
 import 'package:flow/cubits/settings.dart';
+import 'package:flow/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,12 +37,6 @@ List<_NavigationItem?> _getNavigationItems(BuildContext context) => [
     link: "/calendar",
     onTap: null,
   ),
-  (
-    title: AppLocalizations.of(context).alarm,
-    icon: IconGetter(PhosphorIconsLight.alarm, PhosphorIconsFill.alarm),
-    link: "/alarm",
-    onTap: null,
-  ),
   null,
   (
     title: AppLocalizations.of(context).events,
@@ -54,48 +48,33 @@ List<_NavigationItem?> _getNavigationItems(BuildContext context) => [
     onTap: null,
   ),
   (
-    title: AppLocalizations.of(context).notes,
+    title: AppLocalizations.of(context).schedule,
     icon: IconGetter(
-      PhosphorIconsLight.listChecks,
-      PhosphorIconsFill.listChecks,
+      PhosphorIconsLight.graduationCap,
+      PhosphorIconsFill.graduationCap,
     ),
-    link: "/notes",
+    link: "/schedule",
     onTap: null,
   ),
-  (
-    title: AppLocalizations.of(context).resources,
-    icon: IconGetter(PhosphorIconsLight.cube, PhosphorIconsFill.cube),
-    link: "/resources",
-    onTap: null,
-  ),
-  (
-    title: AppLocalizations.of(context).groups,
-    icon: IconGetter(
-      PhosphorIconsLight.usersThree,
-      PhosphorIconsFill.usersThree,
+  // The tests get a tab of their own only when the user asked for one; without
+  // the setting they live inside the calendar alone.
+  if (context.watch<SettingsCubit>().state.gtcTestsTab)
+    (
+      title: AppLocalizations.of(context).gtcTestsTitle,
+      icon: IconGetter(
+        PhosphorIconsLight.calendarCheck,
+        PhosphorIconsFill.calendarCheck,
+      ),
+      link: "/tests",
+      onTap: null,
     ),
-    link: "/groups",
-    onTap: null,
-  ),
-  (
-    title: AppLocalizations.of(context).users,
-    icon: IconGetter(PhosphorIconsLight.users, PhosphorIconsFill.users),
-    link: "/users",
-    onTap: null,
-  ),
 ];
 
+// The sources page itself, its route and its service are all still here and
+// still reachable at /sources; only the navigation entry was dropped, because
+// the source list is set up once and then left alone.
 List<_NavigationItem?> _getSecondaryItems(BuildContext context) => [
   null,
-  (
-    title: AppLocalizations.of(context).sources,
-    icon: IconGetter(
-      PhosphorIconsLight.hardDrives,
-      PhosphorIconsFill.hardDrives,
-    ),
-    link: "/sources",
-    onTap: null,
-  ),
   (
     title: AppLocalizations.of(context).settings,
     icon: IconGetter(PhosphorIconsLight.gear, PhosphorIconsFill.gear),
@@ -161,6 +140,15 @@ class _NativeWindowArea extends StatelessWidget {
   }
 }
 
+/// Identity of the scaffold [FlowNavigation] builds.
+///
+/// Held here, not per instance: a fresh key on every build tells Flutter the
+/// scaffold is a different widget each time, which throws the scaffold and
+/// everything under it away and remounts them from nothing. Any state a
+/// rebuild is meant to keep is lost with it, most visibly the schedule tab's
+/// scroll position, which jumped back to the top whenever the tab rebuilt.
+final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
 class FlowNavigation extends StatelessWidget {
   final String? title;
   final Widget body;
@@ -168,9 +156,8 @@ class FlowNavigation extends StatelessWidget {
   final Widget? endDrawer;
   final List<Widget> actions;
   final FloatingActionButton? floatingActionButton;
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
 
-  FlowNavigation({
+  const FlowNavigation({
     super.key,
     required this.title,
     required this.body,
@@ -309,7 +296,11 @@ class _FlowDrawer extends StatelessWidget {
         builder: (context, constraints) {
           return SafeArea(
             child: DecoratedBox(
+              // A gradient behind the whole drawer is the largest surface that
+              // reads as deliberate rather than decorative, and it costs
+              // nothing here because the drawer already has a container.
               decoration: BoxDecoration(
+                gradient: Theme.of(context).extension<FlowGradients>()?.primary,
                 border: Border(
                   right: BorderSide(
                     color: colorScheme.outlineVariant.withAlpha(120),
@@ -346,15 +337,6 @@ class _FlowDrawer extends StatelessWidget {
                             ),
                             centerTitle: true,
                             automaticallyImplyLeading: false,
-                            actions: [
-                              IconButton(
-                                tooltip: AppLocalizations.of(context).sources,
-                                icon: const PhosphorIcon(
-                                  PhosphorIconsLight.funnel,
-                                ),
-                                onPressed: () => _showSources(context),
-                              ),
-                            ],
                             titleTextStyle: Theme.of(context)
                                 .textTheme
                                 .titleMedium,
@@ -387,83 +369,6 @@ class _FlowDrawer extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-
-  Future<dynamic> _showSources(BuildContext context) {
-    final cubit = context.read<FlowCubit>();
-    final sources = cubit.getSources();
-    final currents = List<String>.from(cubit.getCurrentSources());
-    final remotes = context.read<SettingsCubit>().state.remotes;
-    return showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(AppLocalizations.of(context).sources),
-        content: StatefulBuilder(
-          builder: (context, setState) {
-            bool? allSources;
-            if (currents.length >= sources.length) {
-              allSources = true;
-            } else if (currents.isEmpty) {
-              allSources = false;
-            }
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CheckboxListTile(
-                  title: Text(AppLocalizations.of(context).allSources),
-                  value: allSources,
-                  tristate: true,
-                  onChanged: (value) => setState(() {
-                    if (value ?? false) {
-                      currents.clear();
-                      currents.addAll(sources);
-                    } else {
-                      currents.clear();
-                    }
-                  }),
-                ),
-                const Divider(),
-                CheckboxListTile(
-                  title: Text(AppLocalizations.of(context).local),
-                  value: currents.contains(""),
-                  onChanged: (value) => setState(
-                    () => (value ?? false)
-                        ? currents.add("")
-                        : currents.remove(""),
-                  ),
-                ),
-                ...remotes.map(
-                  (e) => CheckboxListTile(
-                    title: Text(e.uri.host),
-                    subtitle: Text(e.username),
-                    value: currents.contains(e.identifier),
-                    onChanged: (value) => setState(
-                      () => (value ?? false)
-                          ? currents.add(e.identifier)
-                          : currents.remove(e.identifier),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-        actions: [
-          TextButton(
-            child: Text(AppLocalizations.of(context).cancel),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          ElevatedButton(
-            child: Text(AppLocalizations.of(context).save),
-            onPressed: () {
-              context.read<FlowCubit>().setSources(currents);
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
       ),
     );
   }

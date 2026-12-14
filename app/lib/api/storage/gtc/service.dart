@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flow_api/models/event/item/model.dart';
 import 'package:flow_api/services/database.dart';
 import 'package:flow_gtc/flow_gtc.dart' as gtc;
 import 'package:sqflite_common/sqlite_api.dart';
@@ -87,6 +88,33 @@ final class GtcSyncState {
 
 const Object _notSet = Object();
 
+/// One calendar item imported from GTC.
+final class GtcManagedItem {
+  const GtcManagedItem({
+    required this.itemId,
+    required this.name,
+    required this.start,
+    required this.scope,
+  });
+
+  final Uint8List itemId;
+  final String name;
+  final DateTime start;
+  final String scope;
+
+  /// Base64 identifier that links [Alarm]s to this item.
+  String get alarmEventId => base64Encode(itemId);
+
+  static GtcManagedItem fromRow(Map<String, Object?> row) => GtcManagedItem(
+    itemId: row['itemId'] as Uint8List,
+    name: (row['name'] as String?) ?? '',
+    start: DateTime.fromMillisecondsSinceEpoch(
+      ((row['start'] as int?) ?? 0) * 1000,
+    ),
+    scope: (row['scope'] as String?) ?? '',
+  );
+}
+
 /// Synchronizes GTC schedules into source-managed local calendar items.
 ///
 /// Network access and schedule validation happen before the local database
@@ -119,6 +147,41 @@ final class GtcService {
     return List<gtc.GtcClass>.unmodifiable(classes);
   }
 
+  /// Every calendar item currently imported from GTC, for alarm management.
+  ///
+  /// Items are read outside a transaction so callers can look at the result
+  /// after [synchronize] has finished.
+  Future<List<GtcManagedItem>> managedItems({String? scope}) async {
+    final activeScope = scope ?? await getActiveScope();
+    if (activeScope == null || activeScope.isEmpty) return const [];
+    final rows = await database.db.rawQuery(
+      '''
+      SELECT calendarItems.id AS itemId,
+             calendarItems.name AS name,
+             calendarItems.start AS start,
+             calendarItemSources.scope AS scope
+      FROM calendarItemSources
+      INNER JOIN calendarItems ON calendarItems.id = calendarItemSources.itemId
+      WHERE calendarItemSources.source = ? AND calendarItemSources.scope = ?
+      ORDER BY calendarItems.start ASC
+      ''',
+      <Object?>[gtcSourceKey, activeScope],
+    );
+    return rows.map(GtcManagedItem.fromRow).toList(growable: false);
+  }
+
+  Future<String?> getActiveScope() async {
+    final rows = await database.db.query(
+      'sourceSyncStates',
+      columns: const ['scope'],
+      where: 'source = ?',
+      whereArgs: const <Object?>[gtcSourceKey],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return rows.first['scope'] as String?;
+  }
+
   /// Gets the scheduler state for the active GTC class.
   Future<GtcSyncState> getState() async {
     final rows = await database.db.query(
@@ -144,7 +207,35 @@ final class GtcService {
   /// Calls for the same class share the active operation. A call for a
   /// different class is rejected while another synchronization is running so
   /// that two schedules cannot be applied concurrently.
-  Future<GtcSyncState> synchronize({required String classCode}) {
+  /// Reads the tests of [classCode] for the tests tab, without writing anything
+  /// to the local calendar.
+  ///
+  /// The upstream schedule has no time of day, so the tests come back grouped
+  /// by calendar date rather than laid out on a time grid.
+  Future<List<GtcTestDay>> fetchTests({required String classCode}) async {
+    final requestedClass = _validatedClassCode(classCode);
+    final schedule = await client.fetchSchedule(requestedClass);
+    _validateSchedule(schedule, requestedClass);
+    return groupGtcTestsByDay(schedule.items.map(GtcTest.fromItem));
+  }
+
+  /// Runs a synchronization, optionally skipping tests the user excluded.
+  ///
+  /// An excluded test is left off its tab, is not written into the calendar and
+  /// raises no reminder, as one list rather than three. The
+  /// [excludedActivityIds] are the upstream activity identifiers, so an
+  /// excluded test stays excluded when the schedule is fetched again.
+  ///
+  /// With [persist] off, nothing is written to the local calendar and anything
+  /// a previous import installed is removed. That is the state when the tests
+  /// have a tab of their own and the user has not asked for them to also live
+  /// in the calendar: the fetch still runs, so the interval and the retry
+  /// behaviour are unchanged, it simply produces no calendar items.
+  Future<GtcSyncState> synchronize({
+    required String classCode,
+    Set<String> excludedActivityIds = const {},
+    bool persist = true,
+  }) {
     final requestedClass = _validatedClassCode(classCode);
     final active = _activeSynchronization;
     if (active != null) {
@@ -160,12 +251,17 @@ final class GtcService {
 
     late final Future<GtcSyncState> operation;
     _activeClassCode = requestedClass;
-    operation = _performSynchronization(requestedClass).whenComplete(() {
-      if (identical(_activeSynchronization, operation)) {
-        _activeSynchronization = null;
-        _activeClassCode = null;
-      }
-    });
+    operation =
+        _performSynchronization(
+          requestedClass,
+          excludedActivityIds: excludedActivityIds,
+          persist: persist,
+        ).whenComplete(() {
+          if (identical(_activeSynchronization, operation)) {
+            _activeSynchronization = null;
+            _activeClassCode = null;
+          }
+        });
     _activeSynchronization = operation;
     return operation;
   }
@@ -265,7 +361,11 @@ final class GtcService {
     });
   }
 
-  Future<GtcSyncState> _performSynchronization(String requestedClass) async {
+  Future<GtcSyncState> _performSynchronization(
+    String requestedClass, {
+    required Set<String> excludedActivityIds,
+    required bool persist,
+  }) async {
     final attemptedAt = _now().millisecondsSinceEpoch;
     final gtc.GtcSchedule schedule;
     try {
@@ -277,7 +377,26 @@ final class GtcService {
     }
 
     try {
-      return await _applySchedule(requestedClass, schedule, attemptedAt);
+      // A test the user excluded is taken out of the schedule before it reaches
+      // the calendar. Anything a previous import installed for it then has no
+      // entry to match, so it is deleted and the tests the user stopped
+      // following do not linger in their calendar.
+      final imported = excludedActivityIds.isEmpty
+          ? schedule
+          : gtc.GtcSchedule(
+              clazz: schedule.clazz,
+              items: schedule.items
+                  .where(
+                    (item) => !excludedActivityIds.contains(item.activity.id),
+                  )
+                  .toList(growable: false),
+            );
+      return await _applySchedule(
+        requestedClass,
+        imported,
+        attemptedAt,
+        persist: persist,
+      );
     } catch (error, stackTrace) {
       await _recordFailure(attemptedAt, error);
       Error.throwWithStackTrace(error, stackTrace);
@@ -315,7 +434,8 @@ final class GtcService {
         throw gtc.GtcParseException(
           'The GTC schedule contained duplicate activity identities.',
           classCode: requestedClass,
-          validationError: 'The activity ID "$upstreamId" occurs more than once.',
+          validationError:
+              'The activity ID "$upstreamId" occurs more than once.',
         );
       }
     }
@@ -324,53 +444,76 @@ final class GtcService {
   Future<GtcSyncState> _applySchedule(
     String requestedClass,
     gtc.GtcSchedule schedule,
-    int attemptedAt,
-  ) async {
+    int attemptedAt, {
+    required bool persist,
+  }) async {
     final successfulAt = _now().millisecondsSinceEpoch;
     final entries = schedule.items.map(_UpstreamEntry.fromItem).toList();
 
     late GtcSyncState result;
     await database.db.transaction((txn) async {
       await _deleteOrphanedProvenance(txn);
-      // A successful refresh represents exactly one active class. Remove any
-      // entries left by another scope before applying the requested schedule.
-      await _deleteOtherScopeItems(txn, requestedClass);
 
-      final existing = await _readScopeItems(txn, requestedClass);
-      final used = <_ManagedItem>{};
-      final matches = <_UpstreamEntry, _ManagedItem?>{};
-
-      for (final entry in entries) {
-        final match = _findMatch(entry, existing, used);
-        if (match != null) used.add(match);
-        matches[entry] = match;
+      if (!persist) {
+        // The tests are read on a tab of their own, so nothing is written to
+        // the local calendar. Anything a previous import installed is removed,
+        // otherwise the tests would stay in the calendar after the user asked
+        // for the tab to be the only place they appear.
+        await txn.delete(
+          'calendarItems',
+          where:
+              'id IN (SELECT itemId FROM calendarItemSources '
+              'WHERE source = ?)',
+          whereArgs: const <Object?>[gtcSourceKey],
+        );
+        await txn.delete(
+          'calendarItemSources',
+          where: 'source = ?',
+          whereArgs: const <Object?>[gtcSourceKey],
+        );
+      } else {
+        // A successful refresh represents exactly one active class. Remove any
+        // entries left by another scope before applying the requested schedule.
+        await _deleteOtherScopeItems(txn, requestedClass);
       }
 
-      for (final item in existing) {
-        if (!used.contains(item)) {
-          await txn.delete(
-            'calendarItemSources',
-            where: 'itemId = ? AND source = ? AND scope = ?',
-            whereArgs: <Object?>[item.itemId, gtcSourceKey, requestedClass],
-          );
-          await txn.delete(
-            'calendarItems',
-            where: 'id = ?',
-            whereArgs: <Object?>[item.itemId],
-          );
+      if (persist) {
+        final existing = await _readScopeItems(txn, requestedClass);
+        final used = <_ManagedItem>{};
+        final matches = <_UpstreamEntry, _ManagedItem?>{};
+
+        for (final entry in entries) {
+          final match = _findMatch(entry, existing, used);
+          if (match != null) used.add(match);
+          matches[entry] = match;
         }
-      }
-      // Foreign keys normally remove provenance together with its calendar
-      // item. Repeat the cleanup explicitly so a connection with foreign-key
-      // enforcement disabled cannot retain a conflicting upstream identity.
-      await _deleteOrphanedProvenance(txn);
 
-      for (final entry in entries) {
-        final existingItem = matches[entry];
-        if (existingItem == null) {
-          await _insertItem(txn, requestedClass, entry);
-        } else {
-          await _updateItem(txn, requestedClass, entry, existingItem);
+        for (final item in existing) {
+          if (!used.contains(item)) {
+            await txn.delete(
+              'calendarItemSources',
+              where: 'itemId = ? AND source = ? AND scope = ?',
+              whereArgs: <Object?>[item.itemId, gtcSourceKey, requestedClass],
+            );
+            await txn.delete(
+              'calendarItems',
+              where: 'id = ?',
+              whereArgs: <Object?>[item.itemId],
+            );
+          }
+        }
+        // Foreign keys normally remove provenance together with its calendar
+        // item. Repeat the cleanup explicitly so a connection with foreign-key
+        // enforcement disabled cannot retain a conflicting upstream identity.
+        await _deleteOrphanedProvenance(txn);
+
+        for (final entry in entries) {
+          final existingItem = matches[entry];
+          if (existingItem == null) {
+            await _insertItem(txn, requestedClass, entry);
+          } else {
+            await _updateItem(txn, requestedClass, entry, existingItem);
+          }
         }
       }
 
@@ -434,6 +577,7 @@ final class GtcService {
              calendarItems.description AS description,
              calendarItems.location AS location,
              calendarItems.status AS status,
+             calendarItems.category AS category,
              calendarItems.start AS start,
              calendarItems.end AS end,
              calendarItemSources.upstreamId AS upstreamId,
@@ -545,6 +689,7 @@ final class GtcService {
     String? description,
     String? location,
     String? status,
+    CalendarItemCategory? category,
   }) async {
     final itemId = createUniqueUint8List();
     await txn.insert('calendarItems', <String, Object?>{
@@ -557,6 +702,9 @@ final class GtcService {
       'start': entry.start.millisecondsSinceEpoch ~/ 1000,
       'end': entry.end.millisecondsSinceEpoch ~/ 1000,
       'status': status ?? entry.status,
+      // The GTC schedule lists the examinations, so every imported item is an
+      // exam.
+      'category': entry.category.name,
       'repeatType': 'daily',
       'interval': 1,
       'variation': 0,
@@ -593,6 +741,13 @@ final class GtcService {
     final status = previous != null && previous.status == entry.status
         ? existing.status
         : entry.status;
+    // The category belongs to the import, not to the user, so it is rewritten
+    // on every refresh. An event written before the category existed is
+    // repaired by the next sync instead of staying uncategorised until its
+    // date moves.
+    final category = previous != null && previous.category == entry.category
+        ? (existing.category ?? entry.category)
+        : entry.category;
     final dateMoved = previous != null
         ? previous.date != entry.dateKey
         : !_isSameLocalDate(existing.start, entry.date);
@@ -616,12 +771,15 @@ final class GtcService {
         description: description,
         location: location,
         status: status,
+        category: category,
       );
       return;
     }
 
     final preserveLocalDate = previous?.date == entry.dateKey;
-    final start = preserveLocalDate ? (existing.start ?? entry.start) : entry.start;
+    final start = preserveLocalDate
+        ? (existing.start ?? entry.start)
+        : entry.start;
     final end = preserveLocalDate ? (existing.end ?? entry.end) : entry.end;
     await txn.update(
       'calendarItems',
@@ -634,6 +792,7 @@ final class GtcService {
         'start': start.millisecondsSinceEpoch ~/ 1000,
         'end': end.millisecondsSinceEpoch ~/ 1000,
         'status': status,
+        'category': category.name,
         'repeatType': 'daily',
         'interval': 1,
         'variation': 0,
@@ -674,6 +833,86 @@ final class GtcService {
   }
 }
 
+/// One test of the GTC schedule, as the tests tab shows it.
+///
+/// The upstream schedule carries no time of day, only the calendar date, so a
+/// test is a whole-day entry: the tab lists the tests of a day rather than
+/// placing them at an hour the way the lesson timetable does.
+final class GtcTest {
+  const GtcTest({
+    required this.activityId,
+    required this.upstreamId,
+    required this.date,
+    required this.name,
+    required this.description,
+    this.teacher,
+  });
+
+  /// Parsed identity of the activity upstream, stable while it keeps its
+  /// registration timestamp. Used to key the excluded and muted choices.
+  final String activityId;
+
+  /// Identity of this occurrence, stable while it keeps its date.
+  final String upstreamId;
+
+  final DateTime date;
+  final String name;
+  final String description;
+
+  /// Teacher reported for the test, when GTC supplies one.
+  ///
+  /// The smart matcher compares this with the lesson teacher, so a test written
+  /// by a specific teacher is suggested with the lessons that teacher gives.
+  final String? teacher;
+
+  factory GtcTest.fromItem(gtc.GtcScheduleItem item) => GtcTest(
+    activityId: item.activity.id,
+    upstreamId: item.upstreamId,
+    date: DateTime(item.date.year, item.date.month, item.date.day),
+    name: item.activity.title,
+    description: item.activity.buildDescription(),
+    teacher: item.activity.teacher,
+  );
+}
+
+/// Groups tests by their calendar date, oldest day first and oldest test first
+/// within each day, so the tests tab reads as a plain list of days.
+List<GtcTestDay> groupGtcTestsByDay(Iterable<GtcTest> tests) {
+  final byDay = <DateTime, List<GtcTest>>{};
+  for (final test in tests) {
+    byDay.putIfAbsent(test.date, () => <GtcTest>[]).add(test);
+  }
+  return byDay.entries
+      .map((entry) => GtcTestDay(date: entry.key, tests: entry.value))
+      .toList()
+    ..sort((left, right) => left.date.compareTo(right.date));
+}
+
+/// The tests of one day, oldest first within the day.
+final class GtcTestDay {
+  const GtcTestDay({required this.date, required this.tests});
+
+  final DateTime date;
+  final List<GtcTest> tests;
+}
+
+/// The days the tests tab lists, from the whole fetched timetable.
+///
+/// The upstream schedule carries no time of day, so a test is a whole-day
+/// entry and a day is either ahead of the user or behind them. A day that is
+/// over is left out unless the user chose to see what already happened, which
+/// is what [showPast] records. Today is never left out: a test due today is
+/// still ahead of them for the whole of the day.
+List<GtcTestDay> visibleGtcTestDays(
+  List<GtcTestDay> days, {
+  required bool showPast,
+  required DateTime now,
+}) {
+  if (showPast) return days;
+  final today = DateTime(now.year, now.month, now.day);
+  return days.where((day) => !day.date.isBefore(today)).toList();
+}
+
 final class _UpstreamEntry {
   const _UpstreamEntry({
     required this.activityId,
@@ -701,6 +940,10 @@ final class _UpstreamEntry {
   final String name;
   final String description;
 
+  /// The GTC schedule lists the examinations, so every imported entry is an
+  /// exam.
+  CalendarItemCategory get category => CalendarItemCategory.exam;
+
   String get location => 'GTC';
 
   String get status => 'confirmed';
@@ -718,6 +961,7 @@ final class _UpstreamEntry {
     description: description,
     location: location,
     status: status,
+    category: category,
   ).encode();
 
   static String _formatDate(DateTime value) =>
@@ -734,6 +978,7 @@ final class _GtcSnapshot {
     required this.description,
     required this.location,
     required this.status,
+    this.category = CalendarItemCategory.exam,
   });
 
   static _GtcSnapshot? decode(String? value) {
@@ -759,6 +1004,12 @@ final class _GtcSnapshot {
       final status = version == 1 ? 'confirmed' : json['status'];
       if (location is! String || status is! String) return null;
 
+      // A snapshot written before the category existed describes an exam,
+      // because the GTC import only ever carried examinations.
+      final category = json['category'] is String
+          ? _decodeCategory(json['category'])
+          : CalendarItemCategory.exam;
+
       return _GtcSnapshot(
         activityId: activityId,
         date: date,
@@ -766,6 +1017,7 @@ final class _GtcSnapshot {
         description: description,
         location: location,
         status: status,
+        category: category,
       );
     } on FormatException {
       return null;
@@ -779,6 +1031,9 @@ final class _GtcSnapshot {
   final String location;
   final String status;
 
+  /// The category this entry belongs to.
+  final CalendarItemCategory category;
+
   String encode() => jsonEncode(<String, Object?>{
     'version': GtcService.snapshotVersion,
     'activityId': activityId,
@@ -787,6 +1042,7 @@ final class _GtcSnapshot {
     'description': description,
     'location': location,
     'status': status,
+    'category': category.name,
   });
 }
 
@@ -801,6 +1057,7 @@ final class _ManagedItem {
     required this.end,
     required this.upstreamId,
     required this.snapshot,
+    this.category,
   });
 
   factory _ManagedItem.fromRow(Map<String, Object?> row) {
@@ -820,6 +1077,9 @@ final class _ManagedItem {
           : DateTime.fromMillisecondsSinceEpoch(endSeconds * 1000),
       upstreamId: row['upstreamId']! as String,
       snapshot: _GtcSnapshot.decode(row['snapshot'] as String?),
+      category: row['category'] is String
+          ? _decodeCategory(row['category'])
+          : null,
     );
   }
 
@@ -832,6 +1092,10 @@ final class _ManagedItem {
   final DateTime? end;
   final String upstreamId;
   final _GtcSnapshot? snapshot;
+
+  /// The category currently stored for this item, or null when the column is
+  /// absent from the row.
+  final CalendarItemCategory? category;
 }
 
 bool _isSameLocalDate(DateTime? left, DateTime right) =>
@@ -845,4 +1109,14 @@ int _dateDistance(String? left, DateTime right) {
   final parsed = DateTime.tryParse(left);
   if (parsed == null) return 1 << 30;
   return parsed.difference(right).inDays.abs();
+}
+
+/// Reads a stored category, falling back to no category for a value this build
+/// does not know.
+CalendarItemCategory _decodeCategory(Object? value) {
+  if (value is! String) return CalendarItemCategory.none;
+  for (final category in CalendarItemCategory.values) {
+    if (category.name == value) return category;
+  }
+  return CalendarItemCategory.none;
 }

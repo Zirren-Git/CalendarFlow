@@ -26,7 +26,15 @@ List<GtcClass> parseGtcClassList(String html) {
     if (code == null || !isValidGtcClassCode(code) || !seenCodes.add(code)) {
       continue;
     }
-    final displayName = _normalizeWhitespace(anchor.text);
+    // GTC decorates the class name with a trailing arrow (for example
+    // `T1cs>`) to mark it as a link. Only the class name itself is useful,
+    // so strip the decoration before exposing it.
+    final displayName = _normalizeWhitespace(
+      anchor.text.replaceAll(
+        RegExp(r'[>\u00bb\u203a\u279c\u2192]+\s*$'),
+        '',
+      ),
+    );
     classes.add(
       GtcClass(
         code: code,

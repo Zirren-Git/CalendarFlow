@@ -5,11 +5,11 @@
 #define MyAppFlavor "production"
 #endif
 #if MyAppFlavor == "nightly" || MyAppFlavor == "development" || MyAppFlavor == "dev"
-#define MyAppName "Flow Nightly"
+#define MyAppName "Flux Nightly"
 #define MyAppId "{{57EC44BA-B7B8-4B08-B899-263439C0FBB9}"
 #define MyAppIcon "app_icon_nightly.ico"
 #else
-#define MyAppName "Flow"
+#define MyAppName "Flux"
 #define MyAppId "{{C06443E9-4307-4A52-88A1-0698B500F288}"
 #define MyAppIcon "app_icon.ico"
 #endif
@@ -19,8 +19,8 @@
 #ifndef MyAppArch
 #define MyAppArch "x64"
 #endif
-#define MyAppPublisher "Linwood"
-#define MyAppURL "https://www.linwood.dev"
+#define MyAppPublisher "Flux"
+#define MyAppURL "https://www.flux.dev"
 #define MyAppExeName "flow.exe" 
 #define BaseDirRelease "build\windows\" + MyAppArch + "\" + MyAppFlavor + "\runner\Release"
 #define RunnerSourceDir "windows\runner"
@@ -40,12 +40,17 @@ AppUpdatesURL={#MyAppURL}
 DefaultDirName={autopf64}\{#MyAppPublisher}\{#MyAppName}  
 DefaultGroupName={#MyAppPublisher}\{#MyAppName}
 DisableProgramGroupPage=yes
-LicenseFile=..\LICENSE
-; Uncomment the following line to run in non administrative install mode (install for current user only.)
+; License agreement removed - no license file to display
+; The install mode is deliberately not overridable. With an override allowed,
+; the same installer installed itself into Program Files when elevated and into
+; the per-user directory otherwise, so the same application could end up
+; installed twice with no way for Windows to upgrade or uninstall it cleanly.
+; Keeping the mode fixed at "lowest" means every machine gets exactly one
+; installation in one predictable place, and no administrator rights are asked
+; for.
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=build\windows\{#MyAppArch}
-OutputBaseFilename=linwood-flow-windows-setup
+OutputBaseFilename=flux-windows-setup
 SetupIconFile={#RunnerSourceDir}\resources\{#MyAppIcon}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma
@@ -57,14 +62,34 @@ Uninstallable=not WizardIsTaskSelected('portablemode')
 ChangesAssociations=yes
 
 [Languages]
+; The installer offers the same languages the application itself ships:
+; English and Swedish. The languages the application does not support were
+; dropped, because an installer in a language the user cannot use the app in
+; only moves the problem one screen later.
 Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "french"; MessagesFile: "compiler:Languages\French.isl"
-Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "swedish"; MessagesFile: "compiler:Languages\Swedish.isl"
 
-[Tasks]     
-Name: "desktopicon"; Description: "Create a Desktop shortcut"
-Name: "startmenu"; Description: "Create a Start Menu entry"
+[CustomMessages]
 
+
+english.CreateDesktopShortcut=Create a Desktop shortcut
+english.VisitWebsite=Visit Website
+english.FlowDocumentation=Flux Documentation
+english.ResetPreferences=Remove your settings and saved timetable?
+swedish.CreateDesktopShortcut=Skapa en genväg på skrivbordet
+swedish.VisitWebsite=Besök webbplatsen
+swedish.FlowDocumentation=Flux-dokumentation
+swedish.ResetPreferences=Ta bort dina inställningar och sparat schema?
+; for the application itself is always created and is never gated behind an
+; optional task, so closing the app never leaves the user without a way to open
+; it again.
+
+[Tasks]
+; The desktop shortcut is the only thing that is optional. The Start Menu entry
+; for the application itself is always created and is never gated behind a
+; task, so quitting the installer never leaves the user without a way to open
+; the app again.
+Name: "desktopicon"; Description: "{cm:CreateDesktopShortcut}"; GroupDescription: "{cm:CreateDesktopShortcut}"
 
 [Files]
 Source: "{#BaseDirRelease}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
@@ -72,10 +97,74 @@ Source: "{#BaseDirRelease}\*"; DestDir: "{app}"; Flags: ignoreversion recursesub
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
-Name: "{group}\Visit Website"; Filename: "https://www.linwood.dev/"
-Name: "{group}\Flow Documentation"; Filename: "https://flow.linwood.dev/"
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+; The application is placed directly in the Start Menu so it appears in the
+; list of applications by its name, instead of only inside a nested
+; Flux folder that is easy to miss after the installer has closed.
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\{cm:VisitWebsite}"; Filename: "https://www.flux.dev/"
+Name: "{group}\{cm:FlowDocumentation}"; Filename: "https://flow.flux.dev/"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+
+var
+  // Whether the user asked for their profile to go with the program.
+  RemoveProfile: Boolean;
+
+  // Where the application keeps its settings. Both spellings are offered,
+  // because the company name changed and a profile written by an older build
+  // has to be found where the older build put it.
+  function GetProfileDirectories(): TArrayOfString;
+var
+  AppData, Company, Documents: String;
+  ResultArray: TArrayOfString;
+begin
+  AppData := ExpandConstant('{userappdata}');
+  Documents := ExpandConstant('{userdocs}');
+  Company := ExpandConstant('{#MyAppPublisher}');
+
+  ResultArray := [
+    AppData + '\' + Company + '\Flux',
+    AppData + '\LinwoodDev' + '\Flux',
+    Documents + '\Flux'
+  ];
+  Result := ResultArray;
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  // Default to keeping the profile: this is the destructive branch, so it has
+  // to be asked for rather than remembered from an earlier run.
+  RemoveProfile := False;
+  Result := True;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  ProfileDirectories: TArrayOfString;
+  Index: Integer;
+  Response: Integer;
+begin
+  if CurUninstallStep = usUninstall then begin
+    Response := SuppressibleMsgBox(
+      CustomMessage('ResetPreferences'),
+      mbConfirmation,
+      MB_YESNO or MB_DEFBUTTON2,
+      IDNO
+    );
+    if Response = IDYES then
+      RemoveProfile := True;
+  end;
+
+  // The profile goes after the program folder, so removing it cannot leave a
+  // half-uninstalled application behind if the user backs out here.
+  if (CurUninstallStep = usPostUninstall) and RemoveProfile then begin
+    ProfileDirectories := GetProfileDirectories;
+    for Index := 0 to GetArrayLength(ProfileDirectories) - 1 do
+      DelTree(ProfileDirectories[Index], True, True, True);
+  end;
+end;

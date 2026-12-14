@@ -1,0 +1,5 @@
+* Fix Swedish characters being shown incorrectly in the interface
+* Keep tests that already happened out of the separate tests tab by default; old tests stay imported
+* Remember whether past tests should be shown when settings are saved or imported
+
+Read more here: https://flux.dev/flow/2.0.1

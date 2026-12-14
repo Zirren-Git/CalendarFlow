@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_provider_description">Show your next lesson, event, test or alarm</string>
+    <string name="widget_next_event">Next event</string>
+    <string name="widget_next_lesson">Next lesson</string>
+    <string name="widget_next_test">Next test</string>
+    <string name="widget_upcoming_tests">Upcoming tests</string>
+    <string name="widget_next_alarm">Next alarm</string>
+    <string name="widget_today_events">Today</string>
+    <string name="widget_today_lessons">Today\'s lessons</string>
+    <string name="widget_nothing_scheduled">Nothing scheduled</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_school_today">School today</string>
+    <string name="widget_exam_countdown">Exam countdown</string>
+    <string name="widget_free_periods">Free periods</string>
+    <string name="widget_config_title">Widget</string>
+    <string name="widget_config_hint">Pick what this widget should show.</string>
+    <string name="widget_config_save">Add widget</string>
+    <string-array name="widget_kind_labels">
+        <item>Next event</item>
+        <item>Next lesson</item>
+        <item>Today\'s events</item>
+        <item>Today\'s lessons</item>
+        <item>Next test</item>
+        <item>Upcoming tests</item>
+        <item>Next alarm</item>
+        <item>Quick add</item>
+        <item>School today</item>
+        <item>Exam countdown</item>
+        <item>Free periods</item>
+    </string-array>
+</resources>

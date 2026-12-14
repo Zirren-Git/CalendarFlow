@@ -1,0 +1,11 @@
+* Add the official Skola24 timetable to the "GTC & GTG" settings page
+* Import either a class timetable or a single person's timetable by personal ID
+* Let the user pick how many weeks of the timetable are imported, both ahead of and behind the current week
+* Apply alarm offsets to imported Skola24 lessons
+* Skip non-teaching days such as "Ledig" and "Röd Dag" during the import
+* Keep local edits of imported lessons when the upstream value did not change
+* Add a Skola24 class picker to the first-run onboarding
+* Add Skola24 routes to the GTC proxy so the web build can use the timetable
+* Translate the Skola24 settings and onboarding to Swedish and English
+
+Read more here: https://flux.dev/flow/1.0.0

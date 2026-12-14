@@ -14,4 +14,4 @@
 * Fix notebook dialog showing wrong users/groups
 * Upgrade to flutter 3.38
 
-Read more here: https://linwood.dev/flow/0.5.2
+Read more here: https://flux.dev/flow/0.5.2

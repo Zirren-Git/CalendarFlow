@@ -55,6 +55,25 @@ List<int> _decodeBitMask(int mask, {required int min, required int max}) {
 @MappableEnum()
 enum CalendarItemType { appointment, moment, pending }
 
+/// The category a calendar item belongs to.
+///
+/// Categories group the items so that the user can tell exams and lessons
+/// apart in the calendar and filter on them. An item without a category is
+/// shown as uncategorised.
+@MappableEnum()
+enum CalendarItemCategory { none, exam, lesson }
+
+/// Reads a stored category, falling back to [CalendarItemCategory.none] for
+/// rows without the column or with a value this version does not know.
+CalendarItemCategory _decodeCategory(Object? value) {
+  if (value == null) return CalendarItemCategory.none;
+  final name = value.toString();
+  for (final category in CalendarItemCategory.values) {
+    if (category.name == name) return category;
+  }
+  return CalendarItemCategory.none;
+}
+
 @MappableClass()
 sealed class CalendarItem
     with CalendarItemMappable, IdentifiedModel, NamedModel, DescriptiveModel {
@@ -66,6 +85,15 @@ sealed class CalendarItem
   final Uint8List? eventId;
   final DateTime? start, end;
   final EventStatus status;
+  final CalendarItemCategory category;
+
+  /// Colour of this item as `#RRGGBB`, or null to fall back to the colour of
+  /// [category].
+  ///
+  /// An imported item carries the colour of the upstream schedule, so a lesson
+  /// keeps the colour its subject has on the school's own timetable. A colour
+  /// the user picked is kept as written.
+  final String? color;
 
   const CalendarItem({
     this.id,
@@ -76,10 +104,16 @@ sealed class CalendarItem
     this.start,
     this.end,
     this.status = EventStatus.confirmed,
+    this.category = CalendarItemCategory.none,
+    this.color,
   });
 
   factory CalendarItem.fromDatabase(Map<String, dynamic> row) {
     final mapped = {...row, 'exceptions': _decodeExceptions(row['exceptions'])};
+    // A row that was written before the category column existed, or by a
+    // newer version with a category this one does not know, is read as
+    // uncategorised instead of failing the whole query.
+    mapped['category'] = _decodeCategory(row['category']);
     final runtimeType = row['runtimeType']?.toString();
     if (runtimeType == 'RepeatingCalendarItem' ||
         runtimeType == 'repeating' ||
@@ -128,6 +162,8 @@ final class FixedCalendarItem extends CalendarItem
     super.start,
     super.end,
     super.status,
+    super.category,
+    super.color,
   });
 
   @override
@@ -184,6 +220,8 @@ final class RepeatingCalendarItem extends CalendarItem
     super.start,
     super.end,
     super.status,
+    super.category,
+    super.color,
     this.repeatType = RepeatType.daily,
     this.interval = 1,
     this.variation = 0,

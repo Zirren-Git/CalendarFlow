@@ -1,0 +1,10 @@
+* Add a School today dashboard with the next lesson, next test, next alarm, tasks and free-period summary
+* Add preparation tasks that can be created manually or attached to lessons and tests
+* Add smart suggestions that match GTC tests with lessons by teacher and subject
+* Add saved timetable filters for subject, teacher and room
+* Add quiet hours and snooze controls for reminders
+* Add School today, exam countdown and free-period home-screen widgets
+* Add encrypted backup and restore for settings, alarms and tasks
+* Lower dashboard contrast in dark mode
+
+Read more here: https://flux.dev/flow/3.0.0

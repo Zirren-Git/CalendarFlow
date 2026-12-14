@@ -1,9 +1,9 @@
 * Add right click menus
-* Add new icons ([#22](https://github.com/LinwoodDev/Flow/issues/22))
+* Add new icons ([#22](https://github.com/FluxDev/Flow/issues/22))
 * Update app color to match the new icons
 * Make icon bigger
 * Fix month view start of the week
 * Upgrade project layout
 * Upgrade to flutter 3.24
 
-Read more here: https://linwood.dev/flow/0.3.1
+Read more here: https://flux.dev/flow/0.3.1

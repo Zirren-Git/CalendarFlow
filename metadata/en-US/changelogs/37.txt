@@ -1,0 +1,3 @@
+* Scroll issues should be fixed
+
+Read more here: https://flux.dev/flow/3.0.5

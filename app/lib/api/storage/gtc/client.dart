@@ -19,9 +19,7 @@ const String gtcProxyUrl = String.fromEnvironment(
 /// because the legacy GTC service does not send CORS headers.
 GtcScheduleClient createGtcClient() {
   if (kIsWeb) {
-    return ProxyGtcClient.forApiBase(
-      baseUrl: resolveGtcProxyUri().toString(),
-    );
+    return ProxyGtcClient.forApiBase(baseUrl: resolveGtcProxyUri().toString());
   }
   return GtcClient();
 }

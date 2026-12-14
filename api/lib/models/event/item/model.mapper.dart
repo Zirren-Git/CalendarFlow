@@ -58,6 +58,57 @@ extension CalendarItemTypeMapperExtension on CalendarItemType {
   }
 }
 
+class CalendarItemCategoryMapper extends EnumMapper<CalendarItemCategory> {
+  CalendarItemCategoryMapper._();
+
+  static CalendarItemCategoryMapper? _instance;
+  static CalendarItemCategoryMapper ensureInitialized() {
+    if (_instance == null) {
+      MapperContainer.globals.use(_instance = CalendarItemCategoryMapper._());
+    }
+    return _instance!;
+  }
+
+  static CalendarItemCategory fromValue(dynamic value) {
+    ensureInitialized();
+    return MapperContainer.globals.fromValue(value);
+  }
+
+  @override
+  CalendarItemCategory decode(dynamic value) {
+    switch (value) {
+      case r'none':
+        return CalendarItemCategory.none;
+      case r'exam':
+        return CalendarItemCategory.exam;
+      case r'lesson':
+        return CalendarItemCategory.lesson;
+      default:
+        throw MapperException.unknownEnumValue(value);
+    }
+  }
+
+  @override
+  dynamic encode(CalendarItemCategory self) {
+    switch (self) {
+      case CalendarItemCategory.none:
+        return r'none';
+      case CalendarItemCategory.exam:
+        return r'exam';
+      case CalendarItemCategory.lesson:
+        return r'lesson';
+    }
+  }
+}
+
+extension CalendarItemCategoryMapperExtension on CalendarItemCategory {
+  String toValue() {
+    CalendarItemCategoryMapper.ensureInitialized();
+    return MapperContainer.globals.toValue<CalendarItemCategory>(this)
+        as String;
+  }
+}
+
 class CalendarItemMapper extends ClassMapperBase<CalendarItem> {
   CalendarItemMapper._();
 
@@ -68,6 +119,7 @@ class CalendarItemMapper extends ClassMapperBase<CalendarItem> {
       FixedCalendarItemMapper.ensureInitialized();
       RepeatingCalendarItemMapper.ensureInitialized();
       EventStatusMapper.ensureInitialized();
+      CalendarItemCategoryMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -127,6 +179,19 @@ class CalendarItemMapper extends ClassMapperBase<CalendarItem> {
     opt: true,
     def: EventStatus.confirmed,
   );
+  static CalendarItemCategory _$category(CalendarItem v) => v.category;
+  static const Field<CalendarItem, CalendarItemCategory> _f$category = Field(
+    'category',
+    _$category,
+    opt: true,
+    def: CalendarItemCategory.none,
+  );
+  static String? _$color(CalendarItem v) => v.color;
+  static const Field<CalendarItem, String> _f$color = Field(
+    'color',
+    _$color,
+    opt: true,
+  );
 
   @override
   final MappableFields<CalendarItem> fields = const {
@@ -138,6 +203,8 @@ class CalendarItemMapper extends ClassMapperBase<CalendarItem> {
     #start: _f$start,
     #end: _f$end,
     #status: _f$status,
+    #category: _f$category,
+    #color: _f$color,
   };
 
   static CalendarItem _instantiate(DecodingData data) {
@@ -173,6 +240,8 @@ abstract class CalendarItemCopyWith<$R, $In extends CalendarItem, $Out>
     DateTime? start,
     DateTime? end,
     EventStatus? status,
+    CalendarItemCategory? category,
+    String? color,
   });
   CalendarItemCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -186,6 +255,7 @@ class FixedCalendarItemMapper extends ClassMapperBase<FixedCalendarItem> {
       MapperContainer.globals.use(_instance = FixedCalendarItemMapper._());
       CalendarItemMapper.ensureInitialized();
       EventStatusMapper.ensureInitialized();
+      CalendarItemCategoryMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -245,6 +315,15 @@ class FixedCalendarItemMapper extends ClassMapperBase<FixedCalendarItem> {
     opt: true,
     def: EventStatus.confirmed,
   );
+  static CalendarItemCategory _$category(FixedCalendarItem v) => v.category;
+  static const Field<FixedCalendarItem, CalendarItemCategory> _f$category =
+      Field('category', _$category, opt: true, def: CalendarItemCategory.none);
+  static String? _$color(FixedCalendarItem v) => v.color;
+  static const Field<FixedCalendarItem, String> _f$color = Field(
+    'color',
+    _$color,
+    opt: true,
+  );
 
   @override
   final MappableFields<FixedCalendarItem> fields = const {
@@ -256,6 +335,8 @@ class FixedCalendarItemMapper extends ClassMapperBase<FixedCalendarItem> {
     #start: _f$start,
     #end: _f$end,
     #status: _f$status,
+    #category: _f$category,
+    #color: _f$color,
   };
 
   static FixedCalendarItem _instantiate(DecodingData data) {
@@ -268,6 +349,8 @@ class FixedCalendarItemMapper extends ClassMapperBase<FixedCalendarItem> {
       start: data.dec(_f$start),
       end: data.dec(_f$end),
       status: data.dec(_f$status),
+      category: data.dec(_f$category),
+      color: data.dec(_f$color),
     );
   }
 
@@ -352,6 +435,8 @@ abstract class FixedCalendarItemCopyWith<
     DateTime? start,
     DateTime? end,
     EventStatus? status,
+    CalendarItemCategory? category,
+    String? color,
   });
   FixedCalendarItemCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(
     Then<$Out2, $R2> t,
@@ -376,6 +461,8 @@ class _FixedCalendarItemCopyWithImpl<$R, $Out>
     Object? start = $none,
     Object? end = $none,
     EventStatus? status,
+    CalendarItemCategory? category,
+    Object? color = $none,
   }) => $apply(
     FieldCopyWithData({
       if (id != $none) #id: id,
@@ -386,6 +473,8 @@ class _FixedCalendarItemCopyWithImpl<$R, $Out>
       if (start != $none) #start: start,
       if (end != $none) #end: end,
       if (status != null) #status: status,
+      if (category != null) #category: category,
+      if (color != $none) #color: color,
     }),
   );
   @override
@@ -398,6 +487,8 @@ class _FixedCalendarItemCopyWithImpl<$R, $Out>
     start: data.get(#start, or: $value.start),
     end: data.get(#end, or: $value.end),
     status: data.get(#status, or: $value.status),
+    category: data.get(#category, or: $value.category),
+    color: data.get(#color, or: $value.color),
   );
 
   @override
@@ -416,6 +507,7 @@ class RepeatingCalendarItemMapper
       MapperContainer.globals.use(_instance = RepeatingCalendarItemMapper._());
       CalendarItemMapper.ensureInitialized();
       EventStatusMapper.ensureInitialized();
+      CalendarItemCategoryMapper.ensureInitialized();
       RepeatTypeMapper.ensureInitialized();
     }
     return _instance!;
@@ -476,6 +568,15 @@ class RepeatingCalendarItemMapper
     opt: true,
     def: EventStatus.confirmed,
   );
+  static CalendarItemCategory _$category(RepeatingCalendarItem v) => v.category;
+  static const Field<RepeatingCalendarItem, CalendarItemCategory> _f$category =
+      Field('category', _$category, opt: true, def: CalendarItemCategory.none);
+  static String? _$color(RepeatingCalendarItem v) => v.color;
+  static const Field<RepeatingCalendarItem, String> _f$color = Field(
+    'color',
+    _$color,
+    opt: true,
+  );
   static RepeatType _$repeatType(RepeatingCalendarItem v) => v.repeatType;
   static const Field<RepeatingCalendarItem, RepeatType> _f$repeatType = Field(
     'repeatType',
@@ -528,6 +629,8 @@ class RepeatingCalendarItemMapper
     #start: _f$start,
     #end: _f$end,
     #status: _f$status,
+    #category: _f$category,
+    #color: _f$color,
     #repeatType: _f$repeatType,
     #interval: _f$interval,
     #variation: _f$variation,
@@ -546,6 +649,8 @@ class RepeatingCalendarItemMapper
       start: data.dec(_f$start),
       end: data.dec(_f$end),
       status: data.dec(_f$status),
+      category: data.dec(_f$category),
+      color: data.dec(_f$color),
       repeatType: data.dec(_f$repeatType),
       interval: data.dec(_f$interval),
       variation: data.dec(_f$variation),
@@ -636,6 +741,8 @@ abstract class RepeatingCalendarItemCopyWith<
     DateTime? start,
     DateTime? end,
     EventStatus? status,
+    CalendarItemCategory? category,
+    String? color,
     RepeatType? repeatType,
     int? interval,
     int? variation,
@@ -673,6 +780,8 @@ class _RepeatingCalendarItemCopyWithImpl<$R, $Out>
     Object? start = $none,
     Object? end = $none,
     EventStatus? status,
+    CalendarItemCategory? category,
+    Object? color = $none,
     RepeatType? repeatType,
     int? interval,
     int? variation,
@@ -689,6 +798,8 @@ class _RepeatingCalendarItemCopyWithImpl<$R, $Out>
       if (start != $none) #start: start,
       if (end != $none) #end: end,
       if (status != null) #status: status,
+      if (category != null) #category: category,
+      if (color != $none) #color: color,
       if (repeatType != null) #repeatType: repeatType,
       if (interval != null) #interval: interval,
       if (variation != null) #variation: variation,
@@ -707,6 +818,8 @@ class _RepeatingCalendarItemCopyWithImpl<$R, $Out>
     start: data.get(#start, or: $value.start),
     end: data.get(#end, or: $value.end),
     status: data.get(#status, or: $value.status),
+    category: data.get(#category, or: $value.category),
+    color: data.get(#color, or: $value.color),
     repeatType: data.get(#repeatType, or: $value.repeatType),
     interval: data.get(#interval, or: $value.interval),
     variation: data.get(#variation, or: $value.variation),

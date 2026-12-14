@@ -1,0 +1,13 @@
+name: flow_skola24
+description: HTTP client and models for the Skola24 schedule viewer.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+dependencies:
+  http: ^1.6.0
+
+dev_dependencies:
+  test: ^1.33.0

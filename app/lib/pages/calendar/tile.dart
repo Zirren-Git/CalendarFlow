@@ -9,6 +9,7 @@ import 'package:flow_api/models/event/model.dart';
 import 'package:flow_api/models/model.dart';
 
 import '../../cubits/flow.dart';
+import '../../cubits/settings.dart';
 import 'item.dart';
 
 class CalendarListTile extends StatelessWidget {
@@ -72,11 +73,22 @@ class CalendarListTile extends StatelessWidget {
       ),
       leading: Tooltip(
         message: model.status.getLocalizedName(context),
-        child: PhosphorIcon(switch (main.type) {
-          CalendarItemType.appointment => PhosphorIconsLight.calendar,
-          CalendarItemType.moment => PhosphorIconsLight.smiley,
-          CalendarItemType.pending => PhosphorIconsLight.clock,
-        }, color: model.status.getColor()),
+        child: PhosphorIcon(
+          switch (main.type) {
+            CalendarItemType.appointment => PhosphorIconsLight.calendar,
+            CalendarItemType.moment => PhosphorIconsLight.smiley,
+            CalendarItemType.pending => PhosphorIconsLight.clock,
+          },
+          // The category colour distinguishes an exam from a lesson at a
+          // glance, which is what the user came to the calendar to see.
+          color: model.category != CalendarItemCategory.none
+              ? resolveCategoryColor(
+                  model.category,
+                  lessonColor: context.read<SettingsCubit>().state.lessonColor,
+                  examColor: context.read<SettingsCubit>().state.examColor,
+                )
+              : model.status.getColor(),
+        ),
       ),
       onTap: () {
         showDialog(

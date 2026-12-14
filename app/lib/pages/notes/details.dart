@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:flow/blocs/sourced_paging.dart';
 import 'package:flow/pages/notes/select.dart';
+import 'package:flow/widgets/confirm_delete.dart';
 import 'package:flow/widgets/markdown_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -210,7 +211,33 @@ class _NoteDetailsViewState extends State<NoteDetailsView> {
                               PhosphorIconsLight.trash,
                               AppLocalizations.of(context).delete,
                               () async {
-                                await _noteService?.deleteNote(_newNote.id!);
+                                // Every other entity in the app confirms
+                                // before deleting; notes did not, so one tap
+                                // destroyed a note with no way back.
+                                final confirmed = await confirmDelete(
+                                  context,
+                                  title: AppLocalizations.of(context)
+                                      .deleteNote(_newNote.name),
+                                  message: AppLocalizations.of(context)
+                                      .deleteNoteDescription(_newNote.name),
+                                );
+                                if (!confirmed) return;
+                                final deleted =
+                                    await _noteService?.deleteNote(
+                                      _newNote.id!,
+                                    ) ??
+                                    false;
+                                if (!deleted && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        AppLocalizations.of(context)
+                                            .deleteFailed,
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
                                 widget.bloc.refresh();
                               },
                             ),

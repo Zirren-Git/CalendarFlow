@@ -1,0 +1,4 @@
+* Fix the Windows installation so the application can always be opened again from the Start Menu after it has been closed
+* Install to one predictable place instead of sometimes ending up installed twice, which left Windows unable to upgrade or uninstall the application
+
+Read more here: https://flux.dev/flow/1.1.1

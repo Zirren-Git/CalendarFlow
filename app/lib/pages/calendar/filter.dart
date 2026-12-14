@@ -1,16 +1,17 @@
 import 'package:dart_mappable/dart_mappable.dart';
+import 'package:flow/cubits/settings.dart';
 import 'package:flow/helpers/event.dart';
-import 'package:flow/pages/groups/select.dart';
 import 'package:flow/pages/resources/select.dart';
+import 'package:flow_api/models/event/item/model.dart';
 import 'package:flow_api/models/resource/model.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'dart:typed_data';
 
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flow_api/models/event/model.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
-import 'package:flow_api/models/group/model.dart';
 import 'package:flow_api/models/model.dart';
 
 import '../events/select.dart';
@@ -20,6 +21,7 @@ part 'filter.mapper.dart';
 @MappableClass()
 class CalendarFilter with CalendarFilterMappable {
   final List<EventStatus> hiddenStatuses;
+  final List<CalendarItemCategory> hiddenCategories;
   final String? source;
   final Uint8List? group;
   final Uint8List? event;
@@ -28,6 +30,7 @@ class CalendarFilter with CalendarFilterMappable {
 
   const CalendarFilter({
     this.hiddenStatuses = const [EventStatus.draft, EventStatus.cancelled],
+    this.hiddenCategories = const [],
     this.source,
     this.group,
     this.event,
@@ -37,6 +40,20 @@ class CalendarFilter with CalendarFilterMappable {
 
   List<Uint8List>? get resources => resource != null ? [resource!] : null;
   List<Uint8List>? get groups => group != null ? [group!] : null;
+
+  /// The categories that are shown, or null when every category is shown.
+  ///
+  /// The filter hides categories instead of selecting them, so that a new
+  /// category is visible by default rather than silently filtered away. An
+  /// event without a category is always shown: it is something the user added
+  /// themselves, and there is no filter to hide it, so hiding one of the two
+  /// categories must not make those events disappear.
+  List<CalendarItemCategory>? get visibleCategories {
+    if (hiddenCategories.isEmpty) return null;
+    return CalendarItemCategory.values
+        .where((category) => !hiddenCategories.contains(category))
+        .toList(growable: false);
+  }
 
   SourcedModel<Uint8List>? get sourceEvent => event != null && source != null
       ? SourcedModel<Uint8List>(source!, event!)
@@ -75,6 +92,15 @@ class CalendarFilterView extends StatefulWidget {
 class _CalendarFilterViewState extends State<CalendarFilterView> {
   final ScrollController _scrollController = ScrollController();
   late CalendarFilter _filter;
+
+  /// Whether the tests are read on a tab of their own.
+  ///
+  /// When they are, the categories that tab owns are not offered here: the
+  /// imported lessons and the imported tests are both read on their tabs, so
+  /// filtering the calendar on them is a choice the user no longer has to
+  /// make. Read through a watcher so turning the setting on rebuilds this row.
+  bool get _hiddenByTab => context.watch<SettingsCubit>().state.gtcTestsTab;
+
   @override
   void initState() {
     _filter = widget.initialFilter ?? const CalendarFilter();
@@ -138,6 +164,53 @@ class _CalendarFilterViewState extends State<CalendarFilterView> {
                         },
                       );
                     }),
+                    // With the tests on a tab of their own, the calendar stops offering the
+                    // categories that tab now owns: there is nothing left to
+                    // filter on, because they are read somewhere else. Both the
+                    // imported lessons and the imported tests go.
+                    for (final category in CalendarItemCategory.values)
+                      if (category != CalendarItemCategory.none &&
+                          !_hiddenByTab)
+                        InputChip(
+                          label: Text(
+                            category.getLocalizedName(context),
+                            style: TextStyle(
+                              color: category == CalendarItemCategory.none
+                                  ? null
+                                  : category.getColor(),
+                            ),
+                          ),
+                          avatar: PhosphorIcon(
+                            category.icon.light,
+                            color: category.getColor(),
+                          ),
+                          selected: !_filter.hiddenCategories.contains(
+                            category,
+                          ),
+                          selectedColor: category.getColor().withValues(
+                            alpha: 0.16,
+                          ),
+                          showCheckmark: false,
+                          onSelected: (value) {
+                            setState(() {
+                              if (value == true) {
+                                _filter = _filter.copyWith(
+                                  hiddenCategories: _filter.hiddenCategories
+                                      .where((element) => element != category)
+                                      .toList(),
+                                );
+                              } else {
+                                _filter = _filter.copyWith(
+                                  hiddenCategories: [
+                                    ..._filter.hiddenCategories,
+                                    category,
+                                  ],
+                                );
+                              }
+                            });
+                            widget.onChanged(_filter);
+                          },
+                        ),
                     InputChip(
                       label: Text(AppLocalizations.of(context).event),
                       avatar: const PhosphorIcon(PhosphorIconsLight.calendar),
@@ -171,46 +244,6 @@ class _CalendarFilterViewState extends State<CalendarFilterView> {
                           setState(() {
                             _filter = _filter.copyWith(
                               event: sourceGroup.model.id,
-                              source: sourceGroup.source,
-                            );
-                          });
-                          widget.onChanged(_filter);
-                        }
-                      },
-                    ),
-                    InputChip(
-                      label: Text(AppLocalizations.of(context).group),
-                      avatar: const PhosphorIcon(PhosphorIconsLight.folder),
-                      selected: _filter.group != null,
-                      showCheckmark: false,
-                      onDeleted: _filter.group == null
-                          ? null
-                          : () {
-                              setState(() {
-                                _filter = _filter.removeGroup();
-                              });
-                              widget.onChanged(_filter);
-                            },
-                      onSelected: (value) async {
-                        final sourceGroup =
-                            await showDialog<SourcedModel<Group>>(
-                              context: context,
-                              builder: (context) => GroupSelectDialog(
-                                selected:
-                                    _filter.source != null &&
-                                        _filter.group != null
-                                    ? SourcedModel(
-                                        _filter.source!,
-                                        _filter.group!,
-                                      )
-                                    : null,
-                                source: _filter.source,
-                              ),
-                            );
-                        if (sourceGroup != null && mounted) {
-                          setState(() {
-                            _filter = _filter.copyWith(
-                              group: sourceGroup.model.id,
                               source: sourceGroup.source,
                             );
                           });

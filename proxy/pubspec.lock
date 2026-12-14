@@ -120,6 +120,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  flow_skola24:
+    dependency: "direct main"
+    description:
+      path: "../packages/skola24"
+      relative: true
+    source: path
+    version: "0.1.0"
   frontend_server_client:
     dependency: transitive
     description:

@@ -34,6 +34,8 @@ class CalendarItemDatabaseService extends CalendarItemService
         start INTEGER,
         end INTEGER,
         status VARCHAR(20) NOT NULL DEFAULT 'confirmed',
+        category VARCHAR(20) NOT NULL DEFAULT 'none',
+        color VARCHAR(9),
         repeatType VARCHAR(20) NOT NULL DEFAULT 'daily',
         interval INTEGER NOT NULL DEFAULT 1,
         variation INTEGER NOT NULL DEFAULT 0,
@@ -48,6 +50,7 @@ class CalendarItemDatabaseService extends CalendarItemService
   @override
   Future<List<ConnectedModel<CalendarItem, Event?>>> getCalendarItems({
     List<EventStatus>? status,
+    List<CalendarItemCategory>? categories,
     Uint8List? eventId,
     List<Uint8List>? groupIds,
     List<Uint8List>? resourceIds,
@@ -68,6 +71,7 @@ class CalendarItemDatabaseService extends CalendarItemService
 
     final baseWhere = _buildBaseWhere(
       status: status,
+      categories: categories,
       eventId: eventId,
       groupIds: groupIds,
       resourceIds: resourceIds,
@@ -140,6 +144,7 @@ class CalendarItemDatabaseService extends CalendarItemService
 
   _WhereClause _buildBaseWhere({
     required List<EventStatus>? status,
+    required List<CalendarItemCategory>? categories,
     required Uint8List? eventId,
     required List<Uint8List>? groupIds,
     required List<Uint8List>? resourceIds,
@@ -152,6 +157,12 @@ class CalendarItemDatabaseService extends CalendarItemService
       where.add(
         'status IN (${_placeholders(status.length)})',
         status.map((e) => e.name),
+      );
+    }
+    if (categories != null) {
+      where.add(
+        'category IN (${_placeholders(categories.length)})',
+        categories.map((e) => e.name),
       );
     }
     if (pending) {
@@ -884,6 +895,7 @@ abstract class CalendarItemDatabaseServiceLinker extends CalendarItemService
   @override
   FutureOr<List<ConnectedModel<CalendarItem, Event?>>> getCalendarItems({
     List<EventStatus>? status,
+    List<CalendarItemCategory>? categories,
     Uint8List? eventId,
     List<Uint8List>? groupIds,
     List<Uint8List>? resourceIds,
@@ -896,6 +908,7 @@ abstract class CalendarItemDatabaseServiceLinker extends CalendarItemService
     String search = '',
   }) => service.getCalendarItems(
     status: status,
+    categories: categories,
     eventId: eventId,
     groupIds: groupIds,
     resourceIds: resourceIds,

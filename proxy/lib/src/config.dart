@@ -18,6 +18,12 @@ final class ProxyConfig {
   /// Exact socket addresses of reverse proxies allowed to supply client IPs.
   final List<String> trustedProxyAddresses;
 
+  /// The Skola24 host of the school whose schedules the proxy serves.
+  final String skola24Host;
+
+  /// The Skola24 display name of the school.
+  final String skola24SchoolName;
+
   const ProxyConfig({
     this.host = '0.0.0.0',
     this.port = 8080,
@@ -32,6 +38,8 @@ final class ProxyConfig {
     this.upstreamTimeout = const Duration(seconds: 20),
     this.trustProxyHeaders = false,
     this.trustedProxyAddresses = const [],
+    this.skola24Host = 'goteborgstekniskacollege.skola24.se',
+    this.skola24SchoolName = 'Göteborgs Tekniska College',
   });
 
   factory ProxyConfig.fromEnvironment(Map<String, String> environment) {
@@ -113,6 +121,13 @@ final class ProxyConfig {
       ),
       trustProxyHeaders: trustProxyHeaders,
       trustedProxyAddresses: trustedProxyAddresses,
+      skola24Host: environment['SKOLA24_HOST']?.trim().isNotEmpty == true
+          ? environment['SKOLA24_HOST']!.trim()
+          : 'goteborgstekniskacollege.skola24.se',
+      skola24SchoolName:
+          environment['SKOLA24_SCHOOL_NAME']?.trim().isNotEmpty == true
+          ? environment['SKOLA24_SCHOOL_NAME']!.trim()
+          : 'Göteborgs Tekniska College',
     );
   }
 

@@ -16,6 +16,7 @@ class CalendarFilterMapper extends ClassMapperBase<CalendarFilter> {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = CalendarFilterMapper._());
       EventStatusMapper.ensureInitialized();
+      CalendarItemCategoryMapper.ensureInitialized();
     }
     return _instance!;
   }
@@ -32,6 +33,15 @@ class CalendarFilterMapper extends ClassMapperBase<CalendarFilter> {
         opt: true,
         def: const [EventStatus.draft, EventStatus.cancelled],
       );
+  static List<CalendarItemCategory> _$hiddenCategories(CalendarFilter v) =>
+      v.hiddenCategories;
+  static const Field<CalendarFilter, List<CalendarItemCategory>>
+  _f$hiddenCategories = Field(
+    'hiddenCategories',
+    _$hiddenCategories,
+    opt: true,
+    def: const [],
+  );
   static String? _$source(CalendarFilter v) => v.source;
   static const Field<CalendarFilter, String> _f$source = Field(
     'source',
@@ -67,6 +77,7 @@ class CalendarFilterMapper extends ClassMapperBase<CalendarFilter> {
   @override
   final MappableFields<CalendarFilter> fields = const {
     #hiddenStatuses: _f$hiddenStatuses,
+    #hiddenCategories: _f$hiddenCategories,
     #source: _f$source,
     #group: _f$group,
     #event: _f$event,
@@ -77,6 +88,7 @@ class CalendarFilterMapper extends ClassMapperBase<CalendarFilter> {
   static CalendarFilter _instantiate(DecodingData data) {
     return CalendarFilter(
       hiddenStatuses: data.dec(_f$hiddenStatuses),
+      hiddenCategories: data.dec(_f$hiddenCategories),
       source: data.dec(_f$source),
       group: data.dec(_f$group),
       event: data.dec(_f$event),
@@ -149,8 +161,15 @@ abstract class CalendarFilterCopyWith<$R, $In extends CalendarFilter, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
   ListCopyWith<$R, EventStatus, ObjectCopyWith<$R, EventStatus, EventStatus>>
   get hiddenStatuses;
+  ListCopyWith<
+    $R,
+    CalendarItemCategory,
+    ObjectCopyWith<$R, CalendarItemCategory, CalendarItemCategory>
+  >
+  get hiddenCategories;
   $R call({
     List<EventStatus>? hiddenStatuses,
+    List<CalendarItemCategory>? hiddenCategories,
     String? source,
     Uint8List? group,
     Uint8List? event,
@@ -178,8 +197,20 @@ class _CalendarFilterCopyWithImpl<$R, $Out>
     (v) => call(hiddenStatuses: v),
   );
   @override
+  ListCopyWith<
+    $R,
+    CalendarItemCategory,
+    ObjectCopyWith<$R, CalendarItemCategory, CalendarItemCategory>
+  >
+  get hiddenCategories => ListCopyWith(
+    $value.hiddenCategories,
+    (v, t) => ObjectCopyWith(v, $identity, t),
+    (v) => call(hiddenCategories: v),
+  );
+  @override
   $R call({
     List<EventStatus>? hiddenStatuses,
+    List<CalendarItemCategory>? hiddenCategories,
     Object? source = $none,
     Object? group = $none,
     Object? event = $none,
@@ -188,6 +219,7 @@ class _CalendarFilterCopyWithImpl<$R, $Out>
   }) => $apply(
     FieldCopyWithData({
       if (hiddenStatuses != null) #hiddenStatuses: hiddenStatuses,
+      if (hiddenCategories != null) #hiddenCategories: hiddenCategories,
       if (source != $none) #source: source,
       if (group != $none) #group: group,
       if (event != $none) #event: event,
@@ -198,6 +230,7 @@ class _CalendarFilterCopyWithImpl<$R, $Out>
   @override
   CalendarFilter $make(CopyWithData data) => CalendarFilter(
     hiddenStatuses: data.get(#hiddenStatuses, or: $value.hiddenStatuses),
+    hiddenCategories: data.get(#hiddenCategories, or: $value.hiddenCategories),
     source: data.get(#source, or: $value.source),
     group: data.get(#group, or: $value.group),
     event: data.get(#event, or: $value.event),

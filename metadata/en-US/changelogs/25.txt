@@ -1,0 +1,5 @@
+* Add a separate schedule tab for the Skola24 timetable, so the lessons no longer have to be added to the main calendar
+* Add a setting for whether lessons are also added to the calendar
+* Add reminders for lessons, which work whether or not the lessons are added to the calendar
+
+Read more here: https://flux.dev/flow/1.2.0

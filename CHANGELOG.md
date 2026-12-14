@@ -2,6 +2,181 @@
 
 <!--ENTER CHANGELOG HERE-->
 
+## 3.2.0 (2026-12-10)
+
+* Remove Tasks and Resources from the navigation: they were reachable from the lessons and events that use them, so the drawer offered two doors into the same rooms
+* Say "Only this lesson" out loud when lessons overlap, so the choice is a sentence rather than a guess about what a preference does
+* Shorten the explanations under the lesson buttons; the actions were explained in more words than they take to use
+* Fix a blank screen on Android when anything still navigated to the removed Tasks page; the overview now opens a task's editor directly instead
+
+Read more here: https://flux.dev/flow/3.2.0
+
+## 3.2.0 (2026-12-09)
+
+* Remove Tasks and Resources from the navigation: they were reachable from the lessons and events that use them, so the drawer offered two doors into the same rooms
+* Say "Only this lesson" out loud when lessons overlap, so the choice is a sentence rather than a guess about what a preference does
+* Shorten the explanations under the lesson buttons; the actions were explained in more words than they take to use
+
+Read more here: https://flux.dev/flow/3.2.0
+
+## 3.1.0 (2026-12-09)
+
+* Ask about notifications during the first-run guide, on Android, and ask the system for permission at the same moment you say yes rather than waiting for the first lesson to remind you about
+* Keep the reminders honoured: turning notifications off cancels what is scheduled instead of quietly forgetting it, so turning them back on finds everything where it was
+* Add a custom design: pick a main colour and an accent, and blend the two into a gradient if you would rather they ran into each other
+* Fix the welcome screen drawing the logo with its hour dots missing and its bars running off the edge
+
+Read more here: https://flux.dev/flow/3.1.0
+
+## 3.0.6 (2026-12-03)
+
+* Check the first-run guide: a new install still opens on it, and a returning user lands straight on the overview
+* Say in Settings what the setup guide is for, so it can be found again without hunting
+
+Read more here: https://linwood.dev/flow/3.0.6
+
+## 3.0.5 (2026-12-02)
+
+* Scroll issues should be fixed
+
+Read more here: https://linwood.dev/flow/3.0.5
+
+## 3.0.4 (2026-12-02)
+
+* Read the tests only on their own tab, so a test has one place to be seen; turning the tab on takes them out of the calendar, and a separate switch puts them back in both if you want that
+* Turn "Also add tests to the calendar" on or off and have the change take effect straight away
+* Choose the time of day a test reminder arrives, per weekday, so a school morning can differ from a weekend one
+* Fix test reminders landing at twenty to midnight the evening before the test
+* Open on an overview of today's lessons and times, and the day's tests if there are any
+* Take the sources, notes and alarms pages out of the navigation
+* New app logo
+* Fix the schedule status naming the wrong import as disabled
+
+Read more here: https://linwood.dev/flow/3.0.4
+
+## 3.0.3 (2026-12-02)
+
+* Read the tests only on their own tab, so a test has one place to be seen; turning the tab on takes them out of the calendar, and a separate switch puts them back in both if you want that
+* Turn "Also add tests to the calendar" on or off and have the change take effect straight away
+* Fix the schedule status naming the wrong import as disabled
+* Remind you about a lesson out of the box, so there is something for the per-lesson reminder choice to switch on and off
+
+Read more here: https://linwood.dev/flow/3.0.3
+
+## 3.0.2 (2026-12-02)
+
+* Choose the lessons you want to be reminded about, and only those raise a reminder afterwards
+* Turn "Also add lessons to the calendar" on or off and have the change take effect straight away, instead of waiting for the next scheduled update
+* Keep tests that already happened out of the separate tests tab unless you ask to see them
+* Stop cancelled and draft events from reappearing on the home-screen widgets
+* Finish the date label work, so standalone dates, week ranges and sync stamps read with a capital letter
+
+Read more here: https://linwood.dev/flow/3.0.2
+
+## 2.0.0 (2026-11-29)
+
+* Add home-screen widgets, so the timetable can be read without opening the app
+* Choose what each widget shows when it is placed: the next event, the next lesson, today's events, today's lessons, the next test, the coming tests, the next alarm, or a button that opens the app
+* Widgets are drawn by Android from a snapshot the app writes, so they work whether the app is running or not
+
+Read more here: https://linwood.dev/flow/2.0.0
+
+## 1.3.0 (2026-11-28)
+
+* Keep the schedule tab scrolled where it was when a lesson is hidden, instead of jumping back to the top
+* Add "Show only this lesson when it overlaps", which takes the lessons that run at the same time out of the day it shares with them
+* Exclude a hidden lesson from the calendar import and from its reminders, so a lesson the user does not follow is out of their way everywhere
+* Read the Widget diagnostics docs and use the dark mode base colour obsidian black
+* Move the description of the schedule tab to the bottom of the tab, below the timetable
+* Rename the GTC schedule to the prov schedule in Swedish and the test schedule in English
+* Remove the sources tab from the navigation; the sources page itself is still reachable
+
+Read more here: https://linwood.dev/flow/1.3.0
+
+## 1.2.2 (2026-11-28)
+
+* Draw overlapping lessons side by side in the schedule tab instead of on top of each other, so every lesson that runs at the same time is readable
+* Add a way to choose which lessons are shown: tap a lesson to hide it or show it again, and restore them all from the schedule tab's menu
+* Remember the hidden lessons, so a lesson the user hid stays hidden after a re-fetch or a restart
+* Stop reminders for a hidden lesson, so a lesson the user took off their timetable no longer rings
+
+Read more here: https://linwood.dev/flow/1.2.2
+
+## 1.2.1 (2026-11-28)
+
+* Translate the Windows installation into Swedish, so it offers the same languages as the application instead of English, French and German
+* Add Swedish translations for the installer's own text, such as the desktop shortcut task and the website and documentation entries
+* Read more here: https://linwood.dev/flow/1.2.1
+
+## 1.2.0 (2026-11-28)
+
+* Add a separate schedule tab for the Skola24 timetable, so the lessons no longer have to be added to the main calendar
+* Add a setting for whether lessons are also added to the calendar
+* Add reminders for lessons, which work whether or not the lessons are added to the calendar
+
+Read more here: https://linwood.dev/flow/1.2.0
+
+## 1.1.3 (2026-11-27)
+
+* Fix imported events being shown without a category
+* Remove the category "no category" from the category picker and the category filters
+
+Read more here: https://linwood.dev/flow/1.1.3
+
+## 1.1.2 (2026-11-27)
+
+* Rename the application to Flux
+* Sign Android builds with the project's own release key instead of the debug certificate
+
+Read more here: https://linwood.dev/flow/1.1.2
+
+## 1.1.1 (2026-11-27)
+
+* Fix the Windows installation so the application can always be opened again from the Start Menu after it has been closed
+* Install to one predictable place instead of sometimes ending up installed twice, which left Windows unable to upgrade or uninstall the application
+
+Read more here: https://linwood.dev/flow/1.1.1
+
+## 1.1.0 (2026-11-26)
+
+* Add the categories Exam and Lesson, so imported events are grouped and can be filtered
+* Import the Skola24 timetable under Lesson and the GTC examination schedule under Exam
+* Show the colour of each subject from the Skola24 timetable, with a setting for a single lesson colour instead
+* Change the month by dragging two fingers up or down
+* Read the number of events on a calendar day together with the date it belongs to
+
+Read more here: https://linwood.dev/flow/1.1.0
+
+## 1.0.0 (2026-11-26)
+
+* Add the official Skola24 timetable to the "GTC & GTG" settings page
+* Import either a class timetable or a single person's timetable by personal ID
+* Let the user pick how many weeks of the timetable are imported, both ahead of and behind the current week
+* Apply alarm offsets to imported Skola24 lessons
+* Skip non-teaching days such as "Ledig" and "Röd Dag" during the import
+* Keep local edits of imported lessons when the upstream value did not change
+* Add a Skola24 class picker to the first-run onboarding
+* Add Skola24 routes to the GTC proxy so the web build can use the timetable
+* Translate the Skola24 settings and onboarding to Swedish and English
+
+Read more here: https://linwood.dev/flow/1.0.0
+
+## 0.9.0 (2026-11-25)
+
+* Add multiple alarms per event with selectable offsets
+* Add an alarm setting for events imported from GTC, applied to future imports and existing entries
+* Add a first-run onboarding for language, class import, and appearance
+* Show the number of events on each calendar day dot
+* Delete the groups and users views
+* Make the month calendar fill the view without scrolling
+* Improve the layout for phones
+* Set the dark theme base colour to #0B1215
+* Translate the app to Swedish and make it the default language; keep only Swedish and English
+* Remove the license agreement page from the Windows installer
+* Show only the class name in the GTC class picker
+
+Read more here: https://linwood.dev/flow/0.9.0
+
 ## 0.7.1 (2026-11-12)
 
 * Migrate to settings framework

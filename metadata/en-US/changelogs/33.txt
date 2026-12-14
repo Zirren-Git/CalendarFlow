@@ -1,0 +1,5 @@
+* Fix date labels showing lowercase weekday, month and date names
+* Show standalone dates and timetable headings with correct capitalization
+* Keep date wording and grammar unchanged apart from the capitalization fix
+
+Read more here: https://flux.dev/flow/3.0.1
