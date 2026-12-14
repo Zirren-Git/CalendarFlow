@@ -17,6 +17,8 @@
 
 </div>
 
+> **Note:** This project is based on [Flow](https://github.com/LinwoodDev/Flow) by [LinwoodDev](https://github.com/LinwoodDev). It is a derivative work distributed under the same license (AGPL-3.0). See [NOTICE](./NOTICE) for attribution and details of modifications.
+
 
 <p align="center">
     <a href="https://docs.flow.linwood.dev"><b>Website</b></a> •
@@ -67,5 +69,4 @@ To get started, visit [the contributing guide](CONTRIBUTING.md).
 
 ## License
 
-The code is open source and licensed under the [AGPL-3.0](./LICENSE) license.
-All images in `app/images/` and all images in `docs/` are licensed under the [CC-BY-SA-4.0](./BRANDING_LICENSE) license.
+This project is based on [Flow](https://github.com/LinwoodDev/Flow) by LinwoodDev. It is open source and licensed under the [AGPL-3.0](./LICENSE) license, like the original work. See [NOTICE](./NOTICE) for attribution and details of modifications.

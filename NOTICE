@@ -1,0 +1,31 @@
+﻿CalendarFlow / Flux
+===================
+
+This project is based on Flow, originally developed by LinwoodDev
+(https://github.com/LinwoodDev/Flow).
+
+Flow is free software, licensed under the GNU Affero General Public
+License, version 3 (AGPL-3.0). This project is a derivative work and is
+distributed under the same license. The full license text is in the
+LICENSE file in this repository; the original copyright notices in the
+source files are retained.
+
+Copyright (c) LinwoodDev and contributors — original Flow work.
+Copyright (c) 2026 Emil Gunnerlind (Zirren-Git) - modifications and
+derivative work.
+
+This project is not affiliated with, endorsed by, or supported by
+LinwoodDev. "Flow" and the LinwoodDev name belong to their respective
+owners.
+
+Notable modifications from the original Flow project include, among
+others:
+
+- Rebranding to the Flux identity (name, logo, launcher icons, colours)
+- Integration of the GTC examination schedule
+- Android home-screen widgets
+- Custom design settings (main colour and accent, incl. gradient)
+- Removal of Tasks and Resources from the navigation
+
+Source code for this version is available at:
+https://github.com/Zirren-Git/CalendarFlow
