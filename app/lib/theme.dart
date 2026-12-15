@@ -6,9 +6,15 @@ import 'package:flow/src/generated/i18n/app_localizations.dart';
 
 import 'main.dart';
 
-/// Base colour used by every dark surface so dark mode reads as one calm
-/// obsidian background instead of FlexColorScheme's tinted neutrals.
-const kDarkBaseColor = Color(0xFF0A0A0C);
+/// Layered charcoal surfaces for the dark theme: a near-black scaffold, cards
+/// one step up from it, and a faint border so cards read without shadows.
+const kDarkBaseColor = Color(0xFF121418);
+const kDarkCardColor = Color(0xFF1C1F26);
+const kDarkNavBarColor = Color(0xFF181B22);
+const kDarkBorder = Color(0xFF2A2E39);
+/// Soft off-white primary text and muted slate secondary text for dark mode.
+const kDarkText = Color(0xFFF3F4F6);
+const kDarkTextMuted = Color(0xFF9CA3AF);
 
 const kClassicThemePrimary = isNightly ? Color(0xFF35CDEF) : Color(0xFF35CDEF);
 const kClassicThemeSecondary = Color(0xFF35EF53);
@@ -141,25 +147,52 @@ ThemeData getThemeData(
       colorScheme: override ? overridden : null,
       useMaterial3: true,
       appBarElevation: 2,
-      fontFamily: 'Comfortaa',
+      fontFamily: 'PlusJakartaSans',
       visualDensity: density,
       darkIsTrueBlack: highContrast,
     );
     // High contrast keeps pure black; every other dark surface uses the
     // single requested base colour.
     final base = highContrast ? Colors.black : kDarkBaseColor;
+    final cardColor = highContrast ? base : kDarkCardColor;
+    final border = highContrast ? const Color(0xFF3A3F4A) : kDarkBorder;
+    final textTheme = theme.textTheme.apply(
+      bodyColor: kDarkText,
+      displayColor: kDarkText,
+    );
     theme = theme.copyWith(
       scaffoldBackgroundColor: base,
+      textTheme: textTheme,
       colorScheme: theme.colorScheme.copyWith(
         surface: base,
         surfaceDim: base,
         surfaceBright: base,
-        surfaceContainerLowest: base,
-        surfaceContainerLow: base,
-        surfaceContainer: base,
-        surfaceContainerHigh: base,
-        surfaceContainerHighest: base,
+        surfaceContainerLowest: highContrast ? base : const Color(0xFF101216),
+        surfaceContainerLow: highContrast ? base : const Color(0xFF16181F),
+        surfaceContainer: highContrast ? base : cardColor,
+        surfaceContainerHigh: highContrast ? base : const Color(0xFF20242D),
+        surfaceContainerHighest: highContrast ? base : const Color(0xFF252A33),
+        onSurface: kDarkText,
+        onSurfaceVariant: kDarkTextMuted,
+        outlineVariant: highContrast ? null : kDarkBorder,
       ),
+      cardTheme: CardThemeData(
+        color: cardColor,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(18)),
+          side: BorderSide(color: border),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: kDarkNavBarColor,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        indicatorColor: theme.colorScheme.primary.withValues(alpha: 0.18),
+      ),
+      dividerColor: border,
+      dividerTheme: DividerThemeData(color: border),
     );
   } else {
     theme = FlexThemeData.light(
@@ -167,7 +200,7 @@ ThemeData getThemeData(
       colorScheme: override ? overridden : null,
       useMaterial3: true,
       appBarElevation: 0.5,
-      fontFamily: 'Comfortaa',
+      fontFamily: 'PlusJakartaSans',
       visualDensity: density,
       lightIsWhite: highContrast,
     );

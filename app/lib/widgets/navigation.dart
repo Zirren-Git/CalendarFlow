@@ -13,6 +13,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../main.dart';
+import 'quick_add.dart';
 
 typedef _NavigationItem = ({
   String title,
@@ -214,6 +215,9 @@ class FlowNavigation extends StatelessWidget {
                 child: Scaffold(
                   appBar: title == null ? null : appBar,
                   key: _scaffoldKey,
+                  bottomNavigationBar: isMobile
+                      ? _BottomNavigationBar(location: _currentLocation(context))
+                      : null,
                   drawer: isMobile
                       ? const SafeArea(
                           child: Drawer(width: _drawerWidth, child: drawer),
@@ -229,7 +233,23 @@ class FlowNavigation extends StatelessWidget {
                         SizedBox(width: 275, child: endDrawer!),
                     ],
                   ),
-                  floatingActionButton: floatingActionButton,
+                  floatingActionButton:
+                      floatingActionButton ??
+                      (isMobile &&
+                              _showsQuickAddFab(_currentLocation(context))
+                          ? FloatingActionButton(
+                              heroTag: 'quick-add',
+                              onPressed: () => showQuickAddSheet(context),
+                              tooltip: AppLocalizations.of(context).quickAdd,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.primary,
+                              foregroundColor: Theme.of(
+                                context,
+                              ).colorScheme.onPrimary,
+                              child: const PhosphorIcon(PhosphorIconsLight.plus),
+                            )
+                          : null),
                 ),
               ),
             ].reversed.toList(),
@@ -288,7 +308,7 @@ class _FlowDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).uri.path;
+    final location = _currentLocation(context);
     final colorScheme = Theme.of(context).colorScheme;
     return Material(
       color: colorScheme.surfaceContainerLow,
@@ -325,7 +345,6 @@ class _FlowDrawer extends StatelessWidget {
                                   isNightly
                                       ? "images/nightly.png"
                                       : "images/logo.png",
-                                  height: 36,
                                   width: 36,
                                 ),
                               ),
@@ -372,4 +391,78 @@ class _FlowDrawer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Bottom navigation for compact screens: the primary destinations as a
+/// dark bar with a soft pill indicator, replacing the drawer as the way
+/// around on phones. Wider screens keep the side drawer.
+class _BottomNavigationBar extends StatelessWidget {
+  const _BottomNavigationBar({required this.location});
+
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _getNavigationItems(
+      context,
+    ).whereType<_NavigationItem>().toList();
+    var selected = 0;
+    for (var i = 0; i < items.length; i++) {
+      final link = items[i].link;
+      final matches = link == '/' ? location == '/' : location.startsWith(link);
+      if (matches) {
+        selected = i;
+        break;
+      }
+    }
+    final theme = Theme.of(context);
+    return NavigationBar(
+      selectedIndex: selected,
+      // Sixty-three, and not the eighty Material 3 defaults to: the schedule
+      // grid holds fixed rows plus a line of text under it, and those need
+      // every pixel of body a tall window has to spare. A taller bar overflows
+      // the grid, so the height is what the grid needs rather than what looks
+      // tallest.
+      height: 63,
+      onDestinationSelected: (index) => context.go(items[index].link),
+      backgroundColor: theme.navigationBarTheme.backgroundColor,
+      indicatorColor: theme.navigationBarTheme.indicatorColor,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      destinations: [
+        for (final item in items)
+          NavigationDestination(
+            icon: Icon(item.icon.light),
+            selectedIcon: Icon(item.icon.fill),
+            label: item.title,
+          ),
+      ],
+    );
+  }
+}
+
+/// The path the app is showing, or an empty string when there is no router.
+///
+/// The shell is also built outside a router: by tests, and by pages that embed
+/// it in a MaterialApp of their own. Asking for the router state without
+/// checking took the whole screen down with a GoError in those cases, so the
+/// lookup is optional. Callers treat an empty path as nothing being selected,
+/// which is the right answer when there is no router to say otherwise.
+String _currentLocation(BuildContext context) =>
+    GoRouter.maybeOf(context)?.state.uri.path ?? '';
+/// Pages that ship their own floating action button would otherwise share the
+/// screen with the quick-add one, so the quick-add hides there.
+bool _showsQuickAddFab(String path) {
+  const ownButtonPrefixes = [
+    '/calendar',
+    '/events',
+    '/notes',
+    '/tasks',
+    '/resources',
+    '/sources',
+    '/alarm',
+  ];
+  return !ownButtonPrefixes.any(
+    (prefix) => path == prefix || path.startsWith('$prefix/'),
+  );
 }

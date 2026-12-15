@@ -864,8 +864,127 @@
   "syncRetry": "Retry sync",
   "syncFailed": "Sync failed",
   "deleteTask": "Delete task {name}",
-  "@deleteTask": {"placeholders": {"name": {"type": "String"}}},
+  "@deleteTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deleteTaskDescription": "Are you sure you want to delete the task {name}?",
-  "@deleteTaskDescription": {"placeholders": {"name": {"type": "String"}}},
-  "clearCompleted": "Clear completed tasks"
-}
+  "@deleteTaskDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clearCompleted": "Clear completed tasks",
+  "myDay": "My Day",
+  "quickAdd": "Quick add",
+  "newEvent": "New event",
+  "newTask": "New task",
+  "timeline": "Timeline",
+  "nothingScheduled": "Nothing scheduled",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "food": "Food",
+  "foodTitle": "Food",
+  "foodTorslanda": "Torslanda",
+  "foodLindholmen": "Lindholmen",
+  "foodMenuFor": "Menu for week {week}",
+  "@foodMenuFor": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "foodFetchedAt": "Updated {date}",
+  "@foodFetchedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "foodStaleMenu": "The canteen has not published this week yet. Showing week {week}.",
+  "@foodStaleMenu": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "foodNoMenu": "No menu published",
+  "foodNoDishOfTheDay": "No dish of the day published for this day",
+  "foodRefresh": "Refresh menu",
+  "foodRestaurants": "Restaurants",
+  "foodRestaurantCount": "{count, plural, =0{No restaurants} =1{1 restaurant} other{{count} restaurants}}",
+  "@foodRestaurantCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodWalkingDirections": "Walking directions",
+  "foodOpenMap": "Open map",
+  "foodUnrated": "Not rated",
+  "foodRating": "{rating} out of 5",
+  "@foodRating": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolYear": "School year",
+  "schoolYearStarts": "The school year starts {date}",
+  "@schoolYearStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolYearEnds": "The school year ends {date}",
+  "@schoolYearEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolYearEventStart": "School year starts",
+  "schoolYearEventEnd": "School year ends",
+  "schoolYearAdded": "The school year is now in your calendar.",
+  "schoolYearNoTimetable": "No lessons are loaded yet, so there is no school year to add.",
+  "addSchoolYearEvents": "Add school year events",
+  "addSchoolYearEventsDescription": "Adds the start and end of the school year, and the terms between them, to the calendar.",
+  "placeTorslanda": "Torslanda",
+  "placeLindholmen": "Lindholmen",
+  "whereAreYou": "Where you are",
+  "whereYouAreToday": "You are at {place} today",
+  "@whereYouAreToday": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "whereYouSwitchToday": "You start at {start} and end at {end}",
+  "@whereYouSwitchToday": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "noLessonsToPlace": "No lessons to place you",
+  "eventColor": "Colour",
+  "eventColorDescription": "The colour this event is shown in across the app."
+}

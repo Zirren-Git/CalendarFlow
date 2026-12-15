@@ -751,12 +751,12 @@
   "showOnboarding": "Visa installationsguiden",
   "showOnboardingDescription": "Går igenom språk, klass och utseende igen. Varje val kan också ändras från sidorna själva, så detta behövs bara om du vill se guiden igen.",
   "notificationsTitle": "Notiser",
-  "notificationsDescription": "L\u00e5t Flux tala om innan en lektion eller h\u00e4ndelse b\u00f6rjar. Du kan \u00e4ndra det n\u00e4r som helst i inst\u00e4llningarna.",
-  "notificationsEnable": "Leverera p\u00e5minnelser",
-  "notificationsPermissionGranted": "Till\u00e5tet - p\u00e5minnelser levereras.",
-  "notificationsPermissionDenied": "Inte till\u00e5tet - p\u00e5minnelser kan inte visas.",
-  "notificationsPermissionDeniedHint": "F\u00f6r att sl\u00e5 p\u00e5 det igen, \u00f6ppna Inst\u00e4llningar > Appar > Flux > Aviseringar p\u00e5 din enhet.",
-  "notificationsNotAsked": "Sl\u00e5 p\u00e5 detta s\u00e5 fr\u00e5gar Flux om till\u00e5telse.",
+  "notificationsDescription": "Låt Flux tala om innan en lektion eller händelse börjar. Du kan ändra det när som helst i inställningarna.",
+  "notificationsEnable": "Leverera påminnelser",
+  "notificationsPermissionGranted": "Tillåtet - påminnelser levereras.",
+  "notificationsPermissionDenied": "Inte tillåtet - påminnelser kan inte visas.",
+  "notificationsPermissionDeniedHint": "För att slå på det igen, öppna Inställningar > Appar > Flux > Aviseringar på din enhet.",
+  "notificationsNotAsked": "Slå på detta så frågar Flux om tillåtelse.",
   "classicTheme": "Klassisk",
   "customTheme": "Anpassad",
   "customMainColor": "Huvudfärg",
@@ -864,8 +864,127 @@
   "syncRetry": "Försök synka igen",
   "syncFailed": "Synkroniseringen misslyckades",
   "deleteTask": "Ta bort uppgiften {name}",
-  "@deleteTask": {"placeholders": {"name": {"type": "String"}}},
+  "@deleteTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deleteTaskDescription": "Är du säker på att du vill ta bort uppgiften {name}?",
-  "@deleteTaskDescription": {"placeholders": {"name": {"type": "String"}}},
-  "clearCompleted": "Rensa klara uppgifter"
-}
+  "@deleteTaskDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clearCompleted": "Rensa klara uppgifter",
+  "myDay": "Min dag",
+  "quickAdd": "Lägg till",
+  "newEvent": "Ny händelse",
+  "newTask": "Ny uppgift",
+  "timeline": "Tidslinje",
+  "nothingScheduled": "Inget inlagt",
+  "previousWeek": "Föregående vecka",
+  "nextWeek": "Nästa vecka",
+  "food": "Mat",
+  "foodTitle": "Mat",
+  "foodTorslanda": "Torslanda",
+  "foodLindholmen": "Lindholmen",
+  "foodMenuFor": "Meny för vecka {week}",
+  "@foodMenuFor": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "foodFetchedAt": "Uppdaterad {date}",
+  "@foodFetchedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "foodStaleMenu": "Kantinen har inte publicerat den här veckan ännu. Visar vecka {week}.",
+  "@foodStaleMenu": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "foodNoMenu": "Ingen meny publicerad",
+  "foodNoDishOfTheDay": "Ingen dagsrätt publicerad för den här dagen",
+  "foodRefresh": "Uppdatera meny",
+  "foodRestaurants": "Restauranger",
+  "foodRestaurantCount": "{count, plural, =0{Inga restauranger} =1{1 restaurang} other{{count} restauranger}}",
+  "@foodRestaurantCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodWalkingDirections": "Gångvägar",
+  "foodOpenMap": "Öppna karta",
+  "foodUnrated": "Ej betygsatt",
+  "foodRating": "{rating} av 5",
+  "@foodRating": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolYear": "Skolår",
+  "schoolYearStarts": "Skolåret börjar {date}",
+  "@schoolYearStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolYearEnds": "Skolåret slutar {date}",
+  "@schoolYearEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolYearEventStart": "Skolåret börjar",
+  "schoolYearEventEnd": "Skolåret slutar",
+  "schoolYearAdded": "Skolåret är nu i din kalender.",
+  "schoolYearNoTimetable": "Inga lektioner är inlästade, så det finns inget skolår att lägga till.",
+  "addSchoolYearEvents": "Lägg till skolårshändelser",
+  "addSchoolYearEventsDescription": "Lägger till skolårets start och slut, och dess terminer emellan, i kalendern.",
+  "placeTorslanda": "Torslanda",
+  "placeLindholmen": "Lindholmen",
+  "whereAreYou": "Var du är",
+  "whereYouAreToday": "Du är på {place} idag",
+  "@whereYouAreToday": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "whereYouSwitchToday": "Du börjar på {start} och slutar på {end}",
+  "@whereYouSwitchToday": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "noLessonsToPlace": "Inga lektioner att placera dig efter",
+  "eventColor": "Färg",
+  "eventColorDescription": "Färgen den här händelsen visas i i hela appen."
+}

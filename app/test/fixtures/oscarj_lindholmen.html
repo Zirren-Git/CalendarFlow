@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resturang karta</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        #map {
+            height: 100vh;
+            width: 100%;
+            background: #000;
+        }
+
+        .banned-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 10001;
+            background: #f8d7da;
+            color: #721c24;
+            border-bottom: 1px solid #f5c2c7;
+            padding: 12px 16px;
+            text-align: center;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .notice-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 10010;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.55);
+        }
+
+        .notice-backdrop[hidden] {
+            display: none;
+        }
+
+        .notice-box {
+            width: min(100%, 460px);
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .notice-box.info { background: #0d6efd; color: #fff; }
+        .notice-box.success { background: #198754; color: #fff; }
+        .notice-box.warn,
+        .notice-box.warning { background: #ffc107; color: #212529; }
+        .notice-box.critical,
+        .notice-box.error { background: #dc3545; color: #fff; }
+
+        .notice-message {
+            margin: 0 0 20px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .notice-dismiss {
+            display: block;
+            margin-left: auto;
+            padding: 8px 14px;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        body.banned-user #map {
+            height: 100vh;
+            margin-top: 0;
+        }
+
+        body.banned-user .button-container {
+            top: 15px;
+            z-index: 10002;
+        }
+
+        .leaflet-map-pane { position: relative; }
+        .leaflet-tile-pane { z-index: 2; }
+        .leaflet-control { font-size: 16px !important; }
+        .leaflet-control-zoom a { display: none; }
+        .leaflet-tile-pane { line-height: 0; font-size: 0; }
+        .leaflet-layer { line-height: 0; font-size: 0; }
+        .leaflet-tile { display: block; margin: 0; padding: 0; border: 0; outline: 0; }
+        .leaflet-tiles-pane canvas { display: block; }
+        .leaflet-tile { line-height: 0px; font-size: 0px; image-rendering: pixelated; }
+
+        img {
+            display: block;
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+
+        .toggle-btn {
+            display: inline-block;
+            width: auto;
+            min-width: 0;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 6px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+            margin-bottom: 4px;
+            text-decoration: none;
+            text-align: center;
+            z-index: 10001;
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.5);
+        }
+
+        .toggle-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.35);
+        }
+
+        .toggle-btn:last-child {
+            margin-bottom: 0;
+        }
+
+        .button-container {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 767px) {
+            .toggle-btn {
+                padding: 10px 14px;
+                font-size: 13px;
+                margin-bottom: 0;
+                z-index: 10001;
+            }
+
+            .button-container {
+                top: 20px !important;
+                right: 20px !important;
+                z-index: 10000 !important;
+                flex-direction: row;
+                gap: 8px;
+            }
+        }
+
+        .leaflet-control-attribution {
+            display: none;
+        }
+
+        .current-location-icon {
+            background-color: blue;
+            border-radius: 50%;
+            width: 12px;
+            height: 12px;
+            border: 2px solid white;
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .popup-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            filter: blur(3px) brightness(0.7);
+            z-index: 0;
+        }
+
+        .popup-content {
+            position: relative;
+            z-index: 1;
+            padding: 10px;
+            color: #333;
+        }
+
+        .popup-link {
+            color: #667eea !important;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .popup-link:hover {
+            text-decoration: underline;
+        }
+
+        .popup-link-light {
+            color: #fff !important;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .popup-link-light:hover {
+            text-decoration: underline;
+        }
+
+        .popup-rating {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        .popup-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            margin-top: 5px;
+            transition: all 0.2s;
+        }
+
+        .popup-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body><a href="https://mat.oscarj.se/cdn-cgi/content?id=1ls1tB3exTVOIHDfZawZOJWZrWDvPMQSFK5i22CddFY-1797288338.4512794-1.2.1.1-v8TEcqqapNe2RIm.SIyN9o6_39BIMznOqXc9QiLTgHKccg5C6h8n5sLrGobVJyWR" aria-hidden="true" rel="nofollow noopener" style="display: none !important; visibility: hidden !important"></a>
+    <div id="map"></div>
+
+    <div class="button-container">
+        <a href="/resturanger" class="toggle-btn">Restauranger</a>
+        <button class="toggle-btn" onclick="toggleLayer()">Karta</button>
+    </div>
+
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const markers = [{"id":1,"name":"Al Affandi","lat":57.721318280195,"lng":11.952404078074,"rating":0,"banner_image":"\/uploads\/images\/banner_1_1776605385.webp"},{"id":2,"name":"Albaraka","lat":57.721489522476,"lng":11.93411350806,"rating":5,"banner_image":"\/uploads\/images\/banner_2_1776605505.webp"},{"id":3,"name":"Benne \u00d6ver Bron","lat":57.722039920148,"lng":11.946577649539,"rating":0,"banner_image":"\/uploads\/images\/banner_3_1776605856.webp"},{"id":4,"name":"BURGER KING \/BACKAPLAN","lat":57.72202773562642,"lng":11.95217380435376,"rating":0,"banner_image":"\/uploads\/images\/banner_4_1776605597.webp"},{"id":5,"name":"BURGER KING BACKAPLAN Kiosk","lat":57.72198308060602,"lng":11.95220529662265,"rating":0,"banner_image":"\/uploads\/images\/banner_5_1776606068.webp"},{"id":6,"name":"Burger King Eriksberg DT 3013","lat":57.70937230797,"lng":11.921421881729,"rating":0,"banner_image":"\/uploads\/images\/banner_6_1776606118.webp"},{"id":7,"name":"BURGER KING ERIKSBERG DT Kiosk","lat":57.70937230797,"lng":11.921421881729,"rating":0,"banner_image":"\/uploads\/images\/banner_7_1776606138.webp"},{"id":8,"name":"Burger King G\u00f6teborg Central KIOSK","lat":57.709122401902,"lng":11.972727728669675,"rating":0,"banner_image":"\/uploads\/images\/banner_8_1776606453.webp"},{"id":9,"name":"Burger King G\u00f6teborg Central","lat":57.709122401902,"lng":11.972727728669675,"rating":1,"banner_image":"\/uploads\/images\/banner_9_1776606448.webp"},{"id":10,"name":"Burger King Nordstan","lat":57.708410819857,"lng":11.970062652589,"rating":0,"banner_image":"\/uploads\/images\/banner_10_1776606430.webp"},{"id":11,"name":"Carla caf\u00e9t","lat":57.70908399160427,"lng":11.935502406974903,"rating":0,"banner_image":"\/uploads\/images\/banner_11_1776606605.webp"},{"id":12,"name":"Chicki Chicki","lat":57.721052238588,"lng":11.944686189268,"rating":0,"banner_image":"\/uploads\/images\/banner_12_1776606798.webp"},{"id":13,"name":"Dahls Bageributik Nordstan","lat":57.707413163831,"lng":11.967967176795,"rating":1.5,"banner_image":"\/uploads\/images\/banner_13_1776607096.webp"},{"id":14,"name":"Encounter Sushi","lat":57.709124790369,"lng":11.937220260472,"rating":0,"banner_image":"\/uploads\/images\/banner_14_1776607165.webp"},{"id":15,"name":"Humus Hus","lat":57.7229069861242,"lng":11.951111182523087,"rating":0,"banner_image":"\/uploads\/images\/banner_15_1776607241.webp"},{"id":16,"name":"Kapten Nemos","lat":57.70793115453291,"lng":11.934442398458915,"rating":2.5,"banner_image":"\/uploads\/images\/banner_16_1776607301.webp"},{"id":17,"name":"KFC G\u00f6teborg City KIOSK","lat":57.705198665012,"lng":11.971296049641,"rating":4.5,"banner_image":"\/uploads\/images\/banner_17_1776607349.webp"},{"id":18,"name":"Max G\u00f6teborg \u0026 Nordstan","lat":57.707188989831,"lng":11.968920283005,"rating":3,"banner_image":"\/uploads\/images\/banner_18_1776607417.webp"},{"id":19,"name":"Max G\u00f6teborg 7- Lindhagen","lat":57.710653104685,"lng":11.932100510193,"rating":5,"banner_image":"\/uploads\/images\/banner_19_1776607474.webp"},{"id":20,"name":"Orient Cafe","lat":57.72718965273948,"lng":11.948203928845286,"rating":0,"banner_image":"\/uploads\/images\/banner_20_1776607517.webp"},{"id":21,"name":"Picadeli Lindholmen","lat":57.707371002858,"lng":11.943660998691,"rating":4.666666666666667,"banner_image":"\/uploads\/images\/banner_21_1776607557.webp"},{"id":22,"name":"Picadeli Nordstan","lat":57.707765832407,"lng":11.968739569173,"rating":0,"banner_image":"\/uploads\/images\/banner_22_1776607597.webp"},{"id":23,"name":"Sanneg\u00e5rden Pizzeria","lat":57.708677783473,"lng":11.938142102183,"rating":4,"banner_image":"\/uploads\/images\/banner_23_1776607643.webp"},{"id":24,"name":"Sanneg\u00e5rdens Pizzeria Eriksberg Centrum","lat":57.708418782665,"lng":11.919493792541,"rating":4,"banner_image":"\/uploads\/images\/banner_24_1776607689.webp"},{"id":25,"name":"Subway Backaplan","lat":57.721318280195,"lng":11.952404078074,"rating":0,"banner_image":"\/uploads\/images\/banner_25_1776607762.webp"},{"id":26,"name":"Subway Brunnsparken","lat":57.70709813,"lng":11.968181753516,"rating":0,"banner_image":"\/uploads\/images\/banner_26_1776607809.webp"},{"id":27,"name":"Subway Kopparm\u00e4rra","lat":57.704811504905,"lng":11.970483088852,"rating":0,"banner_image":"\/uploads\/images\/banner_27_1776607845.webp"},{"id":28,"name":"Subway Lindholmen","lat":57.708218455179,"lng":11.939231917234,"rating":4,"banner_image":"\/uploads\/images\/banner_28_1776607896.webp"},{"id":29,"name":"Lindholmens Pizzeria","lat":57.70548081004175,"lng":11.933744697948805,"rating":5,"banner_image":"\/uploads\/images\/banner_29_1776527805.webp"},{"id":30,"name":"Sushi Yama","lat":57.70728241824947,"lng":11.939371264519275,"rating":3.5,"banner_image":"\/uploads\/images\/banner_30_1776607975.webp"},{"id":31,"name":"Tr\u00e4ffpunkten","lat":57.723694443005186,"lng":11.84053367388104,"rating":4,"banner_image":"\/uploads\/images\/banner_31_1776622885.webp"},{"id":32,"name":"H\u00f6jden, PVH","lat":57.72829630233024,"lng":11.866413520864421,"rating":4,"banner_image":"\/uploads\/images\/banner_32_1776622894.webp"},{"id":33,"name":"Backyard","lat":57.71998827445765,"lng":11.830551728543272,"rating":0,"banner_image":"\/uploads\/images\/banner_33_1776622900.webp"},{"id":34,"name":"Balansen","lat":57.71635984930337,"lng":11.835614472216712,"rating":0,"banner_image":"\/uploads\/images\/banner_34_1776622912.webp"},{"id":35,"name":"City Kebab K\u00f6k \u0026 Bar","lat":57.70749815722632,"lng":11.970901884099877,"rating":0,"banner_image":"\/uploads\/images\/banner_35_1795518895.webp"}];
+
+        
+        const map = L.map('map', {
+            center: [57.7065, 11.9362],
+            zoom: 16,
+            maxZoom: 19,
+            zoomControl: true,
+            attributionControl: true
+        });
+
+        map.attributionControl.setPosition('bottomright');
+
+        const street = L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                maxZoom: 19,
+                updateWhenZooming: false,
+                keepBuffer: 2,
+                className: 'map-tiles'
+            }
+        );
+
+        const satellite = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            {
+                maxZoom: 19,
+                tileSize: 256,
+                updateWhenZooming: false,
+                keepBuffer: 2
+            }
+        );
+
+        satellite.addTo(map);
+
+        let isSat = true;
+
+        function toggleLayer() {
+            if (isSat) {
+                map.removeLayer(satellite);
+                street.addTo(map);
+                document.querySelector('button.toggle-btn').innerText = 'Satellit';
+            } else {
+                map.removeLayer(street);
+                satellite.addTo(map);
+                document.querySelector('button.toggle-btn').innerText = 'Karta';
+            }
+            isSat = !isSat;
+        }
+
+        let restaurantMarkers = [];
+
+        (Array.isArray(markers) ? markers : []).forEach(m => {
+            const ratingValue = Number(m.rating) || 0;
+            const ratingText = ratingValue > 0 ? `${ratingValue.toFixed(1)}/5` : '?';
+
+            let popupContent = `<b>${m.name}</b><br><span class="popup-rating">★ ${ratingText}</span><br><button class="popup-btn" onclick="window.location.href='/resturanger?id=${m.id}'">Visa mer</button>`;
+
+            if (m.banner_image) {
+                popupContent = `<div class="popup-bg" style="background-image: url('${m.banner_image}');"></div><div class="popup-content" style="color: white;">${popupContent}</div>`;
+            } else {
+                popupContent = `<div class="popup-content">${popupContent}</div>`;
+            }
+
+            const marker = L.marker([m.lat, m.lng])
+                .addTo(map)
+                .bindPopup(popupContent, { autoClose: false });
+
+            restaurantMarkers.push({ id: m.id, marker: marker });
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const restaurantId = urlParams.get('id');
+
+        if (restaurantId) {
+            const found = restaurantMarkers.find(rm => rm.id == restaurantId);
+
+            if (found) {
+                map.setView([
+                    found.marker.getLatLng().lat,
+                    found.marker.getLatLng().lng
+                ], 18);
+
+                found.marker.openPopup();
+            }
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const acc = pos.coords.accuracy;
+
+                    if (acc < 1000) {
+                        L.marker(
+                            [lat, lng],
+                            {
+                                icon: L.divIcon({ className: 'current-location-icon' })
+                            }
+                        )
+                        .addTo(map)
+                        .openPopup();
+
+                        if (!restaurantId) {
+                            map.setView([lat, lng], 18);
+                        }
+                    }
+                },
+                (err) => console.log(err),
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+    </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"bc0d900068b044fe9771a7a35c32c076","r":1,"spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a0bd734abf2e06',t:'MTc5NzI4ODMzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a0bd734abf2e06',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

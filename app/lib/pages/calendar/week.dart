@@ -10,6 +10,7 @@ import 'package:flow_api/models/event/item/model.dart';
 import 'package:flow_api/models/event/model.dart';
 import 'package:flow_api/models/model.dart';
 
+import '../../widgets/day_place_banner.dart';
 import '../../cubits/settings.dart';
 import '../../widgets/paging/error.dart';
 import 'day.dart';
@@ -293,6 +294,15 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                                                         .secondary
                                                   : null,
                                             ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      // Where the user is that day, read from
+                                      // the rooms of the day's own items.
+                                      DayPlaceBanner(
+                                        rooms: [
+                                          for (final item in entry.value)
+                                            item.main.location,
+                                        ],
                                       ),
                                       const SizedBox(height: 8),
                                       SingleDayList(

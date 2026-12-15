@@ -1,5 +1,6 @@
 import 'package:flow/api/storage/gtc/interval.dart';
 import 'package:flow/cubits/skola24.dart';
+import 'package:flow/cubits/school_year.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flow/helpers/color.dart';
 import 'package:flow/helpers/date.dart';
@@ -202,6 +203,49 @@ List<SettingsLeapSetting<FlowSettings>> skola24Settings() => [
             ? null
             : () => context.read<Skola24Cubit>().syncNow(),
       ),
+    ),
+  ),
+  SettingsLeapCustomSetting(
+    id: 'skola24.schoolYear',
+    displayName: (context) => AppLocalizations.of(context).addSchoolYearEvents,
+    descriptionBuilder: (context) =>
+        AppLocalizations.of(context).addSchoolYearEventsDescription,
+    icon: PhosphorIconsLight.calendarCheck,
+    builder: (context, state) => BlocBuilder<SchoolYearCubit, SchoolYearState>(
+      builder: (context, schoolYearState) {
+        final localizations = AppLocalizations.of(context);
+        final cubit = context.read<SchoolYearCubit>();
+        return ListTile(
+          leading: const PhosphorIcon(PhosphorIconsLight.calendarCheck),
+          title: Text(localizations.addSchoolYearEvents),
+          subtitle: Text(
+            _schoolYearSubtitle(localizations, schoolYearState),
+          ),
+          trailing: schoolYearState.loading
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : null,
+          enabled: !schoolYearState.loading,
+          onTap: schoolYearState.loading
+              ? null
+              : () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await cubit.addEvents(
+                    startName: localizations.schoolYearEventStart,
+                    endName: localizations.schoolYearEventEnd,
+                  );
+                  if (!context.mounted) return;
+                  final error = schoolYearState.error;
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(error ?? localizations.schoolYearAdded),
+                    ),
+                  );
+                },
+        );
+      },
     ),
   ),
   SettingsLeapCustomSetting(
@@ -1054,4 +1098,19 @@ final class _LessonColorSwatch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What the school-year tile shows under its title.
+///
+/// The state carries a derived year, a failure, or a flag that the write is
+/// done, and the user should be able to tell the three apart at a glance.
+String _schoolYearSubtitle(AppLocalizations localizations, SchoolYearState state) {
+  if (state.loading) return localizations.gtcSyncInProgress;
+  final error = state.error;
+  if (error != null) return error;
+  if (state.written) return localizations.schoolYearAdded;
+  if (state.year.isEmpty) return localizations.schoolYearNoTimetable;
+  final starts = localizations.schoolYearStarts(DateFormat.yMd().format(state.year.start));
+  final ends = localizations.schoolYearEnds(DateFormat.yMd().format(state.year.end));
+  return '$starts. $ends.';
 }

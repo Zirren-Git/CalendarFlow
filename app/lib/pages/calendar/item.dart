@@ -617,10 +617,13 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                       : () => _showCategoryPicker(context),
                                 ),
                                 const SizedBox(height: 16),
-                                // Only lessons carry a colour, because only
-                                // the Skola24 import paints by subject.
-                                if (_item.category ==
-                                    CalendarItemCategory.lesson)
+                                // Every item carries a colour now: the
+                                // Skola24 import paints its lessons by
+                                // subject, and a colour the user picks on a
+                                // calendar item of their own is honoured the
+                                // same way. A read-only item keeps the picker
+                                // hidden, because there is nothing to save to.
+                                if (!readOnly)
                                   ListTile(
                                     contentPadding: EdgeInsets.zero,
                                     leading: PhosphorIcon(
@@ -1106,12 +1109,12 @@ final class _LessonColorPickerState extends State<_LessonColorPicker> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              AppLocalizations.of(context).lessonColor,
+              AppLocalizations.of(context).eventColor,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 4),
             Text(
-              AppLocalizations.of(context).lessonColorDescription,
+              AppLocalizations.of(context).eventColorDescription,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),

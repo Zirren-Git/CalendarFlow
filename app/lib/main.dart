@@ -5,6 +5,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flow/cubits/alarm.dart';
 import 'package:flow/cubits/flow.dart';
 import 'package:flow/cubits/gtc.dart';
+import 'package:flow/cubits/school_year.dart';
 import 'package:flow/cubits/skola24.dart';
 import 'package:flow/cubits/task.dart';
 import 'package:flow/api/storage/gtc/background.dart';
@@ -43,6 +44,7 @@ import 'pages/dashboard/page.dart';
 import 'pages/onboarding/onboarding_page.dart';
 
 import 'pages/gtc/tests.dart';
+import 'pages/food/page.dart';
 import 'pages/skola24/schedule.dart';
 import 'setup.dart'
     if (dart.library.js_interop) 'setup_web.dart'
@@ -135,6 +137,13 @@ Future<void> main(List<String> args) async {
         BlocProvider.value(value: taskCubit),
         BlocProvider<GtcCubit>(create: (_) => gtcCubit, lazy: false),
         BlocProvider<Skola24Cubit>(create: (_) => skola24Cubit, lazy: false),
+        BlocProvider<SchoolYearCubit>(
+          create: (context) => SchoolYearCubit(
+            context.read<SourcesService>(),
+            context.read<Skola24Cubit>(),
+          ),
+          lazy: true,
+        ),
       ],
       child: RepositoryProvider.value(
         value: sourcesService,
@@ -211,7 +220,7 @@ final GoRouter _router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => const OverviewPage(),
+          builder: (context, state) => const MyDayPage(),
           routes: [
             GoRoute(
               path: 'calendar',
@@ -232,6 +241,10 @@ final GoRouter _router = GoRouter(
             GoRoute(
               path: 'tests',
               builder: (context, state) => const GtcTestsPage(),
+            ),
+            GoRoute(
+              path: 'food',
+              builder: (context, state) => const FoodPage(),
             ),
           ],
         ),

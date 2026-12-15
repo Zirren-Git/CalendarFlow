@@ -4,7 +4,8 @@ import 'package:flow/helpers/color.dart';
 import 'package:flow/helpers/date.dart';
 import 'package:flow/api/storage/skola24/service.dart';
 import 'package:flow/cubits/settings.dart';
-import 'package:flow/helpers/event.dart';
+import 'package:flow/helpers/event.dart';
+import 'package:flow/models/school_location.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -94,6 +95,26 @@ final class WeekTimetable extends StatelessWidget {
   /// of the screen. Empty hides the line.
   final String? infoText;
 
+  /// The campuses each day of the week holds, keyed by ISO weekday.
+  ///
+  /// Built from the lessons’ own rooms, because the room is the only place
+  /// the timetable says where the user is. A day with no lesson holds
+  /// nothing, and its header then shows the weekday alone.
+  static Map<int, List<SchoolLocation>> _placesByDay(
+    List<Skola24ScheduleLesson> lessons,
+  ) {
+    final roomsByDay = <int, List<String?>>{};
+    for (final lesson in lessons) {
+      roomsByDay
+          .putIfAbsent(lesson.start.weekday, () => <String?>[])
+          .add(lesson.location);
+    }
+    return <int, List<SchoolLocation>>{
+      for (final entry in roomsByDay.entries)
+        entry.key: placesOfDay(entry.value),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final localization = AppLocalizations.of(context);
@@ -144,20 +165,23 @@ final class WeekTimetable extends StatelessWidget {
                 (constraints.maxWidth - _timeAxisWidth) / 5,
                 _minDayWidth,
               );
-              final bodyHeight = hours.length * _hourHeight;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: _timeAxisWidth + dayWidth * 5,
-                  child: Column(
-                    children: [
-                      _DayHeaders(weekStart: weekStart, dayWidth: dayWidth),
-                      const Divider(height: 1),
-                      Expanded(
+              return Column(
+                children: [
+                  _DayHeaders(
+                    weekStart: weekStart,
+                    dayWidth: dayWidth,
+                    placesOfDay: _placesByDay(lessons),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SizedBox(
+                        width: _timeAxisWidth + dayWidth * 5,
                         child: SingleChildScrollView(
                           controller: scrollController,
                           child: SizedBox(
-                            height: bodyHeight,
+                            height: hours.length * _hourHeight,
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -180,9 +204,9 @@ final class WeekTimetable extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               );
             },
           ),
@@ -358,10 +382,31 @@ double durationHours(DateTime start, DateTime end) =>
     end.difference(start).inMinutes / 60;
 
 final class _DayHeaders extends StatelessWidget {
-  const _DayHeaders({required this.weekStart, required this.dayWidth});
+  const _DayHeaders({
+    required this.weekStart,
+    required this.dayWidth,
+    this.placesOfDay = const {},
+  });
 
   final DateTime weekStart;
   final double dayWidth;
+
+  /// The campuses each day of the week holds, keyed by ISO weekday.
+  ///
+  /// Empty when the caller has no rooms to read them from, in which case the
+  /// header shows the weekday and the date alone.
+  final Map<int, List<SchoolLocation>> placesOfDay;
+
+  /// The campuses of [places] as one short label, for a day header.
+  ///
+  /// One campus is shown as its name; two are shown as the one the day
+  /// starts on and the one it ends on, because that is what tells the user
+  /// whether they have to travel during the day.
+  String _campusLabel(List<SchoolLocation>? places) {
+    if (places == null || places.isEmpty) return '—';
+    if (places.length == 1) return locationLabel(places.first);
+    return '${locationLabel(places.first)} → ${locationLabel(places.last)}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -369,7 +414,7 @@ final class _DayHeaders extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final today = DateTime.now().onlyDate();
     return SizedBox(
-      height: 48,
+      height: 58,
       child: Row(
         children: [
           const SizedBox(width: _timeAxisWidth),
@@ -396,6 +441,14 @@ final class _DayHeaders extends StatelessWidget {
                         color: weekStart.addDays(day) == today
                             ? theme.colorScheme.primary
                             : null,
+                      ),
+                    ),
+                    // Where the user is that day, so the week answers which
+                    // campus they have to be on without opening a day.
+                    Text(
+                      _campusLabel(placesOfDay[day + 1]),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.secondary,
                       ),
                     ),
                   ],
