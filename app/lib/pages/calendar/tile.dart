@@ -79,13 +79,22 @@ class CalendarListTile extends StatelessWidget {
             CalendarItemType.moment => PhosphorIconsLight.smiley,
             CalendarItemType.pending => PhosphorIconsLight.clock,
           },
-          // The category colour distinguishes an exam from a lesson at a
-          // glance, which is what the user came to the calendar to see.
+          // The colour the user picked for this item wins, because that is
+          // the whole point of picking one. Without one, the category colour
+          // distinguishes an exam from a lesson at a glance, which is what the
+          // user came to the calendar to see. The month view and the item
+          // editor already resolve the colour this way; this tile did not, so a
+          // colour picked here showed everywhere except in the list.
           color: model.category != CalendarItemCategory.none
-              ? resolveCategoryColor(
-                  model.category,
-                  lessonColor: context.read<SettingsCubit>().state.lessonColor,
-                  examColor: context.read<SettingsCubit>().state.examColor,
+              ? main.resolveColor(
+                  lessonColor: parseCalendarItemColor(
+                    context.read<SettingsCubit>().state.lessonColor,
+                  ),
+                  examColor: parseCalendarItemColor(
+                    context.read<SettingsCubit>().state.examColor,
+                  ),
+                  useScheduleColors:
+                      context.read<SettingsCubit>().state.useScheduleColors,
                 )
               : model.status.getColor(),
         ),
