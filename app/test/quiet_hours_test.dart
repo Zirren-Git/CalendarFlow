@@ -1,8 +1,6 @@
 import 'package:flow/cubits/alarm.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Windows are written as plain constants: a const function call is not itself
-// a constant in Dart, so _at(8, 0) cannot be used where a const is required.
 const _dayStart = 8 * 60;
 const _dayEnd = 14 * 60;
 const _quietStart = 22 * 60;
@@ -64,14 +62,18 @@ void main() {
       });
 
       test('the moment the window ends is outside it', () {
+        // The minute of the result is the same either way, so the seconds are
+        // what actually separate the two readings: inside the window a
+        // reminder is moved to a whole minute and loses its seconds, outside
+        // it is returned as it was and keeps them.
         expect(
           applyQuietHours(
-            _time(14, 0),
+            _time(14, 0, second: 45),
             enabled: true,
             startMinute: _dayStart,
             endMinute: _dayEnd,
           ),
-          _time(14, 0),
+          DateTime(2026, 9, 3, 14, 0, 45),
         );
       });
     });
@@ -128,12 +130,12 @@ void main() {
       test('the moment the window ends is outside it', () {
         expect(
           applyQuietHours(
-            _time(7, 0),
+            _time(7, 0, second: 45),
             enabled: true,
             startMinute: _quietStart,
             endMinute: _quietEnd,
           ),
-          _time(7, 0),
+          DateTime(2026, 9, 3, 7, 0, 45),
         );
       });
     });
@@ -153,8 +155,7 @@ void main() {
       );
     });
 
-    test('the seconds of the original time are not carried into the new one',
-        () {
+    test('the seconds of the original time are not carried into the new one', () {
       // The end of the window is a whole minute, so a stray second would make
       // the alarm read oddly.
       expect(
