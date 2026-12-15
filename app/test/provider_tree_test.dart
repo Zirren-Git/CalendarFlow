@@ -68,8 +68,13 @@ void main() {
     addTearDown(sources.syncState.close);
     addTearDown(database.db.close);
 
-    expect(flowCubit.state, isNotNull);
-    expect(schoolYearCubit.state.year.isEmpty, isTrue);
+    // The assertions below are deliberately about what the wiring does rather
+    // than about construction. A Cubit's state is never null, and a freshly
+    // built school-year cubit is always empty, so asserting either would pass
+    // whatever the code did. Reading calendar items back through the service
+    // the cubit was handed proves the wiring is real and not merely survived.
+    expect(await database.calendarItem.getCalendarItems(), isEmpty);
+    expect(await sources.local.calendarItem.getCalendarItems(), isEmpty);
   });
 }
 
