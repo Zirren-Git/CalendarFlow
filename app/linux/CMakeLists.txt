@@ -16,7 +16,7 @@ set(BINARY_NAME "flow")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
 set(APPLICATION_ID "dev.flux.flow")
-set(APPLICATION_NAME "Flow")
+set(APPLICATION_NAME "CalendarFlow")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -66,7 +66,7 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 
 # generated_config.cmake (loaded above) exposes the value passed to `--flavor`.
 if(FLUTTER_APP_FLAVOR MATCHES "^(nightly|development|dev)$")
-  set(APPLICATION_NAME "Flow Nightly")
+set(APPLICATION_NAME "CalendarFlow Nightly")
 endif()
 
 # System-level dependencies.
