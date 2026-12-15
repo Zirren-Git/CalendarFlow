@@ -9,7 +9,7 @@
 #define MyAppId "{{57EC44BA-B7B8-4B08-B899-263439C0FBB9}"
 #define MyAppIcon "app_icon_nightly.ico"
 #else
-#define MyAppName "Flux"
+#define MyAppName "CalendarFlow"
 #define MyAppId "{{C06443E9-4307-4A52-88A1-0698B500F288}"
 #define MyAppIcon "app_icon.ico"
 #endif
@@ -19,8 +19,8 @@
 #ifndef MyAppArch
 #define MyAppArch "x64"
 #endif
-#define MyAppPublisher "Flux"
-#define MyAppURL "https://www.flux.dev"
+#define MyAppPublisher "CalendarFlow"
+#define MyAppURL "https://github.com/Zirren-Git/CalendarFlow"
 #define MyAppExeName "flow.exe" 
 #define BaseDirRelease "build\windows\" + MyAppArch + "\" + MyAppFlavor + "\runner\Release"
 #define RunnerSourceDir "windows\runner"
