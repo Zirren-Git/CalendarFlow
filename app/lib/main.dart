@@ -360,7 +360,7 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
 const flavor = appFlavor ?? String.fromEnvironment('flavor');
 const isNightly =
     flavor == 'nightly' || flavor == 'dev' || flavor == 'development';
-const shortApplicationName = isNightly ? 'Flux Nightly' : 'Flux';
+const shortApplicationName = isNightly ? 'CalendarFlow Nightly' : 'CalendarFlow';
 const applicationMinorVersion = "3.0.6";
 const applicationName = shortApplicationName;
 

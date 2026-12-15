@@ -1,11 +1,11 @@
 {
-    "name": "Flux",
-    "short_name": "Flux",
+    "name": "CalendarFlow",
+    "short_name": "CalendarFlow",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#181B22",
     "theme_color": "#181B22",
-    "description": "Flux is a feature rich event and time management system",
+    "description": "CalendarFlow är en kalender för skolan",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
