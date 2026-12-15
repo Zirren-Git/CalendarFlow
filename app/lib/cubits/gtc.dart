@@ -289,7 +289,13 @@ final class GtcCubit extends Cubit<GtcState> {
 
     emit(state.copyWith(testLoading: true, testError: null));
     try {
-      final days = await service.fetchTests(classCode: classCode);
+      // Reuse the tests of the last successful fetch. The tab is re-entered
+      // far more often than the schedule changes, and a re-fetch on every
+      // visit hit the school site for nothing. Mirrors the Skola24 schedule.
+      final cached = service.lastTests(classCode);
+      final days = cached.isEmpty || force
+          ? await service.fetchTests(classCode: classCode)
+          : cached;
       if (isClosed) return;
       emit(
         state.copyWith(

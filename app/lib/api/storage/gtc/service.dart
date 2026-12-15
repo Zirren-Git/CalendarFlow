@@ -141,6 +141,21 @@ final class GtcService {
   Future<GtcSyncState>? _activeSynchronization;
   String? _activeClassCode;
 
+  /// The tests of the last successful fetch, grouped per day.
+  ///
+  /// The tests tab reads this instead of fetching again. One fetch served the
+  /// tab, and a tab visit or a rebuild re-read it, so the school site was hit
+  /// on every visit. Mirrors lastSchedule on the Skola24 service.
+  List<GtcTestDay> _lastTests = const [];
+  String? _lastTestsClassCode;
+
+  /// The tests of the last successful fetch for [classCode].
+  ///
+  /// Returns an empty list when the last fetch was for a different class, so
+  /// a class change can never show the previous class's tests.
+  List<GtcTestDay> lastTests(String classCode) =>
+      _lastTestsClassCode == classCode ? _lastTests : const [];
+
   /// Fetches the classes offered by GTC.
   Future<List<gtc.GtcClass>> fetchClasses() async {
     final classes = await client.fetchClasses();
@@ -216,7 +231,10 @@ final class GtcService {
     final requestedClass = _validatedClassCode(classCode);
     final schedule = await client.fetchSchedule(requestedClass);
     _validateSchedule(schedule, requestedClass);
-    return groupGtcTestsByDay(schedule.items.map(GtcTest.fromItem));
+    final days = groupGtcTestsByDay(schedule.items.map(GtcTest.fromItem));
+    _lastTests = List<GtcTestDay>.unmodifiable(days);
+    _lastTestsClassCode = requestedClass;
+    return days;
   }
 
   /// Runs a synchronization, optionally skipping tests the user excluded.
