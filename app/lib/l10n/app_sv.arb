@@ -529,7 +529,7 @@
       }
     }
   },
-  "removeSourceDescription": "Remove {name} from Flow? Its account settings and saved credentials will be removed.",
+  "removeSourceDescription": "Ta bort {name} ur CalendarFlow? Dess kontoinställningar och sparade uppgifter tas bort.",
   "@removeSourceDescription": {
     "placeholders": {
       "name": {
@@ -734,9 +734,9 @@
   "deleteNote": "Ta bort anteckningen {name}",
   "deleteNoteDescription": "Är du säker på att du vill ta bort anteckningen {name}?",
   "markdownDoubleTapToEdit": "Dubbeltryck för att redigera",
-  "onboardingWelcomeTitle": "Välkommen till Flow",
+  "onboardingWelcomeTitle": "Välkommen till CalendarFlow",
   "onboardingWelcomeSubtitle": "Ditt schema, allt på ett ställe",
-  "onboardingWelcomeDescription": "Flow samlar din kalender, uppgifter och anteckningar. Låt oss ställa in det som är viktigt för dig.",
+  "onboardingWelcomeDescription": "CalendarFlow samlar din kalender, uppgifter och anteckningar. Låt oss ställa in det som är viktigt för dig.",
   "onboardingLanguageTitle": "Välj ditt språk",
   "onboardingClassTitle": "Importera ditt klasschema",
   "onboardingClassDescription": "Välj den klass vars provschema ska importeras. Du kan ändra det senare under Inställningar > Provschema.",
@@ -744,8 +744,8 @@
   "onboardingSkola24Title": "Importera ditt schema",
   "onboardingSkola24Description": "Välj vilken klass som ska importeras från Skola24, eller ange ett person-ID senare för att se en enskild persons schema. Du kan ändra detta under Inställningar > GTC & GTG.",
   "onboardingAppearanceTitle": "Välj din stil",
-  "onboardingAppearanceDescription": "Välj hur Flow ska se ut. Du kan ändra det senare under Inställningar > Anpassning.",
-  "onboardingFinish": "Börja använda Flow",
+  "onboardingAppearanceDescription": "Välj hur CalendarFlow ska se ut. Du kan ändra det senare under Inställningar > Anpassning.",
+  "onboardingFinish": "Börja använda CalendarFlow",
   "onboardingSkip": "Hoppa över",
   "onboardingDone": "Inställningen är klar",
   "showOnboarding": "Visa installationsguiden",

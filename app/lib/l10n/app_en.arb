@@ -529,7 +529,7 @@
       }
     }
   },
-  "removeSourceDescription": "Remove {name} from Flow? Its account settings and saved credentials will be removed.",
+  "removeSourceDescription": "Remove {name} from CalendarFlow? Its account settings and saved credentials will be removed.",
   "@removeSourceDescription": {
     "placeholders": {
       "name": {
@@ -734,9 +734,9 @@
   "deleteNote": "Delete note {name}",
   "deleteNoteDescription": "Are you sure you want to delete the note {name}?",
   "markdownDoubleTapToEdit": "Double-tap to edit",
-  "onboardingWelcomeTitle": "Welcome to Flow",
+  "onboardingWelcomeTitle": "Welcome to CalendarFlow",
   "onboardingWelcomeSubtitle": "Your schedule, all in one place",
-  "onboardingWelcomeDescription": "Flow keeps your calendar, tasks and notes together. Let's set up the things that matter to you.",
+  "onboardingWelcomeDescription": "CalendarFlow keeps your calendar, tasks and notes together. Let's set up the things that matter to you.",
   "onboardingLanguageTitle": "Choose your language",
   "onboardingClassTitle": "Import your class schedule",
   "onboardingClassDescription": "Pick the class whose test schedule should be imported. You can change this later under Settings > Test schedule.",
@@ -744,8 +744,8 @@
   "onboardingSkola24Title": "Import your timetable",
   "onboardingSkola24Description": "Pick the class whose Skola24 timetable should be imported, or enter a personal ID later to see one person's schedule. You can change this under Settings > GTC & GTG.",
   "onboardingAppearanceTitle": "Pick your look",
-  "onboardingAppearanceDescription": "Choose how Flow should look. You can change this later under Settings > Personalization.",
-  "onboardingFinish": "Start using Flow",
+  "onboardingAppearanceDescription": "Choose how CalendarFlow should look. You can change this later under Settings > Personalization.",
+  "onboardingFinish": "Start using CalendarFlow",
   "onboardingSkip": "Skip",
   "onboardingDone": "Setup complete",
   "showOnboarding": "Show the setup guide",
