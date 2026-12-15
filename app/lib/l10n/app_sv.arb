@@ -961,7 +961,7 @@
   "schoolYearAdded": "Skolåret är nu i din kalender.",
   "schoolYearNoTimetable": "Inga lektioner är inlästade, så det finns inget skolår att lägga till.",
   "addSchoolYearEvents": "Lägg till skolårshändelser",
-  "addSchoolYearEventsDescription": "Lägger till skolårets start och slut, och dess terminer emellan, i kalendern.",
+    "addSchoolYearEventsDescription": "Lägger till skolårets start och slut i kalendern.",
   "placeTorslanda": "Torslanda",
   "placeLindholmen": "Lindholmen",
   "whereAreYou": "Var du är",

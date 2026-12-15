@@ -961,7 +961,7 @@
   "schoolYearAdded": "The school year is now in your calendar.",
   "schoolYearNoTimetable": "No lessons are loaded yet, so there is no school year to add.",
   "addSchoolYearEvents": "Add school year events",
-  "addSchoolYearEventsDescription": "Adds the start and end of the school year, and the terms between them, to the calendar.",
+  "addSchoolYearEventsDescription": "Adds the start and the end of the school year to the calendar.",
   "placeTorslanda": "Torslanda",
   "placeLindholmen": "Lindholmen",
   "whereAreYou": "Where you are",
