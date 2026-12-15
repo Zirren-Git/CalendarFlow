@@ -361,7 +361,6 @@ const flavor = appFlavor ?? String.fromEnvironment('flavor');
 const isNightly =
     flavor == 'nightly' || flavor == 'dev' || flavor == 'development';
 const shortApplicationName = isNightly ? 'CalendarFlow Nightly' : 'CalendarFlow';
-const applicationMinorVersion = "3.0.6";
 const applicationName = shortApplicationName;
 
 Future<String> getCurrentVersion() async {
