@@ -18,6 +18,11 @@ import 'home.dart';
 
 /// Encrypted backup and restore for settings, alarms and school tasks.
 ///
+/// The local calendar database is deliberately not here: it has its own
+/// export under Sources. The description above the button has to say so,
+/// because a reader who is told their database is included and then loses
+/// it has been misled by this page rather than by anything else.
+///
 /// The local calendar database already has its own export/import dialog, so
 /// this page covers the personal data that would otherwise leave a student
 /// without alarms or their plan after moving to a new device.

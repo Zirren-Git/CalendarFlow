@@ -848,7 +848,7 @@
   "snoozeMinutesDescription": "How many minutes the snooze button postpones an alarm.",
   "alarmSettings": "Alarms",
   "encryptedBackup": "Encrypted backup",
-  "encryptedBackupDescription": "Export or restore settings, alarms, tasks, and your local database with a password.",
+  "encryptedBackupDescription": "Export or restore settings, alarms and tasks with a password. The calendar database has its own export under Sources.",
   "exportEncryptedBackup": "Export encrypted backup",
   "importEncryptedBackup": "Restore encrypted backup",
   "backupPassword": "Backup password",

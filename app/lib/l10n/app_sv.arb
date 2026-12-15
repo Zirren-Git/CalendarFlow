@@ -848,7 +848,7 @@
   "snoozeMinutesDescription": "Hur många minuter skjut upp-knappen fördröjer ett alarm.",
   "alarmSettings": "Alarm",
   "encryptedBackup": "Krypterad säkerhetskopia",
-  "encryptedBackupDescription": "Exportera eller återställ inställningar, alarm, uppgifter och din lokala databas med ett lösenord.",
+  "encryptedBackupDescription": "Exportera eller återställ inställningar, alarm och uppgifter med ett lösenord. Kalenderdatabasen exporteras under Källor.",
   "exportEncryptedBackup": "Exportera krypterad säkerhetskopia",
   "importEncryptedBackup": "Återställ krypterad säkerhetskopia",
   "backupPassword": "Lösenord för säkerhetskopia",
