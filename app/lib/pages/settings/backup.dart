@@ -26,6 +26,19 @@ import 'home.dart';
 /// The local calendar database already has its own export/import dialog, so
 /// this page covers the personal data that would otherwise leave a student
 /// without alarms or their plan after moving to a new device.
+/// Extension a new backup is written with.
+///
+/// It carries the application name now, but the picker on restore still accepts
+/// the old one (see [legacyBackupFileExtension]): a backup a user already
+/// holds must not become unreadable when they update.
+const backupFileExtension = 'calendarflowback';
+
+/// Extension the fork inherited, still readable.
+const legacyBackupFileExtension = 'fluxback';
+
+/// Base name a new backup is written with.
+const backupFileName = 'calendarflow-backup';
+
 final backupSettingsPage = SettingsLeapPage<FlowSettings>(
   displayName: (context) => AppLocalizations.of(context).encryptedBackup,
   icon: PhosphorIconsLight.lock,
@@ -160,8 +173,8 @@ Future<void> _exportBackup(BuildContext context) async {
     await exportFile(
       context: context,
       bytes: bytes,
-      fileExtension: 'fluxback',
-      fileName: 'flux-backup',
+      fileExtension: backupFileExtension,
+      fileName: backupFileName,
       label: localizations.exportEncryptedBackup,
       mimeType: 'application/octet-stream',
       uniformTypeIdentifier: 'public.data',
@@ -175,7 +188,9 @@ Future<void> _importBackup(BuildContext context) async {
   final localizations = AppLocalizations.of(context);
   final picked = await FilePicker.pickFiles(
     type: FileType.custom,
-    allowedExtensions: ['fluxback'],
+    // The old extension is still accepted, or a backup a user already
+    // holds becomes unreadable the moment they update.
+    allowedExtensions: const [backupFileExtension, legacyBackupFileExtension],
   ).then((result) => result.firstOrNull);
   if (picked == null) return;
   if (!context.mounted) return;
