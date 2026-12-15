@@ -101,40 +101,48 @@ final class FoodCubit extends Cubit<FoodState> {
   /// Both parses start together, because the tab shows both campuses and
   /// waiting for the first to finish before asking for the second would double
   /// the wait for no reason.
+  ///
+  /// Each page is resolved for itself. A single shared Future.wait rejects as
+  /// soon as either future fails, which used to throw away a menu that had in
+  /// fact parsed, so a dropped Lindholmen page cost the user the fresh
+  /// Torslanda menu as well. Both outcomes are also what the cache is written
+  /// from, so a page that failed keeps what is stored rather than blanking it.
   Future<void> refresh() async {
     if (state.loading) return;
     emit(state.copyWith(loading: true, error: null));
 
-    FoodMenu? menu;
-    List<FoodRestaurant> restaurants = state.lindholmenRestaurants;
-    String? error;
-    try {
-      final results = await Future.wait<Object>([
-        client.fetchTorslandaMenu(),
-        client.fetchLindholmenRestaurants(),
-      ]);
-      menu = results[0] as FoodMenu;
-      restaurants = results[1] as List<FoodRestaurant>;
-    } catch (failure) {
-      error = _errorMessage(failure);
-    }
+    final outcomes = await Future.wait<_Outcome<Object>>([
+      _attempt(client.fetchTorslandaMenu),
+      _attempt(client.fetchLindholmenRestaurants),
+    ]);
+
+    final menu = outcomes[0].value as FoodMenu?;
+    final restaurants = outcomes[1].value as List<FoodRestaurant>?;
+    // Both failures are kept rather than one replacing the other, so the user
+    // is told which campus could not be reached.
+    final errors = <String>[
+      for (final failure in outcomes.map((outcome) => outcome.error)) ?failure,
+    ];
 
     // A successful parse replaces what is stored, so the next open reads the
-    // fresh menu rather than the one it read before.
+    // fresh menu rather than the one it read before. A failed one leaves what
+    // is stored alone. The write used to be skipped when the new restaurant
+    // list had the same count as the stored one, which silently kept a stale
+    // list whenever a restaurant was renamed or moved without adding one.
     if (menu != null) {
       await cache.saveTorslandaMenu(menu);
     }
-    if (menu != null || restaurants.length != state.lindholmenRestaurants.length) {
+    if (restaurants != null) {
       await cache.saveLindholmenRestaurants(restaurants);
     }
 
     emit(
       state.copyWith(
         torslandaMenu: menu ?? state.torslandaMenu,
-        lindholmenRestaurants: restaurants,
+        lindholmenRestaurants: restaurants ?? state.lindholmenRestaurants,
         loading: false,
-        error: error,
-        loadedAt: error == null ? DateTime.now() : state.loadedAt,
+        error: errors.isEmpty ? null : errors.join('  '),
+        loadedAt: errors.isEmpty ? DateTime.now() : state.loadedAt,
       ),
     );
   }
@@ -146,7 +154,29 @@ final class FoodCubit extends Cubit<FoodState> {
   }
 }
 
-String _errorMessage(Object error) {
-  if (error is FoodException) return error.message;
-  return error.toString();
+/// The result of reading one page: either what it published or why it did not.
+///
+/// The two canteen pages fail independently, so a caller has to be able to
+/// tell "this page had nothing this week" from "this page could not be read"
+/// without the other page's result being lost.
+final class _Outcome<T> {
+  const _Outcome.success(this.value) : error = null;
+  const _Outcome.failure(this.error) : value = null;
+
+  final T? value;
+  final String? error;
+}
+
+/// Runs [read], turning a failure into an [_Outcome] rather than a rejection.
+///
+/// This is what lets the two pages be started together without one failure
+/// discarding the other's result.
+Future<_Outcome<Object>> _attempt<T>(Future<T> Function() read) async {
+  try {
+    return _Outcome.success(await read());
+  } catch (failure) {
+    return _Outcome.failure(
+      failure is FoodException ? failure.message : failure.toString(),
+    );
+  }
 }
