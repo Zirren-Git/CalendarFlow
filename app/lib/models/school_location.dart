@@ -67,13 +67,14 @@ SchoolLocation? locationForRoom(String? room) {
 /// even if it crosses back again in between.
 List<SchoolLocation> placesOfDay(Iterable<String?> rooms) {
   final places = <SchoolLocation>[];
-  SchoolLocation? last;
+  final seen = <SchoolLocation>{};
   for (final room in rooms) {
     final place = locationForRoom(room) ?? SchoolLocation.fallback;
-    if (last == null || last != place) {
-      places.add(place);
-      last = place;
-    }
+    // Each campus once, in the order the day reaches it. The consumer reads
+    // the first and the last entry, so a day that crosses the river and comes
+    // back must keep both campuses rather than list every run: otherwise it
+    // reads as starting and ending where it started.
+    if (seen.add(place)) places.add(place);
   }
   return List<SchoolLocation>.unmodifiable(places);
 }
@@ -86,10 +87,13 @@ String locationLabel(SchoolLocation location) => switch (location) {
 
 /// Splits a room string into lowercase words, dropping punctuation.
 ///
-/// Swedish characters are folded rather than dropped, so `Linn\u00e9s` becomes
-/// `linnas` and still matches the code for that room. A room written with no
-/// separator, such as `P2`, is split so that the letter and the number both
-/// become tokens.
+/// Swedish characters are folded rather than dropped, so a room written `Linn\u00e9s`
+/// becomes `linnas` and can still be compared against a published room code.
+/// Folding does not put a room on a campus by itself, because `linnas` is not a
+/// code the school publishes for Torslanda.
+///
+/// A room written with no separator, such as `P2`, is split so that the letter
+/// and the number both become tokens.
 List<String> _tokensOf(String room) {
   final folded = room
       .toLowerCase()
@@ -98,8 +102,12 @@ List<String> _tokensOf(String room) {
       .replaceAll('\u00f6', 'o')
       .replaceAll('\u00e9', 'e')
       .replaceAll('\u00fc', 'u');
-  return folded
-      .split(RegExp(r'[^a-z0-9]+'))
-      .where((token) => token.isNotEmpty)
+  // Letters and digits are separate runs, so P2 is the tokens p and 2
+  // rather than one token p2 that matches neither the room code nor any room
+  // the school names. Whole tokens are compared, so p2 would otherwise fall
+  // through to the campus it does not name.
+  return RegExp(r'[a-z]+|[0-9]+')
+      .allMatches(folded)
+      .map((match) => match.group(0)!)
       .toList(growable: false);
 }
