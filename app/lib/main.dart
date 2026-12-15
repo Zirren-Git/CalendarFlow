@@ -104,8 +104,13 @@ Future<void> main(List<String> args) async {
   await setup(settingsCubit, sourcesService, alarmCubit);
 
   // The home-screen widgets draw whatever the snapshot holds, so the snapshot
-  // is rebuilt whenever any of the three cubits they read from changes. One
-  // build serves every placed widget.
+  // is rebuilt whenever any cubit they read from changes, including the one
+  // holding the user's own calendar. One build serves every placed widget.
+  // The widgets also show the user's own calendar, so this cubit has to
+  // republish them too. Four other cubits do; this one was created inside the
+  // provider tree instead, where no listener could reach it, so adding or
+  // editing an event left the widget showing the previous one.
+  final flowCubit = FlowCubit(sourcesService);
   final widgetSync = WidgetSync();
   final widgetBuilder = WidgetSnapshotBuilder(
     database: sourcesService.local,
@@ -125,6 +130,9 @@ Future<void> main(List<String> args) async {
     (_) => unawaited(_republishWidgets(widgetSync, widgetBuilder)),
   );
   taskCubit.stream.listen(
+    (_) => unawaited(_republishWidgets(widgetSync, widgetBuilder)),
+  );
+  flowCubit.stream.listen(
     (_) => unawaited(_republishWidgets(widgetSync, widgetBuilder)),
   );
 
@@ -147,8 +155,8 @@ Future<void> main(List<String> args) async {
       ],
       child: RepositoryProvider.value(
         value: sourcesService,
-        child: BlocProvider(
-          create: (context) => FlowCubit(context.read<SourcesService>()),
+        child: BlocProvider.value(
+          value: flowCubit,
           child: FlowApp(),
         ),
       ),
