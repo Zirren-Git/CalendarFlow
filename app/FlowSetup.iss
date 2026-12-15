@@ -13,8 +13,14 @@
 #define MyAppId "{{C06443E9-4307-4A52-88A1-0698B500F288}"
 #define MyAppIcon "app_icon.ico"
 #endif
+// The version has to be supplied on the command line, taken from
+// app/pubspec.yaml. It used to default to "1.0", which meant a forgotten flag
+// produced an installer labelled 1.0 that looked like a successful build, and a
+// version passed by hand could disagree with the one the app reports. The app
+// reads its version from pubspec and this reads it from here, so whatever builds
+// this has to take it from the same place.
 #ifndef MyAppVersion
-#define MyAppVersion "1.0"
+#error Pass /DMyAppVersion=..., taken from app/pubspec.yaml.
 #endif
 #ifndef MyAppArch
 #define MyAppArch "x64"
