@@ -114,6 +114,12 @@ class AlarmCubit extends Cubit<AlarmState> {
         .toList(growable: false);
     final normalized = <Alarm>[];
     for (final alarm in alarms) {
+      // Quiet hours push a reminder later, and a reminder pushed past the
+      // thing it announces is worse than no reminder: it rings during or
+      // after the lesson and teaches the user to ignore alarms entirely.
+      // This parameter existed for that check and was never read, so an
+      // imported lesson could keep such an alarm.
+      if (eventStart != null && !alarm.date.isBefore(eventStart)) continue;
       final withEvent = alarm.copyWith(eventId: eventId);
       final prepared = _normalizeAlarm(withEvent);
       normalized.add(prepared);

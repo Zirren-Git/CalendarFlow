@@ -436,7 +436,9 @@ final class Skola24Cubit extends Cubit<Skola24State> {
           existingOffsets.containsAll(desiredOffsets)) {
         continue;
       }
-      await alarms.setAlarmsForEvent(eventId, [
+      await alarms.setAlarmsForEvent(
+        eventId,
+        [
         for (final offset in offsets)
           Alarm(
             date: applyQuietHours(
@@ -450,7 +452,12 @@ final class Skola24Cubit extends Cubit<Skola24State> {
             offsetMinutes: offset,
             snoozeMinutes: quiet.alarmSnoozeMinutes,
           ),
-      ]);
+        ],
+        // Quiet hours move a reminder later, which can put it after the
+        // lesson it announces. The alarm cubit drops those, but only when
+        // it is told the lesson start, so say so here.
+        eventStart: subject.start,
+      );
     }
     // Prune alarms of entries that disappeared from the schedule. Only ids
     // that this feature previously wrote are considered, so alarms the user
