@@ -18,7 +18,7 @@ void main() {
       expect(colors.hairline, briteHairlineLight);
     });
 
-    testWidgets('a missing extension falls back to the dark tokens', (tester) async {
+    testWidgets('a missing extension follows the theme brightness', (tester) async {
       late BriteColors found;
       await tester.pumpWidget(
         _host(
@@ -29,10 +29,47 @@ void main() {
             },
           ),
         ),
-);
-      expect(found.canvas, briteCanvasDark);
+      );
+      // The default MaterialApp light theme gives the light token set.
+      expect(found.canvas, briteCanvasLight);
+      expect(found.card, briteCardLight);
     });
 
+    testWidgets('a dark theme gives the dark token set', (tester) async {
+      late BriteColors found;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.dark(),
+          home: Builder(
+            builder: (context) {
+              found = briteColorsOf(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(found.canvas, briteCanvasDark);
+      expect(found.card, briteCardDark);
+    });
+
+    testWidgets('a registered extension wins over the brightness', (tester) async {
+      late BriteColors found;
+      const custom = BriteColors.light();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.light().copyWith(
+            extensions: const <ThemeExtension<dynamic>>[custom],
+          ),
+          home: Builder(
+            builder: (context) {
+              found = briteColorsOf(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(identical(found, custom), isTrue);
+    });
     test('the accent list holds every accent once', () {
       final colors = BriteColors.light();
       expect(colors.accents, hasLength(6));

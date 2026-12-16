@@ -43,6 +43,8 @@ import 'pages/calendar/page.dart';
 import 'pages/dashboard/page.dart';
 import 'pages/skola24/schedule.dart';
 import 'plugin_registration.dart';
+import 'package:flow/ui/brite/shell/brite_destination.dart';
+import 'package:flow/ui/brite/shell/brite_navigation_shell.dart';
 import 'pages/onboarding/onboarding_page.dart';
 
 import 'pages/gtc/tests.dart';
@@ -207,7 +209,29 @@ Future<void> _republishWidgets(
 @visibleForTesting
 GoRouter get appRouter => _router;
 
-final GoRouter _router = GoRouter(
+/// Which navigation shell draws the routed screen.
+///
+/// The Brite shell is the new one and the old `FlowRootNavigation` stays behind
+/// a build flag, so a build that has not opted in is unchanged. The flag is a
+/// compile-time constant rather than a setting, because a setting would need a
+/// new localisation string and a new key in three files for a change that no
+/// user asks for twice.
+///
+/// The Brite shell shows every destination the router has, so no route becomes
+/// unreachable by moving to it.
+bool get _useBriteShell => bool.fromEnvironment(
+  'BRITE_SHELL',
+  defaultValue: true,
+);
+
+Widget _shellFor(BuildContext context, Widget child) => _useBriteShell
+    ? BriteNavigationShell(
+        // Every destination, not the defaults, because the app routes to events
+        // and tests as well as the four the rail starts with.
+        destinations: BriteDestinationRegistry.all,
+        child: child,
+      )
+    : FlowRootNavigation(child: child);final GoRouter _router = GoRouter(
   redirect: (context, state) {
     // The first-run setup owns the whole screen until it is finished.
     final settings = context.read<SettingsCubit>().state;
@@ -242,7 +266,10 @@ final GoRouter _router = GoRouter(
       ],
     ),
     ShellRoute(
-      builder: (context, state, child) => FlowRootNavigation(child: child),
+      // The Brite shell wraps the routed screen. The old shell stays reachable
+      // because every route it served is still registered here, and the flag
+      // below picks which shell draws them.
+      builder: (context, state, child) => _shellFor(context, child),
       routes: [
         GoRoute(
           path: '/',

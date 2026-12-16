@@ -205,10 +205,16 @@ class BriteColors extends ThemeExtension<BriteColors> {
 
 /// Reads the Brite tokens off the theme, and never fails.
 ///
-/// A screen that runs outside the Brite theme still gets the dark tokens,
-/// because a missing extension must not take the screen down.
-BriteColors briteColorsOf(BuildContext context) =>
-    Theme.of(context).extension<BriteColors>() ?? const BriteColors.dark();
+/// A screen that runs outside the Brite theme still gets the token set its own
+/// brightness asks for, because a missing extension must not take the screen
+/// down and must not paint it in the wrong palette either.
+BriteColors briteColorsOf(BuildContext context) {
+  final extension = Theme.of(context).extension<BriteColors>();
+  if (extension != null) return extension;
+  return Theme.of(context).brightness == Brightness.dark
+      ? const BriteColors.dark()
+      : const BriteColors.light();
+}
 
 /// Paints [base] as a low-opacity wash on a card.
 ///
