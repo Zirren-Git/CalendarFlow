@@ -232,6 +232,71 @@ void main() {
       isEmpty,
     );
   });
+  test('a gap between two lessons is offered as a free period', () async {
+    // 08:00 to 08:50, then 09:35 to 10:20: a 45 minute gap.
+    client.lessons = [
+      _lessonAt(start: _now, end: _now.add(const Duration(minutes: 50))),
+      _lessonAt(
+        start: _now.add(const Duration(hours: 1, minutes: 35)),
+        end: _now.add(const Duration(hours: 2, minutes: 20)),
+      ),
+    ];
+    await skola24Cubit.loadSchedule(force: true);
+
+    final snapshot = await _build(
+      database,
+      alarmCubit,
+      settingsCubit,
+      skola24Cubit,
+      now: _now,
+    );
+
+    expect(snapshot.freePeriods, hasLength(1));
+    expect(snapshot.freePeriods.single.kind, 'free');
+  });
+
+  test('a gap too short to use is not a free period', () async {
+    // Ten minutes, which is a walk between rooms rather than a break.
+    client.lessons = [
+      _lessonAt(start: _now, end: _now.add(const Duration(minutes: 50))),
+      _lessonAt(
+        start: _now.add(const Duration(hours: 1)),
+        end: _now.add(const Duration(hours: 1, minutes: 45)),
+      ),
+    ];
+    await skola24Cubit.loadSchedule(force: true);
+
+    final snapshot = await _build(
+      database,
+      alarmCubit,
+      settingsCubit,
+      skola24Cubit,
+      now: _now,
+    );
+
+    expect(snapshot.freePeriods, isEmpty);
+  });
+
+  test('back-to-back lessons leave no free period', () async {
+    client.lessons = [
+      _lessonAt(start: _now, end: _now.add(const Duration(minutes: 50))),
+      _lessonAt(
+        start: _now.add(const Duration(minutes: 50)),
+        end: _now.add(const Duration(minutes: 100)),
+      ),
+    ];
+    await skola24Cubit.loadSchedule(force: true);
+
+    final snapshot = await _build(
+      database,
+      alarmCubit,
+      settingsCubit,
+      skola24Cubit,
+      now: _now,
+    );
+
+    expect(snapshot.freePeriods, isEmpty);
+  });
 }
 
 Future<WidgetSnapshot> _build(
@@ -278,6 +343,19 @@ Future<Database> _openTestDatabase({
 );
 
 /// The lesson the snapshot is built around: ten minutes away, three hours long.
+/// A lesson at a specific time, for the tests that need a gap between two.
+skola24.Skola24Lesson _lessonAt({
+  required DateTime start,
+  required DateTime end,
+}) => skola24.Skola24Lesson(
+  guidId: 'lesson-${start.millisecondsSinceEpoch}',
+  texts: const <String>['Programmering 1', 'SJK', 'T13'],
+  start: start,
+  end: end,
+  dayOfWeekNumber: start.weekday,
+  color: '#A875DB',
+);
+
 skola24.Skola24Lesson _lesson() => skola24.Skola24Lesson(
   guidId: 'lesson-1',
   texts: const <String>['Programmering 1', 'SJK', 'T13'],
