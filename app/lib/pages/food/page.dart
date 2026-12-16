@@ -94,7 +94,7 @@ class _FoodViewState extends State<_FoodView> {
                   child: TabBarView(
                     children: [
                       TorslandaMenu(state: state),
-                      _LindholmenRestaurants(state: state),
+                      LindholmenRestaurants(state: state),
                     ],
                   ),
                 ),
@@ -272,17 +272,17 @@ class _MenuDayCard extends StatelessWidget {
 }
 
 /// The restaurants around Lindholmen, and the map for the one picked.
-class _LindholmenRestaurants extends StatefulWidget {
-  const _LindholmenRestaurants({required this.state});
+class LindholmenRestaurants extends StatefulWidget {
+  const LindholmenRestaurants({super.key, required this.state});
 
   final FoodState state;
 
   @override
-  State<_LindholmenRestaurants> createState() =>
+  State<LindholmenRestaurants> createState() =>
       _LindholmenRestaurantsState();
 }
 
-class _LindholmenRestaurantsState extends State<_LindholmenRestaurants> {
+class _LindholmenRestaurantsState extends State<LindholmenRestaurants> {
   FoodRestaurant? _selected;
 
   @override
