@@ -57,6 +57,20 @@ List<_NavigationItem?> _getNavigationItems(BuildContext context) => [
     link: "/schedule",
     onTap: null,
   ),
+  // The food screen is a destination of its own, not a sub-page of the
+  // calendar: the two campuses publish on separate sites, and a tab per
+  // campus is the only way to reach the one the user is at. The route exists
+  // at /food; without an entry here it was reachable only by typing the
+  // address, which is why the parsed menus never appeared.
+  (
+    title: AppLocalizations.of(context).foodTitle,
+    icon: IconGetter(
+      PhosphorIconsLight.bowlFood,
+      PhosphorIconsFill.bowlFood,
+    ),
+    link: "/food",
+    onTap: null,
+  ),
   // The tests get a tab of their own only when the user asked for one; without
   // the setting they live inside the calendar alone.
   if (context.watch<SettingsCubit>().state.gtcTestsTab)
@@ -141,14 +155,21 @@ class _NativeWindowArea extends StatelessWidget {
   }
 }
 
+/// A scaffold identity for one route, so a route keeps its own scaffold.
+///
+/// A module-level [GlobalKey] used to be held here. One GlobalKey can belong
+/// to only one Scaffold at a time, and a route transition briefly has two in
+/// the tree, which the framework rejects as a duplicate key and which the user
+/// saw as a flash on the first switch. Deriving the key from the route keeps
+/// what the key was for (a rebuilt route starts from a fresh scaffold) without
+/// a key that outlives the widget that owns it.
+Key _scaffoldKeyFor(String location) =>
+    ValueKey<String>('flow-scaffold-$location');
+
 /// Identity of the scaffold [FlowNavigation] builds.
 ///
-/// Held here, not per instance: a fresh key on every build tells Flutter the
-/// scaffold is a different widget each time, which throws the scaffold and
-/// everything under it away and remounts them from nothing. Any state a
-/// rebuild is meant to keep is lost with it, most visibly the schedule tab's
-/// scroll position, which jumped back to the top whenever the tab rebuilt.
-final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+/// The route names it, so a rebuilt route starts from a fresh scaffold and a
+/// transition never puts two scaffolds under one key.
 
 class FlowNavigation extends StatelessWidget {
   final String? title;
@@ -185,7 +206,7 @@ class FlowNavigation extends StatelessWidget {
                   IconButton(
                     tooltip: AppLocalizations.of(context).filter,
                     icon: const PhosphorIcon(PhosphorIconsLight.list),
-                    onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+                    onPressed: () => Scaffold.of(context).openEndDrawer(),
                   ),
               ],
             );
@@ -214,7 +235,7 @@ class FlowNavigation extends StatelessWidget {
               Expanded(
                 child: Scaffold(
                   appBar: title == null ? null : appBar,
-                  key: _scaffoldKey,
+                  key: _scaffoldKeyFor(_currentLocation(context)),
                   bottomNavigationBar: isMobile
                       ? _BottomNavigationBar(location: _currentLocation(context))
                       : null,
