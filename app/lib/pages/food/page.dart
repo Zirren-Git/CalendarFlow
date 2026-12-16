@@ -93,7 +93,7 @@ class _FoodViewState extends State<_FoodView> {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      _TorslandaMenu(state: state),
+                      TorslandaMenu(state: state),
                       _LindholmenRestaurants(state: state),
                     ],
                   ),
@@ -108,8 +108,8 @@ class _FoodViewState extends State<_FoodView> {
 }
 
 /// Torslanda's canteen menu for the week, dish of the day only.
-class _TorslandaMenu extends StatelessWidget {
-  const _TorslandaMenu({required this.state});
+class TorslandaMenu extends StatelessWidget {
+  const TorslandaMenu({super.key, required this.state});
 
   final FoodState state;
 
