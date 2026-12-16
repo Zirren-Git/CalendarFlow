@@ -41,11 +41,12 @@ import 'cubits/settings.dart';
 import 'pages/events/page.dart';
 import 'pages/calendar/page.dart';
 import 'pages/dashboard/page.dart';
+import 'pages/skola24/schedule.dart';
+import 'plugin_registration.dart';
 import 'pages/onboarding/onboarding_page.dart';
 
 import 'pages/gtc/tests.dart';
 import 'pages/food/page.dart';
-import 'pages/skola24/schedule.dart';
 import 'setup.dart'
     if (dart.library.js_interop) 'setup_web.dart'
     if (dart.library.io) 'setup_io.dart';
@@ -54,6 +55,23 @@ String? dataPath;
 
 Future<void> main(List<String> args) async {
   setupAPI();
+
+  // Before anything reads preferences, because `SharedPreferences` answers on
+  // Windows only when this app registers its implementation itself. A Dart-only
+  // plugin has no native library for Flutter's generated C++ registrant to
+  // hook, so without this call the first `SharedPreferences.getInstance()`
+  // below throws and the application is never started: a blank window with
+  // nothing to explain it.
+  registerPlatformPlugins();
+
+  await startApp(args);
+}
+
+/// Everything that was in `main` before the registration call.
+///
+  // A separate function rather than a call in `main`, because Flutter's own
+  // `runApp` is imported here and a local one would shadow it.
+Future<void> startApp(List<String> args) async {
 
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);

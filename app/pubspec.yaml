@@ -57,6 +57,10 @@ dependencies:
   flex_color_scheme: ^9.0.0
   flutter_bloc: ^9.1.1
   shared_preferences: ^2.5.6
+  # The Windows implementation of shared_preferences, registered by hand.
+  shared_preferences_windows: ^2.4.1
+  # The Windows implementation of path_provider, registered by hand.
+  path_provider_windows: ^2.3.0
   collection: ^1.19.1
   window_manager: ^0.5.2
   package_info_plus: ^10.2.2
