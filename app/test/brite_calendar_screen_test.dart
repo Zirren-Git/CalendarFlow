@@ -159,7 +159,74 @@ void main() {
       expect(assigned!.slot, DateTime(2026, 12, 16, 13));
     });
 
-    testWidgets('a phone width stacks the timeline above the drawer', (
+    testWidgets('dragging a scheduled block to another hour reports a move', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      BriteScheduleMove? moved;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: BriteCalendarScreen(
+              day: day,
+              blocks: <BriteScheduleBlock>[
+                BriteScheduleBlock(
+                  id: 'b1',
+                  title: 'Matematik',
+                  start: DateTime(2026, 12, 16, 8),
+                ),
+              ],
+              onMoveBlock: (value) => moved = value,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Matematik')),
+      );
+      await gesture.moveTo(tester.getCenter(find.text('13:00')));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(moved, isNotNull);
+      expect(moved!.block.id, 'b1');
+      expect(moved!.from, DateTime(2026, 12, 16, 8));
+      expect(moved!.to, DateTime(2026, 12, 16, 13));
+    });
+
+    testWidgets('a block is not draggable when no move handler is given', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: BriteCalendarScreen(
+              day: day,
+              blocks: <BriteScheduleBlock>[
+                BriteScheduleBlock(
+                  id: 'b1',
+                  title: 'Matematik',
+                  start: DateTime(2026, 12, 16, 8),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // A read-only calendar draws the block but offers no drag feedback.
+      expect(find.text('Matematik'), findsOneWidget);
+      expect(find.byType(Draggable<BriteScheduleBlock>), findsNothing);
+    });    testWidgets('a phone width stacks the timeline above the drawer', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(400, 900);

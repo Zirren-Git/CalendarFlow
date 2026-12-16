@@ -73,6 +73,23 @@ class BriteScheduleAssignment {
   final DateTime slot;
 }
 
+/// A block the user dragged onto another hour.
+///
+/// The hour is the only thing a move changes, so the block's own date is
+/// carried by [start] and the caller moves it by the duration between [from]
+/// and [to].
+class BriteScheduleMove {
+  const BriteScheduleMove(this.block, this.from, this.to);
+
+  final BriteScheduleBlock block;
+
+  /// The hour the block was on.
+  final DateTime from;
+
+  /// The hour the block was dropped on.
+  final DateTime to;
+}
+
 /// The calendar: an unscheduled drawer beside an hourly timeline.
 ///
 /// The two halves answer one question, which is when the user's work happens.
@@ -86,6 +103,7 @@ class BriteCalendarScreen extends StatefulWidget {
     this.tasks = const <BriteScheduleTask>[],
     this.blocks = const <BriteScheduleBlock>[],
     this.onAssignTask,
+    this.onMoveBlock,
     this.weekDays,
     this.emptyTasksLabel = 'Nothing to schedule',
     this.emptyDayLabel = 'Nothing scheduled',
@@ -102,6 +120,9 @@ class BriteCalendarScreen extends StatefulWidget {
 
   /// Reports a task dropped onto an hour.
   final ValueChanged<BriteScheduleAssignment>? onAssignTask;
+
+  /// Reports a block already on the timeline dragged to another hour.
+  final ValueChanged<BriteScheduleMove>? onMoveBlock;
 
   /// The days the week strip offers, or null for a day-only view.
   final List<DateTime>? weekDays;
@@ -141,6 +162,7 @@ class _BriteCalendarScreenState extends State<BriteCalendarScreen> {
           day: _day,
           blocks: blocks,
           onAssignTask: widget.onAssignTask,
+          onMoveBlock: widget.onMoveBlock,
           emptyLabel: widget.emptyDayLabel,
         );
 
@@ -401,12 +423,14 @@ class _Timeline extends StatelessWidget {
     required this.blocks,
     required this.emptyLabel,
     this.onAssignTask,
+    this.onMoveBlock,
   });
 
   final DateTime day;
   final List<BriteScheduleBlock> blocks;
   final String emptyLabel;
   final ValueChanged<BriteScheduleAssignment>? onAssignTask;
+  final ValueChanged<BriteScheduleMove>? onMoveBlock;
 
   /// The hours the timeline shows, from six in the morning to ten at night.
   ///
@@ -441,6 +465,7 @@ class _Timeline extends StatelessWidget {
                 hour: _firstHour + index,
                 blocks: blocks,
                 onAssignTask: onAssignTask,
+                onMoveBlock: onMoveBlock,
               ),
             ),
     );
@@ -454,21 +479,33 @@ class _HourRow extends StatelessWidget {
     required this.hour,
     required this.blocks,
     this.onAssignTask,
+    this.onMoveBlock,
   });
 
   final DateTime day;
   final int hour;
   final List<BriteScheduleBlock> blocks;
   final ValueChanged<BriteScheduleAssignment>? onAssignTask;
+  final ValueChanged<BriteScheduleMove>? onMoveBlock;
+
+  /// Reports a block already on the timeline dragged to another hour.
 
   @override
   Widget build(BuildContext context) {
     final colors = briteColorsOf(context);
     final slot = DateTime(day.year, day.month, day.day, hour);
 
-    return DragTarget<BriteScheduleTask>(
-      onAcceptWithDetails: (details) =>
-          onAssignTask?.call(BriteScheduleAssignment(details.data, slot)),
+    return DragTarget<Object>(
+      // An hour takes either payload: a task that has no place yet,
+      // and a block that already has one and is being moved.
+      onAcceptWithDetails: (details) {
+        final data = details.data;
+        if (data is BriteScheduleTask) {
+          onAssignTask?.call(BriteScheduleAssignment(data, slot));
+        } else if (data is BriteScheduleBlock) {
+          onMoveBlock?.call(BriteScheduleMove(data, data.start, slot));
+        }
+      },
       builder: (context, candidateData, rejectedData) => Container(
         height: 48,
         decoration: BoxDecoration(
@@ -503,7 +540,10 @@ class _HourRow extends StatelessWidget {
                           horizontal: briteSpaceS,
                           vertical: 2,
                         ),
-                        child: _Block(block: block),
+                        child: _DraggableBlock(
+                          block: block,
+                          onMoveBlock: onMoveBlock,
+                        ),
                       ),
                 ],
               ),
@@ -546,6 +586,30 @@ class _Block extends StatelessWidget {
               block.done ? TextDecoration.lineThrough : TextDecoration.none,
         ),
       ),
+    );
+  }
+}
+
+/// One block on the timeline, which the user can drag to another hour.
+class _DraggableBlock extends StatelessWidget {
+  const _DraggableBlock({required this.block, this.onMoveBlock});
+  final BriteScheduleBlock block;
+  /// A block with no handler is not draggable, so a read-only calendar does not
+  /// offer a gesture it cannot finish.
+  final ValueChanged<BriteScheduleMove>? onMoveBlock;
+  @override
+  Widget build(BuildContext context) {
+    if (onMoveBlock == null) return _Block(block: block);
+    return Draggable<BriteScheduleBlock>(
+      data: block,
+      // The source stays in place while the user drags, dimmed, so the timeline
+      // does not close the gap under the user's hand.
+      feedback: Opacity(opacity: 0.7, child: _Block(block: block)),
+      childWhenDragging: Opacity(
+        opacity: 0.4,
+        child: _Block(block: block),
+      ),
+      child: _Block(block: block),
     );
   }
 }
