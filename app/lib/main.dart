@@ -177,7 +177,7 @@ Future<void> _republishWidgets(
   try {
     await widgetSync.publish(await widgetBuilder.build(now: DateTime.now()));
   } catch (error) {
-    debugPrint('The widget snapshot could not be written: $error');
+    debugPrint('The widget snapshot could not be built: $error');
   }
 }
 

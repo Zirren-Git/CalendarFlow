@@ -86,7 +86,17 @@ class WidgetSync {
     final temporary = File('${file.path}.tmp');
     await temporary.writeAsString(snapshot.encode(), flush: true);
     await temporary.rename(file.path);
-    await _channel.invokeMethod<void>('refresh');
+    // The refresh is a nudge for a platform that draws home-screen widgets.
+    // Android is the only one that implements the channel, so everywhere else
+    // the call throws, and that must not fail the write: the snapshot is on
+    // disk and the in-app preview reads it from there. Before this, launching
+    // on Windows printed "the snapshot could not be written" on every start
+    // even though it had been written.
+    try {
+      await _channel.invokeMethod<void>('refresh');
+    } on MissingPluginException {
+      // No widget on this platform, so nothing to tell.
+    }
   }
 
   /// Asks Android to redraw without writing, for the moment the widget appears.
