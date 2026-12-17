@@ -1,34 +1,21 @@
 import 'package:flow/src/generated/i18n/app_localizations.dart';
-import 'package:flow/ui/brite/quick_add/brite_quick_add.dart';
 import 'package:flow/ui/brite/shell/brite_destination.dart';
 import 'package:flow/ui/brite/theme/brite_theme.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import '../../../cubits/flow.dart';
-import '../../../cubits/task.dart';
 import 'package:go_router/go_router.dart';
-
-import '../quick_add/brite_quick_add_writer.dart';
-import '../theme/brite_labels.dart';
 
 /// Width of the shell below which the rail becomes a bottom bar.
 const double _briteShellBreakpoint = 720;
+
 /// The navigation shell: a rail on a wide screen, a bottom bar on a narrow one.
 ///
 /// The shell reads its destinations from [BriteDestinationRegistry] and never
 /// lists a destination of its own, so a destination is added in one place.
-///
-/// The shell also offers the quick-create trigger, because the trigger is the
-/// only part of the shell that is not a destination.
 class BriteNavigationShell extends StatelessWidget {
   const BriteNavigationShell({
     super.key,
     required this.child,
     this.destinations = BriteDestinationRegistry.defaults,
-    this.quickAddGroups = const [],
-    this.quickAddPlaces = const [],
-    this.quickAddPeople = const [],
-    this.quickAddInitialKind = BriteQuickAddKind.task,
   });
 
   /// The screen the shell shows.
@@ -39,14 +26,6 @@ class BriteNavigationShell extends StatelessWidget {
   /// Defaults to the registry order, which the customization dialog replaces
   /// with the user's own.
   final List<BriteDestination> destinations;
-
-  /// The groups, Places and People the quick-add sheet offers.
-  final List<BriteQuickAddOption> quickAddGroups;
-  final List<BriteQuickAddOption> quickAddPlaces;
-  final List<BriteQuickAddOption> quickAddPeople;
-
-  /// The type the quick-add sheet opens on.
-  final BriteQuickAddKind quickAddInitialKind;
 
   /// The path the router is showing, or an empty string when there is no
   /// router. The shell is also built by tests outside a router, so the lookup
@@ -59,12 +38,6 @@ class BriteNavigationShell extends StatelessWidget {
     final destination = BriteDestinationRegistry.destinationFor(
       locationOf(context),
     );
-    final quickAdd = _QuickAddButton(
-      groups: quickAddGroups,
-      places: quickAddPlaces,
-      people: quickAddPeople,
-      initialKind: quickAddInitialKind,
-    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -72,6 +45,11 @@ class BriteNavigationShell extends StatelessWidget {
           // A NavigationBar asserts at least two destinations, and a rail with
           // fewer than that has nothing to choose between, so no bar is drawn.
           final showBar = destinations.length >= 2;
+          // No quick-create button of its own. Every routed page already
+          // carries a create button, and the navigation those pages wrap
+          // themselves in supplies one for the routes that do not. A second
+          // button here drew two on top of each other, which is what the
+          // Android screens showed.
           return Scaffold(
             body: child,
             bottomNavigationBar: showBar
@@ -80,7 +58,6 @@ class BriteNavigationShell extends StatelessWidget {
                     selected: destination,
                   )
                 : null,
-            floatingActionButton: quickAdd,
           );
         }
         return Row(
@@ -201,75 +178,43 @@ class _BriteBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
+    final colors = briteColorsOf(context);
+    final theme = Theme.of(context);
     final current = selected;
     var selectedIndex = current == null ? 0 : destinations.indexOf(current);
     if (selectedIndex < 0) selectedIndex = 0;
 
-    return NavigationBar(
-      selectedIndex: selectedIndex,
-      onDestinationSelected: (index) => context.go(destinations[index].path),
-      destinations: [
-        for (final destination in destinations)
-          NavigationDestination(
-            icon: Icon(destination.lightIcon),
-            selectedIcon: Icon(destination.filledIcon),
-            label: destination.label(localizations),
+    // The bar is a card, not a new surface, so it keeps the same colour as
+    // every other module instead of staying light on the dark canvas. The
+    // label is one ellipsised line, so six destinations stay readable rather
+    // than wrapping a long word such as "Händelser" onto two lines.
+    return NavigationBarTheme(
+      data: NavigationBarThemeData(
+        backgroundColor: colors.card,
+        indicatorColor: briteWash(colors.accent, alpha: 0.22),
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(briteChipRadius),
+        ),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStatePropertyAll(
+          theme.textTheme.labelSmall?.copyWith(
+            color: colors.textMuted,
+            overflow: TextOverflow.ellipsis,
           ),
-      ],
+        ),
+      ),
+      child: NavigationBar(
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) => context.go(destinations[index].path),
+        destinations: [
+          for (final destination in destinations)
+            NavigationDestination(
+              icon: Icon(destination.lightIcon),
+              selectedIcon: Icon(destination.filledIcon),
+              label: destination.label(localizations),
+            ),
+        ],
+      ),
     );
-  }
-}
-
-/// The floating quick-create trigger.
-class _QuickAddButton extends StatelessWidget {
-  const _QuickAddButton({
-    required this.groups,
-    required this.places,
-    required this.people,
-    required this.initialKind,
-  });
-
-  final List<BriteQuickAddOption> groups;
-  final List<BriteQuickAddOption> places;
-  final List<BriteQuickAddOption> people;
-  final BriteQuickAddKind initialKind;
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-
-    return FloatingActionButton(
-      heroTag: 'brite-quick-add',
-      tooltip: localizations.quickAdd,
-      onPressed: () => _openSheet(context),
-      child: const Icon(Icons.add),
-    );
-  }
-
-  /// Opens the sheet, writes what it collects, and reports a failure.
-  Future<void> _openSheet(BuildContext context) async {
-    // The messenger and the writer are taken before the sheet opens, because a
-    // BuildContext may not be used across an await that follows it.
-    final messenger = ScaffoldMessenger.of(context);
-    final localizations = AppLocalizations.of(context);
-    final writer = BriteQuickAddWriter(
-      flow: context.read<FlowCubit>(),
-      tasks: context.read<TaskCubit>(),
-    );
-    final draft = await showBriteQuickAddSheet(
-      context,
-      groups: groups,
-      places: places,
-      people: people,
-      initialKind: initialKind,
-      labels: const BriteLabels(),
-    );
-    if (draft == null) return;
-    final result = await writer.write(draft);
-    if (result is BriteWriteFailed) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(localizations.saveFailed)),
-      );
-    }
   }
 }

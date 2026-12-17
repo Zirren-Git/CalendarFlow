@@ -65,6 +65,16 @@
 	<content_rating type="oars-1.1" />
 	<update_contact>contact@flux.dev</update_contact>
 	<releases>
+		<release version="5.0.1" type="stable" date="2026-12-17">
+			<description>
+				<ul>
+					<li>Bort två överlappande skapa-knappar: skalet ritade en egen bredvid knappen varje sida redan hade</li>
+					<li>Bottenfältet följer nu Brite-färgerna: kortbakgrund i mörkt läge och etiketter på en rad</li>
+					<li>Rätt appikon på Android: den runda ikonen hade inte uppdaterats tillsammans med den adaptiva</li>
+				</ul>
+			</description>
+			<url type="details">https://flux.dev/flow/5.0.1</url>
+		</release>
 		<release version="5.0.0" type="stable" date="2026-12-17">
 			<description>
 				<ul>

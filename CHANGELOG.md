@@ -2,6 +2,12 @@
 
 <!--ENTER CHANGELOG HERE-->
 
+## 5.0.1 (2026-12-17)
+
+* Bort två överlappande skapa-knappar: skalet ritade en egen bredvid knappen varje sida redan hade
+* Bottenfältet följer nu Brite-färgerna: kortbakgrund i mörkt läge och etiketter på en rad
+* Rätt appikon på Android: den runda ikonen hade inte uppdaterats tillsammans med den adaptiva
+
 ## 5.0.0 (2026-12-17)
 
 * Ny startsida: Dagens hubb, en modulär kontrollpanel över dagens uppgifter, händelser, anteckningar och kontakter

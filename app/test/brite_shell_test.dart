@@ -1,4 +1,5 @@
 import 'package:flow/ui/brite/shell/brite_destination.dart';
+import 'package:flow/ui/brite/theme/brite_theme.dart';
 import 'package:flow/ui/brite/shell/brite_navigation_shell.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
@@ -116,7 +117,11 @@ void main() {
       expect(find.byIcon(PhosphorIconsLight.squaresFour), findsNothing);
     });
 
-    testWidgets('a narrow shell shows the quick-create trigger', (tester) async {
+    testWidgets('a narrow shell draws no trigger of its own', (tester) async {
+      // The routed pages carry their own create button, and the navigation
+      // they wrap themselves in supplies one for the routes that do not. A
+      // second button here stacked two on top of each other, so the shell
+      // draws none and lets the page be the only one.
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -125,10 +130,37 @@ void main() {
         _host(BriteNavigationShell(child: const Text('the hub'))),
       );
 
-      expect(find.byType(FloatingActionButton), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
     });
 
-    testWidgets('a wide shell hides the bottom bar and its trigger', (tester) async {
+    testWidgets('a narrow bar is themed from the Brite tokens', (tester) async {
+      // The bar used to be a bare NavigationBar, which kept a light surface
+      // on the dark canvas and let a long destination word wrap onto two
+      // lines. Both come from the theme, so the theme is what is asserted.
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _host(BriteNavigationShell(child: const Text('the hub'))),
+      );
+
+      final element = tester.element(find.byType(NavigationBar));
+      final colors = briteColorsOf(element);
+      final data = tester.widget<NavigationBarTheme>(
+        find.byType(NavigationBarTheme),
+      ).data;
+
+      expect(data.backgroundColor, colors.card,
+          reason: 'the bar must be a card, not a light surface');
+      expect(data.indicatorColor, briteWash(colors.accent, alpha: 0.22));
+
+      final labelStyle = data.labelTextStyle?.resolve(<WidgetState>{});
+      expect(labelStyle?.overflow, TextOverflow.ellipsis,
+          reason: 'a long destination word must be ellipsised, not wrapped');
+    });
+    testWidgets('a wide shell draws a rail and no bottom bar', (tester) async {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
