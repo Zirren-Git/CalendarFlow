@@ -65,60 +65,43 @@
 	<content_rating type="oars-1.1" />
 	<update_contact>contact@flux.dev</update_contact>
 	<releases>
-		<release version="3.2.0" type="stable" date="2026-12-10">
+		<release version="5.0.0" type="stable" date="2026-12-17">
 			<description>
 				<ul>
-					<li>Remove Tasks and Resources from the navigation: they were reachable from the lessons and events that use them, so the drawer offered two doors into the same rooms</li>
-					<li>Say &quot;Only this lesson&quot; out loud when lessons overlap, so the choice is a sentence rather than a guess about what a preference does</li>
-					<li>Shorten the explanations under the lesson buttons; the actions were explained in more words than they take to use</li>
-					<li>Fix a blank screen on Android when anything still navigated to the removed Tasks page; the overview now opens a task&apos;s editor directly instead</li>
+					<li>Ny startsida: Dagens hubb, en modulär kontrollpanel över dagens uppgifter, händelser, anteckningar och kontakter</li>
+					<li>Nytt utseende: mjuka pastellfärger, runda kort med hårfin kantlinje och tydlig typografi i ljust och mörkt läge</li>
+					<li>Snabbskapa: skapa en uppgift, en händelse eller en anteckning från ett enda fält</li>
+					<li>Navigering: sidospår på bred skärm och bottenfält på smal, med en knapp för snabbskapa</li>
+					<li>Anpassa hubben: välj vilka moduler som visas och i vilken ordning</li>
+					<li>Inspektörspanel: anteckningar, deluppgifter, återkommande regel, CalDAV-källa, platser och personer</li>
+					<li>All befintlig data, synkronisering och återkommande regel är oförändrad</li>
 				</ul>
 			</description>
-			<url type="details">https://flux.dev/flow/3.2.0</url>
+			<url type="details">https://flux.dev/flow/5.0.0</url>
 		</release>
-		<release version="3.1.0" type="stable" date="2026-12-09">
-			<description>
-				<ul>
-					<li>Ask about notifications during the first-run guide, on Android, and ask the system for permission at the same moment you say yes rather than waiting for the first lesson to remind you about</li>
-					<li>Keep the reminders honoured: turning notifications off cancels what is scheduled instead of quietly forgetting it, so turning them back on finds everything where it was</li>
-					<li>Add a custom design: pick a main colour and an accent, and blend the two into a gradient if you would rather they ran into each other</li>
-					<li>Fix the welcome screen drawing the logo with its hour dots missing and its bars running off the edge</li>
-				</ul>
-			</description>
-			<url type="details">https://flux.dev/flow/3.1.0</url>
-		</release>
-		<release version="3.0.6" type="stable" date="2026-12-03">
-			<description>
-				<ul>
-					<li>Check the first-run guide: a new install still opens on it, and a returning user lands straight on the overview</li>
-					<li>Say in Settings what the setup guide is for, so it can be found again without hunting</li>
-				</ul>
-			</description>
-			<url type="details">https://flux.dev/flow/3.0.6</url>
-		</release>
-		<release version="3.0.5" type="stable" date="2026-12-02">
-			<description>
-				<ul>
-					<li>Scroll issues should be fixed</li>
-				</ul>
-			</description>
-			<url type="details">https://flux.dev/flow/3.0.5</url>
-		</release>
-		<release version="3.0.4" type="stable" date="2026-12-02">
-			<description>
-				<ul>
-					<li>Read the tests only on their own tab, so a test has one place to be seen; turning the tab on takes them out of the calendar, and a separate switch puts them back in both if you want that</li>
-					<li>Turn &quot;Also add tests to the calendar&quot; on or off and have the change take effect straight away</li>
-					<li>Choose the time of day a test reminder arrives, per weekday, so a school morning can differ from a weekend one</li>
-					<li>Fix test reminders landing at twenty to midnight the evening before the test</li>
-					<li>Open on an overview of today&apos;s lessons and times, and the day&apos;s tests if there are any</li>
-					<li>Take the sources, notes and alarms pages out of the navigation</li>
-					<li>New app logo</li>
-					<li>Fix the schedule status naming the wrong import as disabled</li>
-				</ul>
-			</description>
-			<url type="details">https://flux.dev/flow/3.0.4</url>
-		</release>
+		<release version="4.0.0" date="2026-12-16" />
+		<release version="3.4.1" date="2026-12-16" />
+		<release version="3.4.0" date="2026-12-16" />
+		<release version="3.3.5" date="2026-12-15" />
+		<release version="3.3.4" date="2026-12-15" />
+		<release version="3.3.3" date="2026-12-15" />
+		<release version="3.3.2" date="2026-12-15" />
+		<release version="3.3.1" date="2026-12-15" />
+		<release version="3.3.0" date="2026-12-15" />
+		<release version="3.2.9" date="2026-12-15" />
+		<release version="3.2.8" date="2026-12-15" />
+		<release version="3.2.7" date="2026-12-15" />
+		<release version="3.2.6" date="2026-12-15" />
+		<release version="3.2.5" date="2026-12-15" />
+		<release version="3.2.4" date="2026-12-15" />
+		<release version="3.2.3" date="2026-12-15" />
+		<release version="3.2.2" date="2026-12-15" />
+		<release version="3.2.1" date="2026-12-15" />
+		<release version="3.2.0" type="stable" date="2026-12-10" />
+		<release version="3.1.0" type="stable" date="2026-12-09" />
+		<release version="3.0.6" type="stable" date="2026-12-03" />
+		<release version="3.0.5" type="stable" date="2026-12-02" />
+		<release version="3.0.4" type="stable" date="2026-12-02" />
 		<release version="3.0.3" type="stable" date="2026-12-02" />
 		<release version="3.0.2" type="stable" date="2026-12-02" />
 		<release version="2.0.0" type="stable" date="2026-11-29" />

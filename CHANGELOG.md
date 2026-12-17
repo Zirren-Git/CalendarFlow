@@ -2,6 +2,16 @@
 
 <!--ENTER CHANGELOG HERE-->
 
+## 5.0.0 (2026-12-17)
+
+* Ny startsida: Dagens hubb, en modulär kontrollpanel över dagens uppgifter, händelser, anteckningar och kontakter
+* Nytt utseende: mjuka pastellfärger, runda kort med hårfin kantlinje och tydlig typografi i ljust och mörkt läge
+* Snabbskapa: skapa en uppgift, en händelse eller en anteckning från ett enda fält
+* Navigering: sidospår på bred skärm och bottenfält på smal, med en knapp för snabbskapa
+* Anpassa hubben: välj vilka moduler som visas och i vilken ordning
+* Inspektörspanel: anteckningar, deluppgifter, återkommande regel, CalDAV-källa, platser och personer
+* All befintlig data, synkronisering och återkommande regel är oförändrad
+
 ## 3.2.0 (2026-12-10)
 
 * Remove Tasks and Resources from the navigation: they were reachable from the lessons and events that use them, so the drawer offered two doors into the same rooms

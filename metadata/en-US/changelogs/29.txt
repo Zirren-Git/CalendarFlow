@@ -1,14 +1,7 @@
-* Give the tests a tab of their own, beside the schedule tab, when the setting is on
-* Exclude a test the user removed from the calendar import and from its reminder, as one list rather than three
-* Stop the calendar offering the test and lesson categories when the tests are on a tab of their own
-* Keep the schedule tab scrolled where it was when a lesson is hidden, instead of jumping back to the top
-* Add "Show only this lesson when it overlaps", which takes the lessons that run at the same time out of the day it shares with them
-* Exclude a hidden lesson from the calendar import and from its reminders, so a lesson the user does not follow is out of their way everywhere
-* Move the description of the schedule tab to the bottom of the tab, below the timetable
-* Use the dark mode base colour obsidian black, replacing the previous deep teal
-* Rename the GTC schedule to the prov schedule in Swedish and the test schedule in English
-* Remove the sources tab from the navigation; the sources page itself is still reachable
-* Make personalization the general page of the settings, and the page they open on
-* Keep the update checker and the sources page in the code, ready for the day they are reworked
-
-Read more here: https://flux.dev/flow/1.3.0
+* Ny startsida: Dagens hubb, en modulär kontrollpanel över dagens uppgifter, händelser, anteckningar och kontakter
+* Nytt utseende: mjuka pastellfärger, runda kort med hårfin kantlinje och tydlig typografi i ljust och mörkt läge
+* Snabbskapa: skapa en uppgift, en händelse eller en anteckning från ett enda fält
+* Navigering: sidospår på bred skärm och bottenfält på smal, med en knapp för snabbskapa
+* Anpassa hubben: välj vilka moduler som visas och i vilken ordning
+* Inspektörspanel: anteckningar, deluppgifter, återkommande regel, CalDAV-källa, platser och personer
+* All befintlig data, synkronisering och återkommande regel är oförändrad
