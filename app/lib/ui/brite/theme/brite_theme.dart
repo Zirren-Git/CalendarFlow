@@ -201,20 +201,54 @@ class BriteColors extends ThemeExtension<BriteColors> {
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
     );
   }
+  /// Two token sets are the same when they paint the same colours.
+  ///
+  /// Value equality is what lets a publisher of tokens, such as [BriteTheme],
+  /// compare them without holding an identity, because the app builds a token
+  /// set from a constant per brightness.
+  @override
+  bool operator ==(Object other) =>
+      other is BriteColors &&
+      other.canvas == canvas &&
+      other.card == card &&
+      other.hairline == hairline &&
+      other.text == text &&
+      other.textMuted == textMuted &&
+      other.accent == accent &&
+      other.onAccent == onAccent;
+
+  @override
+  int get hashCode => Object.hash(
+    canvas,
+    card,
+    hairline,
+    text,
+    textMuted,
+    accent,
+    onAccent,
+  );
+
 }
 
-/// Reads the Brite tokens off the theme, and never fails.
+/// Reads the Brite tokens, and never fails.
 ///
-/// A screen that runs outside the Brite theme still gets the token set its own
-/// brightness asks for, because a missing extension must not take the screen
-/// down and must not paint it in the wrong palette either.
+/// A token set left on a Flutter theme wins when there is one, because that is
+/// how a test or an embedder supplies its own. The app publishes its tokens
+/// with [BriteTheme] instead, because the theme it builds through `material_ui`
+/// cannot carry a token set that extends Flutter's `ThemeExtension`. A screen
+/// with neither still gets the token set its brightness asks for, so a missing
+/// source of tokens never takes a screen down or paints it in the wrong
+/// palette.
 BriteColors briteColorsOf(BuildContext context) {
   final extension = Theme.of(context).extension<BriteColors>();
   if (extension != null) return extension;
+  final inherited = BriteTheme.maybeOf(context);
+  if (inherited != null) return inherited;
   return Theme.of(context).brightness == Brightness.dark
       ? const BriteColors.dark()
       : const BriteColors.light();
 }
+
 
 /// Paints [base] as a low-opacity wash on a card.
 ///
@@ -228,3 +262,39 @@ Color briteWash(Color base, {double alpha = 0.16}) =>
 /// A wash keeps the canvas contrast of its own brightness, so the text above a
 /// wash is the token text and never the accent.
 Color briteTextOnWash(BuildContext context) => briteColorsOf(context).text;
+/// The Brite token set a brightness resolves to.
+///
+/// The application builds its theme through `material_ui`, whose `ThemeData`
+/// is a fork of Flutter's and whose `ThemeExtension` is a fork of Flutter's.
+/// A token set that extends Flutter's `ThemeExtension` therefore cannot be
+/// registered on that theme and cannot be read back from it. The tokens are
+/// published by [BriteTheme] instead, which is a Brite-owned inherited widget
+/// that any library can read, and the surface values are applied to the theme
+/// separately by the caller that owns the theme.
+BriteColors briteSurfaces({required Brightness brightness}) =>
+    brightness == Brightness.dark
+    ? const BriteColors.dark()
+    : const BriteColors.light();
+
+/// Publishes the Brite colour tokens to the widgets below it.
+///
+/// This is what makes the tokens reachable at runtime. A widget reads them
+/// with `briteColorsOf`, which also accepts a token set left on a Flutter
+/// theme, so a test that pumps a plain `MaterialApp` still works.
+class BriteTheme extends InheritedTheme {
+  const BriteTheme({super.key, required this.colors, required super.child});
+
+  /// The tokens the subtree reads.
+  final BriteColors colors;
+
+  /// The nearest token set, or null when this widget is not above [context].
+  static BriteColors? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BriteTheme>()?.colors;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      BriteTheme(colors: colors, child: child);
+
+  @override
+  bool updateShouldNotify(BriteTheme oldWidget) => colors != oldWidget.colors;
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/brite_theme.dart';
+import '../theme/brite_labels.dart';
 import '../widgets/brite_property_pill.dart';
 
 /// The kind of item the quick-add sheet makes.
@@ -81,6 +82,7 @@ Future<BriteQuickAddDraft?> showBriteQuickAddSheet(
   List<BriteQuickAddOption> groups = const [],
   List<BriteQuickAddOption> places = const [],
   List<BriteQuickAddOption> people = const [],
+  BriteLabels labels = const BriteLabels(),
 }) => showModalBottomSheet<BriteQuickAddDraft>(
   context: context,
   isScrollControlled: true,
@@ -90,6 +92,7 @@ Future<BriteQuickAddDraft?> showBriteQuickAddSheet(
     groups: groups,
     places: places,
     people: people,
+    labels: labels,
   ),
 );
 
@@ -106,6 +109,7 @@ class BriteQuickAddSheet extends StatefulWidget {
     this.places = const [],
     this.people = const [],
     this.onSubmit,
+    this.labels = const BriteLabels(),
   });
 
   /// The type the sheet opens on.
@@ -125,6 +129,9 @@ class BriteQuickAddSheet extends StatefulWidget {
   /// A screen that embeds the sheet instead of popping it reads the draft from
   /// this callback.
   final ValueChanged<BriteQuickAddDraft>? onSubmit;
+
+  /// The strings the sheet draws.
+  final BriteLabels labels;
 
   @override
   State<BriteQuickAddSheet> createState() => _BriteQuickAddSheetState();
@@ -228,27 +235,27 @@ class _BriteQuickAddSheetState extends State<BriteQuickAddSheet> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
             style: Theme.of(context).textTheme.titleMedium,
-            decoration: const InputDecoration(
-              hintText: 'What do you need to do?',
+            decoration: InputDecoration(
+              hintText: widget.labels.titleHint,
               border: InputBorder.none,
             ),
           ),
           const SizedBox(height: briteSpaceM),
           SegmentedButton<BriteQuickAddKind>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: BriteQuickAddKind.task,
-                label: Text('Task'),
+                label: Text(widget.labels.task),
                 icon: Icon(Icons.check_box_outlined),
               ),
               ButtonSegment(
                 value: BriteQuickAddKind.event,
-                label: Text('Event'),
+                label: Text(widget.labels.event),
                 icon: Icon(Icons.event_outlined),
               ),
               ButtonSegment(
                 value: BriteQuickAddKind.note,
-                label: Text('Note'),
+                label: Text(widget.labels.note),
                 icon: Icon(Icons.sticky_note_2_outlined),
               ),
             ],
@@ -263,7 +270,7 @@ class _BriteQuickAddSheetState extends State<BriteQuickAddSheet> {
             children: [
               BritePropertyPill(
                 label: _date == null
-                    ? 'Date'
+                    ? widget.labels.date
                     : MaterialLocalizations.of(context).formatShortDate(_date!),
                 icon: Icons.calendar_today_outlined,
                 color: colors.peach,
@@ -272,36 +279,36 @@ class _BriteQuickAddSheetState extends State<BriteQuickAddSheet> {
               ),
               if (widget.groups.isNotEmpty)
                 BritePropertyPill(
-                  label: _group?.label ?? 'Group',
+                  label: _group?.label ?? widget.labels.group,
                   icon: Icons.folder_outlined,
                   color: colors.lavender,
                   selected: _group != null,
                   onTap: () => _pickOption(
-                    label: 'Group',
+                    label: widget.labels.group,
                     options: widget.groups,
                     onPicked: (value) => _group = value,
                   ),
                 ),
               if (widget.places.isNotEmpty)
                 BritePropertyPill(
-                  label: _place?.label ?? 'Place',
+                  label: _place?.label ?? widget.labels.place,
                   icon: Icons.place_outlined,
                   color: colors.mint,
                   selected: _place != null,
                   onTap: () => _pickOption(
-                    label: 'Place',
+                    label: widget.labels.place,
                     options: widget.places,
                     onPicked: (value) => _place = value,
                   ),
                 ),
               if (widget.people.isNotEmpty)
                 BritePropertyPill(
-                  label: _person?.label ?? 'Person',
+                  label: _person?.label ?? widget.labels.person,
                   icon: Icons.person_outline,
                   color: colors.sky,
                   selected: _person != null,
                   onTap: () => _pickOption(
-                    label: 'Person',
+                    label: widget.labels.person,
                     options: widget.people,
                     onPicked: (value) => _person = value,
                   ),
@@ -312,8 +319,8 @@ class _BriteQuickAddSheetState extends State<BriteQuickAddSheet> {
           TextField(
             controller: _notesController,
             maxLines: 2,
-            decoration: const InputDecoration(
-              hintText: 'Notes',
+            decoration: InputDecoration(
+              hintText: widget.labels.notes,
               border: OutlineInputBorder(),
             ),
           ),
@@ -323,14 +330,14 @@ class _BriteQuickAddSheetState extends State<BriteQuickAddSheet> {
               Expanded(
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(widget.labels.cancel),
                 ),
               ),
               const SizedBox(width: briteSpaceS),
               Expanded(
                 child: FilledButton(
                   onPressed: _submit,
-                  child: const Text('Add'),
+                  child: Text(widget.labels.add),
                 ),
               ),
             ],

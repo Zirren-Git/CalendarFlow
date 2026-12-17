@@ -5,6 +5,7 @@ import 'package:flow/ui/brite/widgets/brite_module_card.dart';
 import 'package:flow/ui/brite/widgets/brite_progress_ring.dart';
 import 'package:flow/ui/brite/widgets/brite_property_pill.dart';
 import 'package:flutter/material.dart';
+import '../theme/brite_labels.dart';
 
 /// Width at which the bento grid becomes two columns.
 const double _briteHubBentoBreakpoint = 840;
@@ -150,6 +151,10 @@ class BriteDayHub extends StatelessWidget {
     this.emptyTimelineLabel = 'Nothing scheduled',
     this.emptyUpcomingLabel = 'Nothing coming up',
     this.notesHint = 'Write a note',
+    this.overviewEmptyLabel = 'Nothing scheduled',
+    this.overviewDoneLabel = 'Everything is done',
+    this.labels = const BriteLabels(),
+    this.onKeepNote,
   });
 
   /// Everything the hub draws.
@@ -186,6 +191,19 @@ class BriteDayHub extends StatelessWidget {
   /// The hint the notes field shows when it is empty.
   final String notesHint;
 
+  /// The lines the overview module shows when the day is empty or finished.
+  final String overviewEmptyLabel;
+  final String overviewDoneLabel;
+
+  /// The strings the hub draws outside the module bodies.
+  final BriteLabels labels;
+
+  /// Receives the note the user typed, so the caller can write it.
+  ///
+  /// A hub with no note writer still clears the field, because a caller that
+  /// only collects notes has nothing to write them to.
+  final ValueChanged<String>? onKeepNote;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -209,7 +227,7 @@ class BriteDayHub extends StatelessWidget {
                     child: TextButton.icon(
                       onPressed: onCustomize,
                       icon: const Icon(Icons.tune, size: 16),
-                      label: const Text('Customize hub'),
+                      label: Text(labels.customizeHub),
                     ),
                   ),
                 ),
@@ -302,6 +320,8 @@ class BriteDayHub extends StatelessWidget {
           total: data.tasks.length,
           greeting: greeting,
           dateLabel: dateLabel,
+          emptyLabel: overviewEmptyLabel,
+          doneLabel: overviewDoneLabel,
         );
       case BriteHubModule.tasks:
         return _TasksModule(
@@ -325,6 +345,8 @@ class BriteDayHub extends StatelessWidget {
           accent: accent,
           hint: notesHint,
           onAdd: onAddNote,
+          onKeepNote: onKeepNote,
+          labels: labels,
         );
       case BriteHubModule.connections:
         return _ConnectionsModule(
@@ -345,6 +367,8 @@ class _OverviewModule extends StatelessWidget {
     required this.accent,
     required this.done,
     required this.total,
+    this.emptyLabel = 'Nothing scheduled',
+    this.doneLabel = 'Everything is done',
     this.greeting,
     this.dateLabel,
   });
@@ -353,6 +377,13 @@ class _OverviewModule extends StatelessWidget {
   final Color accent;
   final int done;
   final int total;
+
+  /// The line the overview shows when the day has nothing in it.
+  final String emptyLabel;
+
+  /// The line the overview shows when everything is done.
+  final String doneLabel;
+
   final String? greeting;
   final String? dateLabel;
 
@@ -398,9 +429,9 @@ class _OverviewModule extends StatelessWidget {
                 const SizedBox(height: briteSpaceS),
                 Text(
                   total == 0
-                      ? 'Nothing scheduled'
+                      ? emptyLabel
                       : done == total
-                          ? 'Everything is done'
+                          ? doneLabel
                           : '$done of $total done',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colors.textMuted,
@@ -627,12 +658,20 @@ class _NotesModule extends StatefulWidget {
     required this.accent,
     required this.hint,
     this.onAdd,
+    this.onKeepNote,
+    this.labels = const BriteLabels(),
   });
 
   final String title;
   final Color accent;
   final String hint;
   final VoidCallback? onAdd;
+
+  /// Receives the text the user typed.
+  final ValueChanged<String>? onKeepNote;
+
+  /// The strings the module draws outside its body.
+  final BriteLabels labels;
 
   @override
   State<_NotesModule> createState() => _NotesModuleState();
@@ -647,15 +686,16 @@ class _NotesModuleState extends State<_NotesModule> {
     super.dispose();
   }
 
-  /// Clears the field and tells the caller a note was written.
+  /// Hands the typed text to the caller, and clears the field on success.
   ///
   /// The module holds no note of its own, so a rebuild cannot lose one: the
-  /// caller writes the note and the field is emptied only once the write is
-  /// handed over.
+  /// field is emptied only after the text has been handed over. A hub with no
+  /// note writer still clears the field, because it has nowhere to put one.
   void _keep() {
-    if (_controller.text.trim().isEmpty) return;
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    widget.onKeepNote?.call(text);
     _controller.clear();
-    widget.onAdd?.call();
   }
 
   @override
@@ -684,7 +724,7 @@ class _NotesModuleState extends State<_NotesModule> {
             child: TextButton.icon(
               onPressed: _keep,
               icon: const Icon(Icons.check, size: 16),
-              label: const Text('Keep'),
+              label: Text(widget.labels.keep),
             ),
           ),
         ],

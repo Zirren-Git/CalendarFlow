@@ -5,6 +5,7 @@ import 'package:material_leap/material_leap.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 
 import 'main.dart';
+import 'package:flow/ui/brite/theme/brite_theme.dart';
 
 /// Layered charcoal surfaces for the dark theme: a near-black scaffold, cards
 /// one step up from it, and a faint border so cards read without shadows.
@@ -205,12 +206,53 @@ ThemeData getThemeData(
       lightIsWhite: highContrast,
     );
   }
+  // The Brite surface layer is applied here, in this file, and not from the
+  // Brite library, because this file's `ThemeData` is material_ui's fork while
+  // the Brite library's is Flutter's. The values come from the Brite tokens,
+  // which is what keeps one source of truth for the colour, the spacing and
+  // the radius.
+  final surfaces = briteSurfaces(
+    brightness: dark ? Brightness.dark : Brightness.light,
+  );
   final result = theme.copyWith(
     tabBarTheme: const TabBarThemeData(tabAlignment: TabAlignment.center),
     dropdownMenuTheme: DropdownMenuThemeData(
       inputDecorationTheme: defaultDropdownInputDecorationTheme(),
     ),
     sliderTheme: theme.sliderTheme.copyWith(year2023: false),
+    scaffoldBackgroundColor: surfaces.canvas,
+    colorScheme: theme.colorScheme.copyWith(
+      surface: surfaces.canvas,
+      surfaceDim: surfaces.canvas,
+      surfaceBright: surfaces.canvas,
+      surfaceContainerLowest: surfaces.canvas,
+      surfaceContainerLow: surfaces.card,
+      surfaceContainer: surfaces.card,
+      surfaceContainerHigh: surfaces.card,
+      surfaceContainerHighest: surfaces.card,
+      onSurface: surfaces.text,
+      onSurfaceVariant: surfaces.textMuted,
+      outlineVariant: surfaces.hairline,
+    ),
+    // One card shape for the whole app, and a hairline rather than a shadow
+    // so a card is read by its edge and not by a cast shadow.
+    cardTheme: CardThemeData(
+      color: surfaces.card,
+      elevation: 0,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(briteCardRadius)),
+        side: BorderSide(color: surfaces.hairline),
+      ),
+    ),
+    dividerTheme: DividerThemeData(color: surfaces.hairline),
+    appBarTheme: AppBarThemeData(
+      backgroundColor: surfaces.canvas,
+      foregroundColor: surfaces.text,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
   );
 
   // A gradient is requested only by a custom design that asked for one. It is

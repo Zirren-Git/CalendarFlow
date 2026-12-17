@@ -2,12 +2,17 @@ import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flow/ui/brite/quick_add/brite_quick_add.dart';
 import 'package:flow/ui/brite/shell/brite_destination.dart';
 import 'package:flow/ui/brite/theme/brite_theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import '../../../cubits/flow.dart';
+import '../../../cubits/task.dart';
 import 'package:go_router/go_router.dart';
+
+import '../quick_add/brite_quick_add_writer.dart';
+import '../theme/brite_labels.dart';
 
 /// Width of the shell below which the rail becomes a bottom bar.
 const double _briteShellBreakpoint = 720;
-
 /// The navigation shell: a rail on a wide screen, a bottom bar on a narrow one.
 ///
 /// The shell reads its destinations from [BriteDestinationRegistry] and never
@@ -236,14 +241,35 @@ class _QuickAddButton extends StatelessWidget {
     return FloatingActionButton(
       heroTag: 'brite-quick-add',
       tooltip: localizations.quickAdd,
-      onPressed: () => showBriteQuickAddSheet(
-        context,
-        groups: groups,
-        places: places,
-        people: people,
-        initialKind: initialKind,
-      ),
+      onPressed: () => _openSheet(context),
       child: const Icon(Icons.add),
     );
+  }
+
+  /// Opens the sheet, writes what it collects, and reports a failure.
+  Future<void> _openSheet(BuildContext context) async {
+    // The messenger and the writer are taken before the sheet opens, because a
+    // BuildContext may not be used across an await that follows it.
+    final messenger = ScaffoldMessenger.of(context);
+    final localizations = AppLocalizations.of(context);
+    final writer = BriteQuickAddWriter(
+      flow: context.read<FlowCubit>(),
+      tasks: context.read<TaskCubit>(),
+    );
+    final draft = await showBriteQuickAddSheet(
+      context,
+      groups: groups,
+      places: places,
+      people: people,
+      initialKind: initialKind,
+      labels: const BriteLabels(),
+    );
+    if (draft == null) return;
+    final result = await writer.write(draft);
+    if (result is BriteWriteFailed) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(localizations.saveFailed)),
+      );
+    }
   }
 }

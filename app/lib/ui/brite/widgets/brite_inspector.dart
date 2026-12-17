@@ -1,6 +1,7 @@
 import 'package:flow/ui/brite/quick_add/brite_quick_add.dart';
 import 'package:flow/ui/brite/theme/brite_theme.dart';
 import 'package:flow/ui/brite/widgets/brite_property_pill.dart';
+import '../theme/brite_labels.dart';
 import 'package:flutter/material.dart';
 
 /// Width at which the inspector becomes a slide-over rather than a sheet.
@@ -93,12 +94,13 @@ Future<void> showBriteInspector(
   BuildContext context, {
   required BriteInspectorItem item,
   String closeLabel = 'Close',
+  BriteLabels labels = const BriteLabels(),
 }) {
   final isWide = MediaQuery.sizeOf(context).width >= briteInspectorBreakpoint;
   if (isWide) {
-    return _showSlideOver(context, item: item, closeLabel: closeLabel);
+    return _showSlideOver(context, item: item, closeLabel: closeLabel, labels: labels);
   }
-  return _showBottomSheet(context, item: item, closeLabel: closeLabel);
+  return _showBottomSheet(context, item: item, closeLabel: closeLabel, labels: labels);
 }
 
 /// The slide-over on a desktop or a tablet.
@@ -109,6 +111,7 @@ Future<void> _showSlideOver(
   BuildContext context, {
   required BriteInspectorItem item,
   required String closeLabel,
+  required BriteLabels labels,
 }) => showGeneralDialog<void>(
   context: context,
   barrierDismissible: true,
@@ -139,6 +142,7 @@ Future<void> _showBottomSheet(
   BuildContext context, {
   required BriteInspectorItem item,
   required String closeLabel,
+  required BriteLabels labels,
 }) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
@@ -147,6 +151,7 @@ Future<void> _showBottomSheet(
     item: item,
     closeLabel: closeLabel,
     onClose: () => Navigator.of(context).pop(),
+    labels: labels,
   ),
 );
 
@@ -162,11 +167,15 @@ class BriteInspectorPanel extends StatelessWidget {
     required this.item,
     required this.onClose,
     this.closeLabel = 'Close',
+    this.labels = const BriteLabels(),
   });
 
   final BriteInspectorItem item;
   final VoidCallback onClose;
   final String closeLabel;
+
+  /// The strings the panel draws.
+  final BriteLabels labels;
 
   @override
   Widget build(BuildContext context) {
@@ -229,24 +238,24 @@ class BriteInspectorPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _Section(
-                      title: 'Notes',
+                      title: labels.sectionNotes,
                       accent: briteSand,
                       child: Text(
-                        notes.isEmpty ? 'No notes' : notes,
+                        notes.isEmpty ? labels.noNotes : notes,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: notes.isEmpty ? colors.textMuted : colors.text,
                         ),
                       ),
                     ),
                     _Section(
-                      title: 'Subtasks',
+                      title: labels.sectionSubtasks,
                       accent: briteMint,
                       trailing: Text(
                         '$doneCount of ${item.subtasks.length}',
                       ),
                       child: item.subtasks.isEmpty
                           ? Text(
-                              'No subtasks',
+                              labels.noSubtasks,
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyMedium
@@ -294,10 +303,10 @@ class BriteInspectorPanel extends StatelessWidget {
                             ),
                     ),
                     _Section(
-                      title: 'Recurrence',
+                      title: labels.sectionRecurrence,
                       accent: britePeach,
                       child: Text(
-                        item.recurrence ?? 'Does not repeat',
+                        item.recurrence ?? labels.noRecurrence,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: item.recurrence == null
                               ? colors.textMuted
@@ -306,13 +315,13 @@ class BriteInspectorPanel extends StatelessWidget {
                       ),
                     ),
                     _Section(
-                      title: 'CalDAV source',
+                      title: labels.sectionSource,
                       accent: briteSky,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            item.source?.name ?? 'This device only',
+                            item.source?.name ?? labels.noSource,
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium
@@ -333,7 +342,7 @@ class BriteInspectorPanel extends StatelessWidget {
                           if (item.source?.lastSync != null) ...[
                             const SizedBox(height: briteSpaceXs),
                             BritePropertyPill(
-                              label: 'Synced ${item.source!.lastSync}',
+                              label: '${labels.synced} ${item.source!.lastSync}',
                               icon: Icons.sync,
                             ),
                           ],
@@ -341,21 +350,21 @@ class BriteInspectorPanel extends StatelessWidget {
                       ),
                     ),
                     _Section(
-                      title: 'People',
+                      title: labels.sectionPeople,
                       accent: briteLavender,
                       child: _PillGroup(
                         values: item.people,
-                        emptyLabel: 'No people linked',
+                        emptyLabel: labels.noPeople,
                         icon: Icons.person_outline,
                         color: briteLavender,
                       ),
                     ),
                     _Section(
-                      title: 'Places',
+                      title: labels.sectionPlaces,
                       accent: briteMint,
                       child: _PillGroup(
                         values: item.places,
-                        emptyLabel: 'No places linked',
+                        emptyLabel: labels.noPlaces,
                         icon: Icons.place_outlined,
                         color: briteMint,
                       ),
@@ -389,9 +398,12 @@ class _Section extends StatelessWidget {
   final String title;
   final Color accent;
   final Widget child;
+
+  /// Extra content the section shows beside its title.
   final Widget? trailing;
 
   @override
+
   Widget build(BuildContext context) {
     final colors = briteColorsOf(context);
 
@@ -440,6 +452,7 @@ class _PillGroup extends StatelessWidget {
   final String emptyLabel;
   final IconData icon;
   final Color color;
+
 
   @override
   Widget build(BuildContext context) {

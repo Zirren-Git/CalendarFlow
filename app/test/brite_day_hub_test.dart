@@ -108,14 +108,14 @@ void main() {
       expect(find.text('Read the book'), findsOneWidget);
     });
 
-    testWidgets('the notes module keeps a typed note', (tester) async {
-      var kept = 0;
+    testWidgets('the notes module hands the typed note to the caller', (tester) async {
+      String? keptText;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: BriteDayHub(
               titles: _titles(),
-              onAddNote: () => kept++,
+              onKeepNote: (text) => keptText = text,
               notesHint: 'Write a note',
               data: const BriteDayHubData(),
             ),
@@ -125,17 +125,20 @@ void main() {
       await tester.enterText(find.byType(TextField), 'buy milk');
       await tester.tap(find.text('Keep'));
       await tester.pump();
-      expect(kept, 1);
+      // The field used to be cleared before the caller was told, so the text
+      // never reached anywhere it could be written. The caller now receives
+      // exactly what was typed.
+      expect(keptText, 'buy milk');
     });
 
-    testWidgets('an empty notes module keeps nothing', (tester) async {
+    testWidgets('an empty notes module hands nothing to the caller', (tester) async {
       var kept = 0;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: BriteDayHub(
               titles: _titles(),
-              onAddNote: () => kept++,
+              onKeepNote: (_) => kept++,
               data: const BriteDayHubData(),
             ),
           ),

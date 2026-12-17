@@ -4,6 +4,7 @@ import 'package:flow/cubits/alarm.dart';
 import 'package:flow/cubits/gtc.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flow/cubits/skola24.dart';
+import 'package:flow/cubits/flow.dart';
 import 'package:flow/cubits/task.dart';
 import 'package:flow/main.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
@@ -12,6 +13,7 @@ import 'package:flow_api/helpers/setup.dart';
 import 'package:flow_api/services/database.dart';
 import 'package:flow_gtc/flow_gtc.dart' as gtc;
 import 'package:flow_skola24/flow_skola24.dart' as skola24;
+import 'package:flow/api/storage/sources.dart';
 import 'package:material_leap/material_leap.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -113,6 +115,16 @@ Future<void> _close(SettingsCubit settings, WidgetTester tester) async {
 
 /// The app around the real router: the providers the redirect reads, and the
 /// localisations the pages draw.
+/// A sources service whose local database is in memory.
+///
+/// The hub reads the calendar items, the notes, the people and the places
+/// through this service, so a redirect test that lands on '/' needs one.
+SourcesService _sources(SettingsCubit settings) {
+  final service = SourcesService(settings);
+  service.local = DatabaseService(_open);
+  return service;
+}
+
 class _App extends StatelessWidget {
   const _App({required this.settings, required this.prefs});
 
@@ -137,6 +149,12 @@ class _App extends StatelessWidget {
             settings,
             Skola24Service(DatabaseService(_open), client: _NoLessons()),
           ),
+        ),
+        // The Brite hub reads the flow cubit, so the router test has to supply
+        // one. The service is stubbed with an in-memory database, which is the
+        // same pattern the cubits above already use.
+        RepositoryProvider.value(
+          value: FlowCubit(_sources(settings)),
         ),
       ],
       child: MaterialApp.router(

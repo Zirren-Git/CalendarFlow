@@ -1,6 +1,7 @@
 import 'package:flow/ui/brite/shell/brite_hub_module.dart';
 import 'package:flow/ui/brite/theme/brite_theme.dart';
 import 'package:flutter/material.dart';
+import '../theme/brite_labels.dart';
 
 /// Opens the dialog that toggles module visibility and reorders cards.
 ///
@@ -11,12 +12,14 @@ Future<BriteHubCustomization?> showBriteHubCustomizeDialog(
   required BriteHubCustomization current,
   Map<BriteHubModule, String> titles = const <BriteHubModule, String>{},
   String title = 'Customize hub',
+  BriteLabels labels = const BriteLabels(),
 }) => showDialog<BriteHubCustomization>(
   context: context,
   builder: (context) => BriteHubCustomizeDialog(
     initial: current,
     titles: titles,
     title: title,
+    labels: labels,
   ),
 );
 
@@ -31,6 +34,7 @@ class BriteHubCustomizeDialog extends StatefulWidget {
     this.initial = const BriteHubCustomization(),
     this.titles = const <BriteHubModule, String>{},
     this.title = 'Customize hub',
+    this.labels = const BriteLabels(),
   });
 
   /// The customization the hub opens with.
@@ -40,6 +44,9 @@ class BriteHubCustomizeDialog extends StatefulWidget {
   final Map<BriteHubModule, String> titles;
 
   final String title;
+
+  /// The strings the dialog draws.
+  final BriteLabels labels;
 
   @override
   State<BriteHubCustomizeDialog> createState() =>
@@ -84,6 +91,7 @@ class _BriteHubCustomizeDialogState extends State<BriteHubCustomizeDialog> {
                 }),
                 onMoveUp: () => _move(module, -1),
                 onMoveDown: () => _move(module, 1),
+                labels: widget.labels,
               ),
           ],
         ),
@@ -91,15 +99,15 @@ class _BriteHubCustomizeDialogState extends State<BriteHubCustomizeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(widget.labels.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(const BriteHubCustomization()),
-          child: const Text('Reset'),
+          child: Text(widget.labels.reset),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_current),
-          child: const Text('Save'),
+          child: Text(widget.labels.save),
         ),
       ],
       backgroundColor: colors.card,
@@ -115,6 +123,7 @@ class _CustomizeRow extends StatelessWidget {
     required this.visible,
     required this.index,
     required this.last,
+    required this.labels,
     required this.onToggle,
     required this.onMoveUp,
     required this.onMoveDown,
@@ -122,7 +131,10 @@ class _CustomizeRow extends StatelessWidget {
 
   final BriteHubModule module;
   final String title;
+
   final bool visible;
+  /// The strings the row draws.
+  final BriteLabels labels;
   final int index;
   final int last;
   final ValueChanged<bool> onToggle;
@@ -146,7 +158,8 @@ class _CustomizeRow extends StatelessWidget {
       ),
       subtitle: visible
           ? null
-          : Text('Hidden', style: TextStyle(color: colors.textMuted)),
+          : Text(
+              labels.hidden, style: TextStyle(color: colors.textMuted)),
       leading: Switch(
         value: visible,
         onChanged: onToggle,
@@ -157,12 +170,12 @@ class _CustomizeRow extends StatelessWidget {
               children: [
                 IconButton(
                   icon: const Icon(Icons.arrow_upward, size: 18),
-                  tooltip: 'Move up',
+                  tooltip: labels.moveUp,
                   onPressed: index <= 0 ? null : onMoveUp,
                 ),
                 IconButton(
                   icon: const Icon(Icons.arrow_downward, size: 18),
-                  tooltip: 'Move down',
+                  tooltip: labels.moveDown,
                   onPressed: index >= last ? null : onMoveDown,
                 ),
               ],

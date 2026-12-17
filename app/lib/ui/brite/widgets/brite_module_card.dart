@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brite_labels.dart';
 import '../theme/brite_theme.dart';
 
 /// A rounded card that carries one module of the daily hub.
@@ -22,6 +23,7 @@ class BriteModuleCard extends StatefulWidget {
     this.initiallyCollapsed = false,
     this.accent,
     this.onCollapsedChanged,
+    this.labels = const BriteLabels(),
   });
 
   /// The module name, shown in the header.
@@ -58,6 +60,9 @@ class BriteModuleCard extends StatefulWidget {
   /// Reports a collapse that the user made, so the hub can persist the state.
   final ValueChanged<bool>? onCollapsedChanged;
 
+  /// The strings the header buttons show.
+  final BriteLabels labels;
+
   @override
   State<BriteModuleCard> createState() => _BriteModuleCardState();
 }
@@ -75,88 +80,96 @@ class _BriteModuleCardState extends State<BriteModuleCard> {
     final colors = briteColorsOf(context);
     final theme = Theme.of(context);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(briteCardRadius),
-        border: Border.all(color: colors.hairline),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              briteSpaceL,
-              briteSpaceM,
-              briteSpaceS,
-              briteSpaceS,
-            ),
-            child: Row(
-              children: [
-                if (widget.leading != null)
-                  widget.leading!
-                else if (widget.icon != null)
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: briteWash(
-                        widget.accent ?? colors.lavender,
-                        alpha: 0.22,
+    // A Material of the transparency type, because the header buttons are
+    // InkWells and an InkWell asserts a Material ancestor. Painting is left to
+    // the container below it.
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.card,
+          borderRadius: BorderRadius.circular(briteCardRadius),
+          border: Border.all(color: colors.hairline),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                briteSpaceL,
+                briteSpaceM,
+                briteSpaceS,
+                briteSpaceS,
+              ),
+              child: Row(
+                children: [
+                  if (widget.leading != null)
+                    widget.leading!
+                  else if (widget.icon != null)
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: briteWash(
+                          widget.accent ?? colors.lavender,
+                          alpha: 0.22,
+                        ),
+                        borderRadius: BorderRadius.circular(briteChipRadius),
                       ),
-                      borderRadius: BorderRadius.circular(briteChipRadius),
+                      child: Icon(widget.icon, size: 16, color: colors.text),
                     ),
-                    child: Icon(widget.icon, size: 16, color: colors.text),
-                  ),
-                const SizedBox(width: briteSpaceM),
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: colors.text,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(width: briteSpaceM),
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colors.text,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                if (widget.trailing != null) widget.trailing!,
-                if (widget.onAdd != null)
-                  _CardAction(
-                    tooltip: 'Add',
-                    onPressed: widget.onAdd!,
-                    icon: Icons.add,
-                  ),
-                if (widget.collapsible)
-                  _CardAction(
-                    tooltip: _collapsed ? 'Expand' : 'Collapse',
-                    onPressed: _toggle,
-                    icon: _collapsed
-                        ? Icons.keyboard_arrow_down
-                        : Icons.keyboard_arrow_up,
-                  ),
-              ],
+                  if (widget.trailing != null) widget.trailing!,
+                  if (widget.onAdd != null)
+                    _CardAction(
+                      tooltip: widget.labels.add,
+                      onPressed: widget.onAdd!,
+                      icon: Icons.add,
+                    ),
+                  if (widget.collapsible)
+                    _CardAction(
+                      tooltip: _collapsed
+                          ? widget.labels.expand
+                          : widget.labels.collapse,
+                      onPressed: _toggle,
+                      icon: _collapsed
+                          ? Icons.keyboard_arrow_down
+                          : Icons.keyboard_arrow_up,
+                    ),
+                ],
+              ),
             ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            // The body leaves the tree while the card is collapsed, so a
-            // collapsed module builds nothing. AnimatedCrossFade keeps the
-            // hidden subtree alive, which spends a build on every update for a
-            // module the user cannot see.
-            child: _collapsed
-                ? const SizedBox(width: double.infinity)
-                : Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      briteSpaceL,
-                      0,
-                      briteSpaceL,
-                      briteSpaceL,
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              // The body leaves the tree while the card is collapsed, so a
+              // collapsed module builds nothing. AnimatedCrossFade keeps the
+              // hidden subtree alive, which spends a build on every update for a
+              // module the user cannot see.
+              child: _collapsed
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        briteSpaceL,
+                        0,
+                        briteSpaceL,
+                        briteSpaceL,
+                      ),
+                      child: widget.child,
                     ),
-                    child: widget.child,
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

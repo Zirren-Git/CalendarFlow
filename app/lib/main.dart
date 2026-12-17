@@ -35,16 +35,18 @@ import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
+
+import 'package:flow/ui/brite/theme/brite_theme.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'cubits/settings.dart';
 import 'pages/events/page.dart';
 import 'pages/calendar/page.dart';
-import 'pages/dashboard/page.dart';
 import 'pages/skola24/schedule.dart';
 import 'plugin_registration.dart';
 import 'package:flow/ui/brite/shell/brite_destination.dart';
 import 'package:flow/ui/brite/shell/brite_navigation_shell.dart';
+import 'package:flow/ui/brite/screens/brite_daily_hub_screen.dart';
 import 'pages/onboarding/onboarding_page.dart';
 
 import 'pages/gtc/tests.dart';
@@ -54,6 +56,25 @@ import 'setup.dart'
     if (dart.library.io) 'setup_io.dart';
 
 String? dataPath;
+
+// The Brite colour tokens are published by a Brite-owned inherited widget,
+// because the theme this app builds comes from `material_ui`, whose
+// `ThemeExtension` is a fork of Flutter's and cannot carry a token set that
+// extends Flutter's `ThemeExtension`. The brightness is resolved here, from
+// the mode the user picked and the mode the platform is in, which is the same
+// resolution `MaterialApp` makes for the theme itself.
+Widget _briteTokensFor(BuildContext context, Widget? child, ThemeMode mode) {
+  final platform = MediaQuery.platformBrightnessOf(context);
+  final brightness = switch (mode) {
+    ThemeMode.light => Brightness.light,
+    ThemeMode.dark => Brightness.dark,
+    ThemeMode.system => platform,
+  };
+  return BriteTheme(
+    colors: briteSurfaces(brightness: brightness),
+    child: child ?? Container(),
+  );
+}
 
 Future<void> main(List<String> args) async {
   setupAPI();
@@ -273,7 +294,7 @@ Widget _shellFor(BuildContext context, Widget child) => _useBriteShell
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => const MyDayPage(),
+          builder: (context, state) => const BriteDailyHubScreen(),
           routes: [
             GoRoute(
               path: 'calendar',
@@ -393,7 +414,6 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
           locale: state.locale.isEmpty ? null : Locale(state.locale),
           localizationsDelegates: const [
             ...AppLocalizations.localizationsDelegates,
-            GlobalMaterialLocalizations.delegate,
             LeapLocalizations.delegate,
             LocaleNamesLocalizationsDelegate(),
           ],
@@ -401,7 +421,7 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
             if (!state.nativeTitleBar) {
               child = virtualWindowFrameBuilder(context, child);
             }
-            return child ?? Container();
+            return _briteTokensFor(context, child, state.themeMode);
           },
           supportedLocales: AppLocalizations.supportedLocales,
         );
