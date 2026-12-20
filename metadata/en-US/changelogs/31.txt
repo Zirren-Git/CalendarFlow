@@ -1,5 +1,6 @@
-* Fix Swedish characters being shown incorrectly in the interface
-* Keep tests that already happened out of the separate tests tab by default; old tests stay imported
-* Remember whether past tests should be shown when settings are saved or imported
+* Fix Settings page unreachable from the navigation shell
+* Configure Windows top bar to match the Brite design system
+* Persist hidden modules in the hub customization dialog
+* Add Swedish localization for the Settings destination
 
-Read more here: https://flux.dev/flow/2.0.1
+Read more here: https://flow.linwood.dev/downloads
