@@ -1,5 +1,5 @@
-* Fix date labels showing lowercase weekday, month and date names
-* Show standalone dates and timetable headings with correct capitalization
-* Keep date wording and grammar unchanged apart from the capitalization fix
+* Ny minimalistisk applogotyp: en enda geometrisk kalenderglyph i lavendel på kolgrund
+* Windows levereras nu som ett installationsprogram (.exe) i stället för en portabel zip
+* Installationsprogrammet följer appens ytor och frågar efter ett skrivbordskommando
 
-Read more here: https://flux.dev/flow/3.0.1
+Read more here: https://flow.linwood.dev/downloads
