@@ -250,6 +250,37 @@ void main() {
       expect(read, customization);
     });
 
+    test('a hidden module is stored and read back hidden', () {
+      final customization = const BriteHubCustomization()
+          .withHidden(BriteHubModule.timeline)
+          .withReordered(BriteHubModule.tasks, 0);
+      final read = BriteHubCustomization.fromNames(customization.names);
+      expect(read, customization);
+      expect(read.isVisible(BriteHubModule.timeline), isFalse);
+      expect(read.hidden, <BriteHubModule>[BriteHubModule.timeline]);
+      // The visible order travels too, so the hub opens as it was left.
+      expect(read.visible.first, BriteHubModule.tasks);
+    });
+
+    test('an unknown hidden name in a stored list is skipped', () {
+      final customization = BriteHubCustomization.fromNames(const <String>[
+        'tasks',
+        '!not_a_module',
+      ]);
+      expect(customization.isVisible(BriteHubModule.tasks), isTrue);
+      expect(customization.hidden, isEmpty);
+      expect(customization.all, hasLength(BriteHubModule.values.length));
+    });
+
+    test('a module named visible and hidden is read as hidden', () {
+      final customization = BriteHubCustomization.fromNames(const <String>[
+        'notes',
+        '!notes',
+      ]);
+      expect(customization.isVisible(BriteHubModule.notes), isFalse);
+      expect(customization.hidden, <BriteHubModule>[BriteHubModule.notes]);
+    });
+
     test('two customizations with a different order are not equal', () {
       const first = BriteHubCustomization();
       final second = first.withReordered(BriteHubModule.tasks, 0);

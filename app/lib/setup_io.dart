@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:window_manager/window_manager.dart';
@@ -20,6 +22,18 @@ Future<void> setup(
 ) async {
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     await windowManager.ensureInitialized();
+
+    // Windows: set system UI overlay style for top bar restyling
+    // to match Brite aesthetic - transparent navigation bar and dark status bar
+    if (Platform.isWindows) {
+      SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: false,
+        ),
+      );
+    }
 
     final windowOptions = WindowOptions(
       minimumSize: const Size(420, 300),

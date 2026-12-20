@@ -150,10 +150,9 @@ class _CustomizeRow extends StatelessWidget {
       title: Text(
         title,
         style: TextStyle(
-          color: colors.text,
           // A hidden row is dimmed, because the row is still a way back to a
           // module the user took off the hub.
-          decoration: visible ? TextDecoration.none : TextDecoration.none,
+          color: visible ? colors.text : colors.textMuted,
         ),
       ),
       subtitle: visible

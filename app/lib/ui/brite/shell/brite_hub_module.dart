@@ -156,30 +156,55 @@ class BriteHubCustomization {
   /// the rest is appended in the default order, so a saved customization never
   /// loses a module the app added later.
   factory BriteHubCustomization.fromNames(List<String> names) {
-    final parsed = <BriteHubModule>[];
+    final visibleParsed = <BriteHubModule>[];
+    final hiddenParsed = <BriteHubModule>[];
     for (final name in names) {
+      final hidden = name.startsWith(hiddenPrefix);
+      final bare = hidden ? name.substring(hiddenPrefix.length) : name;
       final module = BriteHubModule.values.firstWhere(
-        (item) => item.name == name,
+        (item) => item.name == bare,
         orElse: () => BriteHubModule.overview,
       );
-      if (module.name != name) continue;
-      if (parsed.contains(module)) continue;
-      parsed.add(module);
+      if (module.name != bare) continue;
+      final target = hidden ? hiddenParsed : visibleParsed;
+      if (target.contains(module)) continue;
+      target.add(module);
     }
-    if (parsed.isEmpty) return const BriteHubCustomization();
+    if (visibleParsed.isEmpty && hiddenParsed.isEmpty) {
+      return const BriteHubCustomization();
+    }
+    // A module named both visible and hidden is read as hidden, because a
+    // hidden mark is the stronger statement about a module.
+    visibleParsed.removeWhere(hiddenParsed.contains);
     for (final module in BriteHubModule.values) {
-      if (parsed.contains(module)) continue;
-      parsed.add(module);
+      if (visibleParsed.contains(module) || hiddenParsed.contains(module)) {
+        continue;
+      }
+      visibleParsed.add(module);
     }
-    return BriteHubCustomization(visible: parsed, hidden: const <BriteHubModule>[]);
+    return BriteHubCustomization(
+      visible: visibleParsed,
+      hidden: hiddenParsed,
+    );
   }
 
-  /// The stored form of the customization: the visible modules in order.
+  /// The marker that marks a stored name as the name of a hidden module.
   ///
-  /// Only the visible modules are stored, because a hidden module is one the
-  /// user took off the hub and the app already knows the full set.
-  List<String> get names =>
-      visible.map((module) => module.name).toList(growable: false);
+  /// The stored list is a plain `StringList`, so the mark travels inside the
+  /// name. A name that does not start with it is the name of a visible
+  /// module, which is what the lists older builds stored hold.
+  static const String hiddenPrefix = '!';
+
+  /// The stored form of the customization: the visible modules in order,
+  /// then the hidden ones, each marked with [hiddenPrefix].
+  ///
+  /// The hidden modules travel in the same list because the store keeps one
+  /// key, and an unmarked name would bring a hidden module back on the next
+  /// read.
+  List<String> get names => <String>[
+    for (final module in visible) module.name,
+    for (final module in hidden) '$hiddenPrefix${module.name}',
+  ];
 
   @override
   bool operator ==(Object other) =>
