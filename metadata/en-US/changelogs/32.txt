@@ -1,10 +1,9 @@
-* Add a School today dashboard with the next lesson, next test, next alarm, tasks and free-period summary
-* Add preparation tasks that can be created manually or attached to lessons and tests
-* Add smart suggestions that match GTC tests with lessons by teacher and subject
-* Add saved timetable filters for subject, teacher and room
-* Add quiet hours and snooze controls for reminders
-* Add School today, exam countdown and free-period home-screen widgets
-* Add encrypted backup and restore for settings, alarms and tasks
-* Lower dashboard contrast in dark mode
+* Inställningar är nu nåbara från navigeringsskalet på alla plattformar
+* Toppfältet på Windows följer appens ytor: platt fält med bakgrundsfärg från skalet
+* Hub-anpassningen sparar dolda moduler mellan starter
+* Platser visas inte längre i översikten, de hör till schemat
+* Alla etiketter i översikten har nu svensk text
+* Appikonen på Android är likformig i alla storlekar, både rund och kvadratisk
+* Kodnamnet bakom gränssnittet är borttaget: filer och nycklar heter planner i stället för brite
 
-Read more here: https://flux.dev/flow/3.0.0
+Read more here: https://flow.linwood.dev/downloads

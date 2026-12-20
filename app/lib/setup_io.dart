@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'dart:ui';
+import 'package:flutter/services.dart'
+    show SystemChrome, SystemUiOverlayStyle;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -24,7 +25,7 @@ Future<void> setup(
     await windowManager.ensureInitialized();
 
     // Windows: set system UI overlay style for top bar restyling
-    // to match Brite aesthetic - transparent navigation bar and dark status bar
+    // to match Planner aesthetic - transparent navigation bar and dark status bar
     if (Platform.isWindows) {
       SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(

@@ -150,7 +150,7 @@ class _App extends StatelessWidget {
             Skola24Service(DatabaseService(_open), client: _NoLessons()),
           ),
         ),
-        // The Brite hub reads the flow cubit, so the router test has to supply
+        // The Planner hub reads the flow cubit, so the router test has to supply
         // one. The service is stubbed with an in-memory database, which is the
         // same pattern the cubits above already use.
         RepositoryProvider.value(

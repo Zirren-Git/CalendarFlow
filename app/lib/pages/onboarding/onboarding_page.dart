@@ -5,6 +5,7 @@ import 'package:flow/cubits/skola24.dart';
 import 'package:flow/helpers/notifications.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flow/theme.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -67,45 +68,49 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                onPageChanged: (index) => setState(() => _page = index),
-                children: _steps,
+    final colors = PlannerTheme.maybeOf(context) ?? PlannerColors.light();
+    return PlannerTheme(
+      colors: colors,
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: PageView(
+                  controller: _controller,
+                  onPageChanged: (index) => setState(() => _page = index),
+                  children: _steps,
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  TextButton(
-                    onPressed: _page == 0 ? null : () => _goTo(_page - 1),
-                    child: Text(AppLocalizations.of(context).back),
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: _finish,
-                    child: Text(AppLocalizations.of(context).onboardingSkip),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: _page == _stepCount - 1
-                        ? _finish
-                        : () => _goTo(_page + 1),
-                    child: Text(
-                      _page == _stepCount - 1
-                          ? AppLocalizations.of(context).onboardingFinish
-                          : AppLocalizations.of(context).next,
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    TextButton(
+                      onPressed: _page == 0 ? null : () => _goTo(_page - 1),
+                      child: Text(AppLocalizations.of(context).back),
                     ),
-                  ),
-                ],
+                    const Spacer(),
+                    TextButton(
+                      onPressed: _finish,
+                      child: Text(AppLocalizations.of(context).onboardingSkip),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: _page == _stepCount - 1
+                          ? _finish
+                          : () => _goTo(_page + 1),
+                      child: Text(
+                        _page == _stepCount - 1
+                            ? AppLocalizations.of(context).onboardingFinish
+                            : AppLocalizations.of(context).next,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -175,6 +180,7 @@ class _WelcomeStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlannerTheme.maybeOf(context) ?? PlannerColors.light();
     return _StepScaffold(
       title: AppLocalizations.of(context).onboardingWelcomeTitle,
       description: AppLocalizations.of(context).onboardingWelcomeDescription,
@@ -189,7 +195,9 @@ class _WelcomeStep extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           AppLocalizations.of(context).onboardingWelcomeSubtitle,
-          style: Theme.of(context).textTheme.titleMedium,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: colors.text,
+          ),
           textAlign: TextAlign.center,
         ),
       ],
