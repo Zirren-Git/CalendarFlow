@@ -39,6 +39,7 @@
   "allDeviceCalendars": "All accessible calendars on this device",
   "selectedCalendars": "Selected calendar IDs",
   "settings": "Inställningar",
+  "settingsTitle": "Inställningar",
   "gtcSettings": "GTC & GTG",
   "gtcSettingsDescription": "Importera tentamina, inlämningar, presentationer och annan schemalagd aktivitet från GTC till din lokala kalender.",
   "gtcEnabled": "Importera provschema",

@@ -49,7 +49,17 @@ class BriteDestination {
   int get hashCode => id.hashCode;
 }
 
-/// Every destination the application can route to.
+/// The settings page, accessible from the hub or drawers.
+static const settings = BriteDestination(
+  id: 'settings',
+  label: _settingsLabel,
+  lightIcon: PhosphorIconsLight.settings,
+  filledIcon: PhosphorIconsFill.settings,
+  path: '/settings',
+  accent: briteSand,
+);
+
+// Every destination the application can route to.
 ///
 /// The list holds only destinations whose route already exists, because a rail
 /// entry that leads nowhere is worse than no entry. A destination added later
@@ -133,6 +143,7 @@ class BriteDestinationRegistry {
     schedule,
     tests,
     food,
+    settings,
   ];
 
   /// The destinations the rail shows before the user changes anything.
@@ -166,3 +177,5 @@ String _eventsLabel(AppLocalizations l) => l.events;
 String _scheduleLabel(AppLocalizations l) => l.schedule;
 String _testsLabel(AppLocalizations l) => l.gtcTestsTitle;
 String _foodLabel(AppLocalizations l) => l.foodTitle;
+
+String _settingsLabel(AppLocalizations l) => l.settingsTitle;

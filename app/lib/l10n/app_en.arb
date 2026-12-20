@@ -39,6 +39,7 @@
   "allDeviceCalendars": "All accessible calendars on this device",
   "selectedCalendars": "Selected calendar IDs",
   "settings": "Settings",
+  "settingsTitle": "Settings",
   "gtcSettings": "GTC & GTG",
   "gtcSettingsDescription": "Import examinations, submissions, presentations, and other scheduled activities from GTC, and the official timetable from Skola24.",
   "gtcEnabled": "Import test schedule",
