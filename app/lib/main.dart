@@ -24,6 +24,7 @@ import 'package:flow/theme.dart';
 import 'package:flow/widgets/navigation.dart';
 import 'package:flow_api/helpers/setup.dart';
 import 'package:flutter/foundation.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -196,12 +197,15 @@ Future<void> startApp(List<String> args) async {
           lazy: true,
         ),
       ],
-      child: RepositoryProvider.value(
+      child: Provider<SharedPreferences>.value(
+        value: prefs,
+        child: RepositoryProvider.value(
         value: sourcesService,
         child: BlocProvider.value(
           value: flowCubit,
           child: FlowApp(),
         ),
+      ),
       ),
     ),
   );
@@ -422,6 +426,7 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
           localizationsDelegates: const [
             ...AppLocalizations.localizationsDelegates,
             LeapLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             LocaleNamesLocalizationsDelegate(),
           ],
           builder: (context, child) {

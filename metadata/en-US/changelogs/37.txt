@@ -1,3 +1,4 @@
-* Scroll issues should be fixed
+* Mat-fliken visas igen; den kravde en leverantör av inställningar som main inte publicerade
+* Inställningar visas igen; lokaldelegaten för material saknades i trädet
 
-Read more here: https://flux.dev/flow/3.0.5
+Read more here: https://flow.linwood.dev/downloads
