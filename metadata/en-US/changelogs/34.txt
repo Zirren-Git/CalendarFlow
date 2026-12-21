@@ -1,7 +1,5 @@
-* Choose the lessons you want to be reminded about, and only those raise a reminder afterwards
-* Turn "Also add lessons to the calendar" on or off and have the change take effect straight away, instead of waiting for the next scheduled update
-* Keep tests that already happened out of the separate tests tab unless you ask to see them
-* Stop cancelled and draft events from reappearing on the home-screen widgets
-* Finish the date label work, so standalone dates, week ranges and sync stamps read with a capital letter
+* Android visar navigeringen alltid i botten, med bara ett navigeringsfält
+* Alla navigeringsknappar har samma storlek, valda som avvalda
+* Bort med det dubbla navigeringsfältet som gav vita partier och olika stora knappar
 
-Read more here: https://flux.dev/flow/3.0.2
+Read more here: https://flow.linwood.dev/downloads

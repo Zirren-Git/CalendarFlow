@@ -1,7 +1,5 @@
 * Ny minimalistisk applogotyp: en enda geometrisk kalenderglyph i lavendel på kolgrund
 * Windows levereras nu som ett installationsprogram (.exe) i stället för en portabel zip
-* Android visar navigeringen alltid i botten, med bara ett navigeringsfält
-* Alla navigeringsknappar har samma storlek, valda som avvalda
 * Installationsprogrammet kan skapa en genväg på skrivbordet
 
 Read more here: https://flow.linwood.dev/downloads
