@@ -62,11 +62,18 @@ class PlannerNavigationShell extends StatelessWidget {
                 : null,
           );
         }
-        return Row(
-          children: [
-            _PlannerRail(destinations: destinations, selected: destination),
-            Expanded(child: child),
-          ],
+        // The shell owns a canvas behind the routed page, so a fast tab
+        // switch never exposes the bare window background between the rail
+        // and the page. Without it the window shows through as a white flash.
+        final colors = plannerColorsOf(context);
+        return Scaffold(
+          backgroundColor: colors.canvas,
+          body: Row(
+            children: [
+              _PlannerRail(destinations: destinations, selected: destination),
+              Expanded(child: child),
+            ],
+          ),
         );
       },
     );
@@ -75,7 +82,7 @@ class PlannerNavigationShell extends StatelessWidget {
 
 /// The rail on a wide screen.
 ///
-/// The rail holds only an icon and a label, so it keeps its width at 84 pixels
+/// The rail holds only an icon and a label, so it keeps its width at 120 pixels
 /// and never competes with the content beside it.
 class _PlannerRail extends StatelessWidget {
   const _PlannerRail({required this.destinations, required this.selected});
@@ -93,7 +100,7 @@ class _PlannerRail extends StatelessWidget {
     return Material(
       color: colors.card,
       child: Container(
-        width: 84,
+        width: 120,
         decoration: BoxDecoration(
           border: Border(right: BorderSide(color: colors.hairline)),
         ),
