@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:dynamic_color/dynamic_color.dart';
@@ -178,6 +179,7 @@ Future<void> startApp(List<String> args) async {
   );
 
   FlutterNativeSplash.remove();
+  _installErrorReporting();
   runApp(
     MultiBlocProvider(
       providers: [
@@ -446,4 +448,70 @@ Future<String> getCurrentVersion() async {
   if (envVersion.isNotEmpty) return envVersion;
   final info = await PackageInfo.fromPlatform();
   return info.version;
+}
+
+/// Sends uncaught framework errors to a log file, and replaces the grey error
+/// box of a release build with a dark card that names the cause. A grey box
+/// hides the reason and reads as a broken theme; the card and the log do not.
+void _installErrorReporting() {
+  PlatformDispatcher.instance.onError = (error, stack) {
+    _appendErrorLog(error, stack);
+    return true;
+  };
+  FlutterError.onError = (details) {
+    _appendErrorLog(details.exception, details.stack ?? StackTrace.current);
+  };
+  ErrorWidget.builder = (details) => _ErrorCard(details: details);
+}
+
+void _appendErrorLog(Object error, StackTrace stack) {
+  try {
+    final line = '''${DateTime.now().toIso8601String()}  $error
+$stack
+
+''';
+    final file = File('${Directory.systemTemp.path}${Platform.pathSeparator}CalendarFlow-error.log');
+    file.writeAsStringSync(line, mode: FileMode.append);
+  } catch (_) {
+    // A log that cannot be written must never take the app down.
+  }
+}
+
+/// The dark card a failed build draws instead of the grey error box.
+class _ErrorCard extends StatelessWidget {
+  const _ErrorCard({required this.details});
+
+  final FlutterErrorDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = plannerColorsOf(context);
+    final localizations = AppLocalizations.of(context);
+    return Material(
+      color: colors.canvas,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, color: colors.textMuted, size: 32),
+              const SizedBox(height: 12),
+              Text(
+                details.exceptionAsString(),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.text),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                localizations.errorCardHint,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.textMuted, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

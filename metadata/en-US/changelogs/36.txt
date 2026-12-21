@@ -1,10 +1,4 @@
-* Read the tests only on their own tab, so a test has one place to be seen; turning the tab on takes them out of the calendar, and a separate switch puts them back in both if you want that
-* Turn "Also add tests to the calendar" on or off and have the change take effect straight away
-* Choose the time of day a test reminder arrives, per weekday, so a school morning can differ from a weekend one
-* Fix test reminders landing at twenty to midnight the evening before the test
-* Open on an overview of today's lessons and times, and the day's tests if there are any
-* Take the sources, notes and alarms pages out of the navigation
-* New app logo
-* Fix the schedule status naming the wrong import as disabled
+* Den grå felrutan är borta; ett mörkt kort visar orsaken i ställetä
+* Fel loggas till CalendarFlow-error.log i den tillfälliga mappen
 
-Read more here: https://flux.dev/flow/3.0.4
+Read more here: https://flow.linwood.dev/downloads

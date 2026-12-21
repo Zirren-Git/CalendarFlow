@@ -1012,5 +1012,6 @@
   "recurrence": "Upprepning",
   "people": "Personer",
   "places": "Platser",
-  "date": "Datum"
+  "date": "Datum",
+  "errorCardHint": "Full stack finns i CalendarFlow-error.log i den tillfälliga mappen."
 }
