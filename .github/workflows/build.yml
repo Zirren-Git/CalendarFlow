@@ -47,7 +47,7 @@ jobs:
         with:
           java-version: "25"
           distribution: "temurin"
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version-file: app/pubspec.yaml
           cache: true
@@ -205,7 +205,7 @@ jobs:
           $version = (Select-String -Path pubspec.yaml -Pattern '^  flutter: (.+)$').Matches.Groups[1].Value.Trim()
           if (-not $version) { throw 'Flutter version is missing from pubspec.yaml' }
           "version=$version" >> $env:GITHUB_OUTPUT
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version: ${{ steps.flutter-version.outputs.version }}
           channel: "master"
@@ -283,7 +283,7 @@ jobs:
           $version = (Select-String -Path pubspec.yaml -Pattern '^  flutter: (.+)$').Matches.Groups[1].Value.Trim()
           if (-not $version) { throw 'Flutter version is missing from pubspec.yaml' }
           "version=$version" >> $env:GITHUB_OUTPUT
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version: ${{ steps.flutter-version.outputs.version }}
           cache: true
@@ -354,7 +354,7 @@ jobs:
             libsecret-1-dev \
             libjsoncpp-dev \
             rpm
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version-file: app/pubspec.yaml
           # Use the pinned Git tag when no native ARM64 SDK archive exists.
@@ -525,7 +525,7 @@ jobs:
       - name: Set source timestamp
         shell: bash
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version-file: app/pubspec.yaml
           cache: true
@@ -582,7 +582,7 @@ jobs:
       - name: Set source timestamp
         shell: bash
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version-file: app/pubspec.yaml
           cache: true
@@ -930,7 +930,7 @@ jobs:
         with:
           java-version: "25"
           distribution: "temurin"
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version-file: app/pubspec.yaml
           cache: true
