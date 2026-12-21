@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flow/ui/planner/shell/planner_destination.dart';
 import 'package:flow/ui/planner/theme/planner_theme.dart';
@@ -41,7 +42,8 @@ class PlannerNavigationShell extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < _plannerShellBreakpoint) {
+        if (constraints.maxWidth < _plannerShellBreakpoint ||
+            Platform.isAndroid) {
           // A NavigationBar asserts at least two destinations, and a rail with
           // fewer than that has nothing to choose between, so no bar is drawn.
           final showBar = destinations.length >= 2;
@@ -126,13 +128,14 @@ class _PlannerRailItem extends StatelessWidget {
     final label = destination.label(localizations);
     final accent = destination.accent ?? colors.accent;
 
-    // The selection highlight is a fixed-size pill behind the content,
-    // so the tab shape stays consistent regardless of text length.
-    final isSelected = selected;
-    final highlightColor = isSelected ? plannerWash(accent, alpha: 0.22) : Colors.transparent;
-
+    // Every item keeps one fixed box, and the selection is a wash inside it,
+    // so all tabs stay the same size whatever the label says and whatever
+    // state the tab is in.
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: plannerSpaceS, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: plannerSpaceS,
+        vertical: 2,
+      ),
       child: Semantics(
         button: true,
         selected: selected,
@@ -141,48 +144,32 @@ class _PlannerRailItem extends StatelessWidget {
           onTap: () => context.go(destination.path),
           borderRadius: BorderRadius.circular(plannerChipRadius),
           child: Container(
+            height: 72,
+            alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(vertical: plannerSpaceS),
             decoration: BoxDecoration(
+              color: selected ? plannerWash(accent, alpha: 0.22) : null,
               borderRadius: BorderRadius.circular(plannerChipRadius),
               border: Border.all(color: selected ? accent : colors.hairline),
             ),
-            child: Stack(
-              clipBehavior: Clip.none,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                // Selection highlight that stays at full width
-                if (isSelected)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      height: plannerSpaceXs * 2 + 20 + 4, // icon + spacing + text baseline
-                      decoration: BoxDecoration(
-                        color: highlightColor,
-                        borderRadius: BorderRadius.circular(plannerChipRadius),
-                      ),
-                    ),
+                Icon(
+                  selected ? destination.filledIcon : destination.lightIcon,
+                  size: 20,
+                  color: selected ? accent : colors.textMuted,
+                ),
+                const SizedBox(height: plannerSpaceXs),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: selected ? colors.text : colors.textMuted,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      selected ? destination.filledIcon : destination.lightIcon,
-                      size: 20,
-                      color: selected ? accent : colors.textMuted,
-                    ),
-                    const SizedBox(height: plannerSpaceXs),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: selected ? colors.text : colors.textMuted,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
@@ -192,7 +179,6 @@ class _PlannerRailItem extends StatelessWidget {
     );
   }
 }
-
 /// The bottom bar on a narrow screen.
 class _PlannerBottomBar extends StatelessWidget {
   const _PlannerBottomBar({required this.destinations, required this.selected});

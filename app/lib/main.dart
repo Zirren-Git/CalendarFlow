@@ -240,12 +240,12 @@ GoRouter get appRouter => _router;
 ///
 /// The Planner shell shows every destination the router has, so no route becomes
 /// unreachable by moving to it.
-bool get _usePlannerShell => bool.fromEnvironment(
+bool get usePlannerShell => bool.fromEnvironment(
   'PLANNER_SHELL',
   defaultValue: true,
 );
 
-Widget _shellFor(BuildContext context, Widget child) => _usePlannerShell
+Widget _shellFor(BuildContext context, Widget child) => usePlannerShell
     ? PlannerNavigationShell(
         // Every destination, not the defaults, because the app routes to events
         // and tests as well as the four the rail starts with.

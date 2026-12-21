@@ -236,7 +236,7 @@ class FlowNavigation extends StatelessWidget {
                 child: Scaffold(
                   appBar: title == null ? null : appBar,
                   key: _scaffoldKeyFor(_currentLocation(context)),
-                  bottomNavigationBar: isMobile
+                  bottomNavigationBar: (isMobile && !usePlannerShell)
                       ? _BottomNavigationBar(location: _currentLocation(context))
                       : null,
                   drawer: isMobile
