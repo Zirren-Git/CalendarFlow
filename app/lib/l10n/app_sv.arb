@@ -1016,6 +1016,7 @@
   "errorCardHint": "Full stack finns i CalendarFlow-error.log i den tillfälliga mappen.",
   "eraseOnUpdateTitle": "Rensa data vid uppdatering",
   "moduleProgress": "Progress",
+  "focusView": "Fokusvy",
   "moduleHeatmap": "Aktivitet",
   "eraseOnUpdateDescription": "När på raderas lokala data vid en uppdatering så appen börjar från noll. När av behålls allt vid en uppdatering."
 }

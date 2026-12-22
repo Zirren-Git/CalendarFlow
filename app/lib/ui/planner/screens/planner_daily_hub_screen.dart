@@ -18,6 +18,7 @@ import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flow/widgets/navigation.dart';
 import 'package:flow_api/models/note/model.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -27,6 +28,7 @@ import '../data/planner_flow_reader.dart';
 import '../data/planner_hub_data.dart';
 import '../quick_add/planner_quick_add.dart';
 import '../quick_add/planner_quick_add_writer.dart';
+import '../quick_add/planner_quick_input.dart';
 import '../shell/planner_hub_module.dart';
 import '../state/planner_hub_customization_store.dart';
 import '../theme/planner_labels.dart';
@@ -98,6 +100,11 @@ class _PlannerDailyHubScreenState extends State<PlannerDailyHubScreen> {
       title: localizations.dashboard,
       actions: <Widget>[
         IconButton(
+          icon: const Icon(Icons.center_focus_weak),
+          tooltip: localizations.focusView,
+          onPressed: () => context.push('/focus'),
+        ),
+        IconButton(
           icon: const PhosphorIcon(PhosphorIconsLight.caretLeft),
           tooltip: localizations.previousWeek,
           onPressed: () => _shiftDay(-1),
@@ -125,12 +132,21 @@ class _PlannerDailyHubScreenState extends State<PlannerDailyHubScreen> {
       DefaultWidgetsLocalizations.delegate,
       DefaultMaterialLocalizations.delegate,
     ],
-    child: FutureBuilder<PlannerFlowDay>(
-      future: _read,
-      builder: (context, snapshot) {
-        final day = snapshot.data ?? const PlannerFlowDay();
-        return _content(day);
-      },
+    child: Column(
+      children: [
+        PlannerQuickInput(
+          hint: AppLocalizations.of(context).titleHint,
+        ),
+        Expanded(
+          child: FutureBuilder<PlannerFlowDay>(
+            future: _read,
+            builder: (context, snapshot) {
+              final day = snapshot.data ?? const PlannerFlowDay();
+              return _content(day);
+            },
+          ),
+        ),
+      ],
     ),
   );
 

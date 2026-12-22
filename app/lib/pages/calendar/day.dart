@@ -141,7 +141,17 @@ class _CalendarDayViewState extends State<CalendarDayView> {
     return CreateEventScaffold(
       onCreated: _refresh,
       event: widget.filter.sourceEvent,
-      child: LayoutBuilder(
+      child: GestureDetector(
+        onHorizontalDragEnd: (details) {
+          final velocity = details.primaryVelocity;
+          if (velocity == null) return;
+          if (velocity < 0) {
+            _addDay(1);
+          } else {
+            _addDay(-1);
+          }
+        },
+        child: LayoutBuilder(
         builder: (context, constraints) => ListView(
           children: [
 
@@ -266,6 +276,7 @@ class _CalendarDayViewState extends State<CalendarDayView> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -1,6 +1,9 @@
-* Remove Tasks and Resources from the navigation: they were reachable from the lessons and events that use them, so the drawer offered two doors into the same rooms
-* Say "Only this lesson" out loud when lessons overlap, so the choice is a sentence rather than a guess about what a preference does
-* Shorten the explanations under the lesson buttons; the actions were explained in more words than they take to use
-* Fix a blank screen on Android when anything still navigated to the removed Tasks page; the overview now opens a task's editor directly instead
+* Hub: moduler kan dras till en ny plats och storleksndras mellan kolumn och hel rad
+* Ny progressmodul med staplar och en aktivhetskalender i rutor
+* Uppgifter fr ett tavla-lge med drag mellan öppet och klart
+* Anteckningar har en blockredigerare med slash-kommandon och urvalsverktygsrad
+* Nytt fokus-lge med nedrckning och en enda öppen uppgiftslista
+* Snabbinmatning p hubben lser datum och kategori redan medan du skriver
+* Dagsvyn i kalendern kan bladras med svep
 
-Read more here: https://flux.dev/flow/3.2.0
+Read more here: https://flow.linwood.dev/downloads

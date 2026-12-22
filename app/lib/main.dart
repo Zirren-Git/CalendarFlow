@@ -50,6 +50,7 @@ import 'plugin_registration.dart';
 import 'package:flow/ui/planner/shell/planner_destination.dart';
 import 'package:flow/ui/planner/shell/planner_navigation_shell.dart';
 import 'package:flow/ui/planner/screens/planner_daily_hub_screen.dart';
+import 'package:flow/ui/planner/screens/planner_focus_screen.dart';
 import 'pages/onboarding/onboarding_page.dart';
 
 import 'pages/gtc/tests.dart';
@@ -286,6 +287,10 @@ Widget _shellFor(BuildContext context, Widget child) => usePlannerShell
     return null;
   },
   routes: <RouteBase>[
+    GoRoute(
+      path: '/focus',
+      builder: (context, state) => const PlannerFocusScreen(),
+    ),
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingPage(),

@@ -1,5 +1,5 @@
 import 'package:flow/cubits/flow.dart';
-import 'package:flow/widgets/markdown_field.dart';
+import 'package:flow/widgets/note_block_editor.dart';
 import 'package:flow_api/models/model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -156,13 +156,9 @@ class _NoteDialogState extends State<NoteDialog> {
             },
           ),
           const SizedBox(height: 16),
-          MarkdownField(
-            decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).description,
-              icon: const PhosphorIcon(PhosphorIconsLight.fileText),
-              border: const OutlineInputBorder(),
-            ),
-            value: _newNote.description,
+          NoteBlockEditor(
+            placeholder: AppLocalizations.of(context).description,
+            initial: _newNote.description,
             onChanged: (value) {
               _newNote = _newNote.copyWith(description: value);
             },
