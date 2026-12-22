@@ -254,15 +254,7 @@ class _CalendarMonthViewState extends State<CalendarMonthView>
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CalendarFilterView(
-                  initialFilter: widget.filter,
-                  onChanged: (value) {
-                    _refresh();
-                    widget.onFilterChanged(value);
-                  },
-                  past: false,
-                ),
-                const SizedBox(height: 8),
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [

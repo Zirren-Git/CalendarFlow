@@ -104,12 +104,7 @@ class _CalendarListViewState extends State<CalendarListView> {
       event: widget.filter.sourceEvent,
       child: Column(
         children: [
-          CalendarFilterView(
-            initialFilter: widget.filter,
-            onChanged: (value) => widget.onFilterChanged(value),
-            past: true,
-          ),
-          const SizedBox(height: 8),
+
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => PagedListView.dated(

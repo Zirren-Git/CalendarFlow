@@ -1,6 +1,9 @@
-* Ask about notifications during the first-run guide, on Android, and ask the system for permission at the same moment you say yes rather than waiting for the first lesson to remind you about
-* Keep the reminders honoured: turning notifications off cancels what is scheduled instead of quietly forgetting it, so turning them back on finds everything where it was
-* Add a custom design: pick a main colour and an accent, and blend the two into a gradient if you would rather they ran into each other
-* Fix the welcome screen drawing the logo with its hour dots missing and its bars running off the edge
+* Kalendern visar inte långre chipraden med status och kategorier
+* Fliken för händelser r borttagen
+* Frgvljaren har ett klassiskt frgkhjul i stllet för reglage
+* Frgäckerna i instllningar visar sin rtta frg
+* Mat: Google Maps öppnas vid val av restaurang i stllet för den inbddade kartan
+* Instllning: möjlighet att nollstlla all data vid uppdatering, frivilligt
+* Sprknamnen börjar med stor bokstav i alla sprk
 
-Read more here: https://flux.dev/flow/3.1.0
+Read more here: https://flow.linwood.dev/downloads

@@ -239,8 +239,13 @@ class _LanguageStep extends StatelessWidget {
 
   /// Name of a locale in that locale, so someone reading Swedish sees
   /// "Svenska" rather than an English label.
-  String _localeName(BuildContext context, String code) =>
-      LocaleNames.of(context)?.nameOf(code) ?? code;
+  String _localeName(BuildContext context, String code) {
+    final name = LocaleNames.of(context)?.nameOf(code) ?? code;
+    // CLDR gives Swedish names in lower case while English names start with
+    // a capital, so one list reads mixed. Capitalise the first letter here
+    // instead of in every translation.
+    return name.substring(0, 1).toUpperCase() + name.substring(1);
+  }
 }
 
 class _ClassStep extends StatefulWidget {

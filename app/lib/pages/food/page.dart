@@ -3,7 +3,6 @@ import 'package:flow/api/storage/food/client.dart';
 import 'package:flow/cubits/food.dart';
 import 'package:flow/helpers/date.dart';
 import 'package:flow/models/food_menu.dart';
-import 'package:flow/models/map_tiles.dart';
 import 'package:flow/models/school_location.dart';
 import 'package:flow/widgets/navigation.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
@@ -301,8 +300,6 @@ class LindholmenRestaurants extends StatefulWidget {
 }
 
 class _LindholmenRestaurantsState extends State<LindholmenRestaurants> {
-  FoodRestaurant? _selected;
-
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
@@ -321,7 +318,6 @@ class _LindholmenRestaurantsState extends State<LindholmenRestaurants> {
       );
     }
 
-    final selected = _selected;
     return RefreshIndicator(
       onRefresh: () => context.read<FoodCubit>().refresh(),
       child: ListView(
@@ -332,16 +328,6 @@ class _LindholmenRestaurantsState extends State<LindholmenRestaurants> {
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
-          if (selected != null) ...[
-            _RestaurantMap(restaurant: selected),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => _openWalkingDirections(selected),
-              icon: const PhosphorIcon(PhosphorIconsLight.mapTrifold),
-              label: Text(localizations.foodWalkingDirections),
-            ),
-            const SizedBox(height: 16),
-          ],
           for (final restaurant in restaurants)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -360,23 +346,14 @@ class _LindholmenRestaurantsState extends State<LindholmenRestaurants> {
                       )
                     : localizations.foodUnrated,
               ),
-              selected: selected?.id == restaurant.id,
               selectedTileColor: theme.colorScheme.surfaceContainer,
-              onTap: () => setState(() => _selected = restaurant),
+              onTap: () => openWalkingDirections(restaurant),
             ),
         ],
       ),
     );
   }
 
-  /// Opens Google Maps' walking directions in the browser or the Maps app.
-  ///
-  /// Launched rather than embedded, because the Directions API would need an
-  /// API key this app does not have and should not embed.
-  Future<void> _openWalkingDirections(FoodRestaurant restaurant) async {
-    final uri = Uri.parse(restaurant.walkingDirectionsUrl());
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
 }
 
 /// One restaurant row in the Torslanda list.
@@ -421,119 +398,6 @@ Future<void> openWalkingDirections(FoodRestaurant restaurant) async {
   await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
-/// The map of the area around [restaurant], built from OpenStreetMap tiles.
-///
-/// The tiles are the same free source the school's own restaurant map uses, so
-/// the map needs no API key of its own. A marker is drawn at the restaurant and
-/// the user pans and zooms the grid themselves.
-class _RestaurantMap extends StatelessWidget {
-  const _RestaurantMap({required this.restaurant});
-
-  final FoodRestaurant restaurant;
-
-  /// The zoom the map opens at.
-  ///
-  /// Eighteen, which is street level: close enough to see which side of the
-  /// block the restaurant is on, and far enough out to show the way in.
-  static const int _zoom = 18;
-
-  /// Number of tiles across and down.
-  ///
-  /// Three in each direction gives a 768-pixel square, which is a large enough
-  /// area to give the surroundings context on a phone.
-  static const int _span = 3;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final (originX, originY) = tileOrigin(
-      restaurant.latitude,
-      restaurant.longitude,
-      _zoom,
-      _span,
-    );
-    final alignment = markerAlignment(
-      restaurant.latitude,
-      restaurant.longitude,
-      _zoom,
-      _span,
-    );
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        height: 260,
-        decoration: BoxDecoration(
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-        ),
-        child: InteractiveViewer(
-          minScale: 1,
-          maxScale: 4,
-          child: Stack(
-            children: [
-              Column(
-                children: [
-                  for (var row = 0; row < _span; row++)
-                    Expanded(
-                      child: Row(
-                        children: [
-                          for (var column = 0; column < _span; column++)
-                            Expanded(
-                              child: Image.network(
-                                tileUrl(_zoom, originX + column, originY + row),
-                                fit: BoxFit.cover,
-                                // A tile that could not load shows the surface
-                                // rather than a broken image icon, because the
-                                // map's job is to give the surroundings and one
-                                // missing tile does not stop it doing that.
-                                errorBuilder: (context, error, stackTrace) =>
-                                    ColoredBox(
-                                      color: theme.colorScheme.surfaceContainer,
-                                    ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-              // The marker, at the fraction of the grid the restaurant is at.
-              Align(
-                alignment: Alignment(alignment.x, alignment.y),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PhosphorIcon(
-                      PhosphorIconsFill.mapPin,
-                      color: theme.colorScheme.error,
-                      size: 34,
-                    ),
-                    const SizedBox(height: 2),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        restaurant.name,
-                        style: theme.textTheme.labelSmall,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-/// A line of text, or a spinner, standing in for content that has not arrived.
 class _FoodMessage extends StatelessWidget {
   const _FoodMessage({
     required this.icon,

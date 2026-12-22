@@ -144,18 +144,7 @@ class _CalendarDayViewState extends State<CalendarDayView> {
       child: LayoutBuilder(
         builder: (context, constraints) => ListView(
           children: [
-            Align(
-              alignment: Alignment.center,
-              child: CalendarFilterView(
-                initialFilter: widget.filter,
-                onChanged: (value) {
-                  _refresh();
-                  widget.onFilterChanged(value);
-                },
-                past: false,
-              ),
-            ),
-            const SizedBox(height: 8),
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [

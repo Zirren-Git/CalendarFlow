@@ -4,6 +4,7 @@ import 'package:flow/helpers/color_picker.dart';
 import 'package:flow/helpers/date.dart';
 import 'package:flow/helpers/notifications.dart';
 import 'package:flow/cubits/settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:intl/intl.dart';
@@ -20,9 +21,14 @@ import 'package:settings_leap/settings_leap.dart';
 
 import 'home.dart';
 
-String _getLocaleName(BuildContext context, String locale) => locale.isNotEmpty
-    ? LocaleNames.of(context)?.nameOf(locale.replaceAll('-', '_')) ?? locale
-    : AppLocalizations.of(context).systemLocale;
+String _getLocaleName(BuildContext context, String locale) {
+  if (locale.isEmpty) return AppLocalizations.of(context).systemLocale;
+  final name =
+      LocaleNames.of(context)?.nameOf(locale.replaceAll('-', '_')) ?? locale;
+  // CLDR gives Swedish names in lower case while English names start with a
+  // capital, so one list reads mixed. Capitalise the first letter here.
+  return name.substring(0, 1).toUpperCase() + name.substring(1);
+}
 
 String _getDensityName(BuildContext context, ThemeDensity density) =>
     switch (density) {
@@ -98,7 +104,6 @@ final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
           displayName: (context) =>
               AppLocalizations.of(context).customMainColor,
           icon: PhosphorIconsLight.palette,
-          enabled: (context, state) => isCustomDesign(context),
           descriptionBuilder: (context) =>
               AppLocalizations.of(context).customMainColorHint,
           builder: (context, state) => _ColorSettingTile(
@@ -113,7 +118,6 @@ final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
           displayName: (context) =>
               AppLocalizations.of(context).customAccentColor,
           icon: PhosphorIconsLight.drop,
-          enabled: (context, state) => isCustomDesign(context),
           descriptionBuilder: (context) =>
               AppLocalizations.of(context).customAccentColorHint,
           builder: (context, state) => _ColorSettingTile(
@@ -138,6 +142,15 @@ final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
             onChanged: (value) =>
                 context.read<SettingsCubit>().changeCustomGradient(value),
           ),
+        ),
+        SettingsLeapCustomSetting<FlowSettings>(
+          id: 'eraseOnUpdate',
+          displayName: (context) =>
+              AppLocalizations.of(context).eraseOnUpdateTitle,
+          icon: PhosphorIconsLight.trash,
+          descriptionBuilder: (context) =>
+              AppLocalizations.of(context).eraseOnUpdateDescription,
+          builder: (context, state) => const _EraseOnUpdateTile(),
         ),
         SettingsLeapEnumSetting<FlowSettings, ThemeMode>(
           id: 'themeMode',
@@ -339,6 +352,47 @@ class _ThemeBox extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The opt-in wipe row: reads and writes its own preference, because the flag
+/// lives outside [FlowSettings] on purpose: the wipe must be readable at
+/// startup, before the settings cubit exists.
+class _EraseOnUpdateTile extends StatefulWidget {
+  const _EraseOnUpdateTile();
+
+  @override
+  State<_EraseOnUpdateTile> createState() => _EraseOnUpdateTileState();
+}
+
+class _EraseOnUpdateTileState extends State<_EraseOnUpdateTile> {
+  bool? _enabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _enabled = prefs.getBool('eraseOnUpdate') ?? false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localization = AppLocalizations.of(context);
+    return SwitchListTile(
+      title: Text(localization.eraseOnUpdateTitle),
+      subtitle: Text(localization.eraseOnUpdateDescription),
+      value: _enabled ?? false,
+      onChanged: (value) async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('eraseOnUpdate', value);
+        if (mounted) setState(() => _enabled = value);
+      },
     );
   }
 }

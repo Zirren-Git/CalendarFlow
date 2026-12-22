@@ -81,16 +81,6 @@ class PlannerDestinationRegistry {
     accent: plannerSky,
   );
 
-  /// The user's own events, which are the events a CalDAV source syncs.
-  static const events = PlannerDestination(
-    id: 'events',
-    label: _eventsLabel,
-    lightIcon: PhosphorIconsLight.calendarBlank,
-    filledIcon: PhosphorIconsFill.calendarBlank,
-    path: '/events',
-    accent: plannerMint,
-  );
-
   /// The school timetable imported from Skola24.
   static const schedule = PlannerDestination(
     id: 'schedule',
@@ -139,7 +129,6 @@ class PlannerDestinationRegistry {
   static const all = <PlannerDestination>[
     home,
     calendar,
-    events,
     schedule,
     tests,
     food,
@@ -173,7 +162,6 @@ class PlannerDestinationRegistry {
 
 String _homeLabel(AppLocalizations l) => l.dashboard;
 String _calendarLabel(AppLocalizations l) => l.calendar;
-String _eventsLabel(AppLocalizations l) => l.events;
 String _scheduleLabel(AppLocalizations l) => l.schedule;
 String _testsLabel(AppLocalizations l) => l.gtcTestsTitle;
 String _foodLabel(AppLocalizations l) => l.foodTitle;

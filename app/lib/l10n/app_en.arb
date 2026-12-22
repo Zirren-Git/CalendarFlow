@@ -1013,5 +1013,7 @@
   "people": "People",
   "places": "Places",
   "date": "Date",
-  "errorCardHint": "The full stack is in CalendarFlow-error.log in the temp folder."
+  "errorCardHint": "The full stack is in CalendarFlow-error.log in the temp folder.",
+  "eraseOnUpdateTitle": "Erase data when updating",
+  "eraseOnUpdateDescription": "When on, an update erases local data so the app starts from zero. When off, an update keeps everything."
 }

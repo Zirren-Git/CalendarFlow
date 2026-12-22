@@ -1013,5 +1013,7 @@
   "people": "Personer",
   "places": "Platser",
   "date": "Datum",
-  "errorCardHint": "Full stack finns i CalendarFlow-error.log i den tillfälliga mappen."
+  "errorCardHint": "Full stack finns i CalendarFlow-error.log i den tillfälliga mappen.",
+  "eraseOnUpdateTitle": "Rensa data vid uppdatering",
+  "eraseOnUpdateDescription": "När på raderas lokala data vid en uppdatering så appen börjar från noll. När av behålls allt vid en uppdatering."
 }

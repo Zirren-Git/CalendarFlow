@@ -15,6 +15,7 @@ import 'package:flow/api/storage/gtc/service.dart';
 import 'package:flow/api/storage/skola24/background.dart';
 import 'package:flow/api/storage/skola24/client.dart';
 import 'package:flow/api/storage/skola24/service.dart';
+import 'package:flow/api/directory.dart';
 import 'package:flow/api/storage/sources.dart';
 import 'package:flow/widgets/snapshot_builder.dart';
 import 'package:flow/widgets/widget_sync.dart';
@@ -109,6 +110,17 @@ Future<void> startApp(List<String> args) async {
 
   final prefs = await SharedPreferences.getInstance();
   final settingsCubit = SettingsCubit(prefs);
+  // The opt-in wipe: when the user asked for it and the app just updated,
+  // local data goes away so the app starts from zero. The flag and the stored
+  // version are read before anything else can reset or delete them.
+  final packageVersion = await _packageVersion();
+  final lastVersion = prefs.getString('lastSeenVersion');
+  if ((prefs.getBool('eraseOnUpdate') ?? false) &&
+      lastVersion != null &&
+      lastVersion != packageVersion) {
+    await _eraseLocalData(prefs);
+  }
+  await prefs.setString('lastSeenVersion', packageVersion);
   final alarmCubit = AlarmCubit(prefs);
   final taskCubit = TaskCubit(prefs);
 
@@ -518,5 +530,32 @@ class _ErrorCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The version the running build reports, as `version+build`.
+Future<String> _packageVersion() async {
+  try {
+    final info = await PackageInfo.fromPlatform();
+    return '${info.version}+${info.buildNumber}';
+  } catch (_) {
+    return 'unknown';
+  }
+}
+
+/// Removes the local database and every preference except the two keys this
+/// wipe itself keeps: the flag and the stored version.
+Future<void> _eraseLocalData(SharedPreferences prefs) async {
+  try {
+    final dir = await getFlowDirectory();
+    final db = File('$dir/flow.db');
+    if (db.existsSync()) db.deleteSync();
+  } catch (_) {
+    // A file that cannot be removed must not take the app down; the
+    // preferences are cleared below regardless.
+  }
+  for (final key in prefs.getKeys().toList()) {
+    if (key == 'eraseOnUpdate' || key == 'lastSeenVersion') continue;
+    await prefs.remove(key);
   }
 }

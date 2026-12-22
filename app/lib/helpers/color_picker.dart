@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -134,19 +135,12 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                 ),
               ),
               const SizedBox(height: 16),
-              _labelledSlider(
-                label: localization.hue,
-                display: '${_hsl.hue.round()}°',
-                value: _hsl.hue,
-                max: 360,
-                onChanged: (value) => _updateHSL(hue: value),
-              ),
-              _labelledSlider(
-                label: localization.saturation,
-                display: '${(_hsl.saturation * 100).round()}%',
-                value: _hsl.saturation,
-                max: 1,
-                onChanged: (value) => _updateHSL(saturation: value),
+              _ColorWheel(
+                hue: _hsl.hue,
+                saturation: _hsl.saturation,
+                lightness: _hsl.lightness,
+                onChanged: (hue, saturation) =>
+                    _updateHSL(hue: hue, saturation: saturation),
               ),
               _labelledSlider(
                 label: localization.lightness,
@@ -273,4 +267,126 @@ class _PresetSwatch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The classic colour wheel: hue around the circle, saturation along the
+/// radius, lightness on the slider under the wheel.
+class _ColorWheel extends StatelessWidget {
+  const _ColorWheel({
+    required this.hue,
+    required this.saturation,
+    required this.lightness,
+    required this.onChanged,
+  });
+
+  final double hue;
+  final double saturation;
+  final double lightness;
+  final void Function(double hue, double saturation) onChanged;
+
+  void _report(Offset local, double side) {
+    final center = Offset(side / 2, side / 2);
+    final dx = local.dx - center.dx;
+    final dy = local.dy - center.dy;
+    final radius = side / 2;
+    final sat = (math.sqrt(dx * dx + dy * dy) / radius).clamp(0.0, 1.0);
+    var angle = math.atan2(dy, dx) * 180 / math.pi;
+    if (angle < 0) angle += 360;
+    onChanged(angle, sat);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) => GestureDetector(
+          onTapDown: (d) => _report(d.localPosition, constraints.maxWidth),
+          onPanStart: (d) => _report(d.localPosition, constraints.maxWidth),
+          onPanUpdate: (d) => _report(d.localPosition, constraints.maxWidth),
+          child: CustomPaint(
+            painter: _WheelPainter(
+              hue: hue,
+              saturation: saturation,
+              lightness: lightness,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Draws the hue ring, the saturation ramp and the mark of the picked spot.
+class _WheelPainter extends CustomPainter {
+  const _WheelPainter({
+    required this.hue,
+    required this.saturation,
+    required this.lightness,
+  });
+
+  final double hue;
+  final double saturation;
+  final double lightness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.shortestSide / 2;
+    // The wheel is drawn as polar segments: hue by angle, saturation by ring.
+    // Gradients of this kind are not available on the forked paint stack, so
+    // the rings are painted directly, which costs one paint call per segment.
+    const rings = 8;
+    const segments = 72;
+    for (var ring = 0; ring < rings; ring++) {
+      final inner = radius * ring / rings;
+      final outer = radius * (ring + 1) / rings;
+      final width = (outer - inner) + 1;
+      final mid = (inner + outer) / 2;
+      for (var seg = 0; seg < segments; seg++) {
+        final angle = 360.0 * seg / segments;
+        final paint = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..color = HSLColor.fromAHSL(
+            1,
+            angle,
+            ring / (rings - 1),
+            lightness,
+          ).toColor();
+        canvas.drawArc(
+          Rect.fromCircle(center: center, radius: mid),
+          angle * math.pi / 180 - 360.0 / segments * math.pi / 360,
+          360.0 / segments * math.pi / 180 + 0.02,
+          false,
+          paint,
+        );
+      }
+    }
+    final angle = hue * math.pi / 180;
+    final mark = center +
+        Offset(math.cos(angle), math.sin(angle)) * (saturation * radius);
+    canvas.drawCircle(
+      mark,
+      7,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = Colors.white,
+    );
+    canvas.drawCircle(
+      mark,
+      7,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.black87,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WheelPainter old) =>
+      old.hue != hue ||
+      old.saturation != saturation ||
+      old.lightness != lightness;
 }

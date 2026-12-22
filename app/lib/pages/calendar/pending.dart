@@ -76,12 +76,7 @@ class _CalendarPendingViewState extends State<CalendarPendingView> {
       event: widget.filter.sourceEvent,
       child: Column(
         children: [
-          CalendarFilterView(
-            initialFilter: widget.filter,
-            onChanged: widget.onFilterChanged,
-            past: false,
-          ),
-          const SizedBox(height: 8),
+
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) =>
