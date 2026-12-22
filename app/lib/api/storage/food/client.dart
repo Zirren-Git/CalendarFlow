@@ -202,6 +202,7 @@ List<FoodRestaurant> parseLindholmenRestaurants(String html) {
         latitude: latitude.toDouble(),
         longitude: longitude.toDouble(),
         rating: entry['rating'] is num ? (entry['rating'] as num).toDouble() : 0,
+        campus: FoodRestaurant.campusForLongitude(longitude.toDouble()),
       ),
     );
   }

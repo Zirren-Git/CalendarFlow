@@ -2,6 +2,7 @@
 library;
 
 import 'dart:convert';
+import 'school_location.dart';
 
 /// Encoding used for a menu that has been cached. A menu is small enough that
 /// SharedPreferences holds it whole, and a JSON string keeps the cache readable
@@ -183,6 +184,7 @@ class FoodRestaurant {
     required this.latitude,
     required this.longitude,
     this.rating = 0,
+    this.campus = SchoolLocation.lindholmen,
   });
 
   /// Identifier the source uses for this restaurant, used to build links.
@@ -193,6 +195,23 @@ class FoodRestaurant {
 
   /// Rating out of five, or 0 when the source has none for it.
   final double rating;
+
+  /// The campus this restaurant sits on. The source labels nothing, the
+  /// position does: the Volvo Cars campus cluster in Torslanda sits west of
+  /// [torslandaLongitudeLimit], everything else east of it.
+  final SchoolLocation campus;
+
+  /// Longitude in degrees west of which a restaurant belongs to the Volvo
+  /// Cars campus in Torslanda rather than to the Lindholmen side. The four
+  /// campus restaurants cluster near 11.83-11.87 while every city and
+  /// Lindholmen restaurant sits east of 11.91.
+  static const double torslandaLongitudeLimit = 11.90;
+
+  /// The campus [longitude] falls on.
+  static SchoolLocation campusForLongitude(double longitude) =>
+      longitude < torslandaLongitudeLimit
+      ? SchoolLocation.torslanda
+      : SchoolLocation.lindholmen;
 
   factory FoodRestaurant.fromJson(Map<String, dynamic> json) =>
       FoodRestaurant(
@@ -205,6 +224,14 @@ class FoodRestaurant {
                 .toDouble(),
         rating:
             (json['rating'] is num ? json['rating'] as num : 0).toDouble(),
+        campus: json['campus'] is int &&
+                (json['campus'] as int) >= 0 &&
+                (json['campus'] as int) < SchoolLocation.values.length
+            ? SchoolLocation.values[json['campus'] as int]
+            : campusForLongitude(
+                (json['longitude'] is num ? json['longitude'] as num : 0)
+                    .toDouble(),
+              ),
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -213,6 +240,7 @@ class FoodRestaurant {
     'latitude': latitude,
     'longitude': longitude,
     'rating': rating,
+    'campus': campus.index,
   };
 
   /// Google Maps walking directions to this restaurant.

@@ -135,7 +135,15 @@ class _CalendarFilterViewState extends State<CalendarFilterView> {
           mainAxisSize: MainAxisSize.min,
           children:
               <Widget>[
-                    ...EventStatus.values.map((status) {
+                    // The status and exam chips are gone on request: the
+                    // calendar shows the items, the chips only hid them.
+                    ...EventStatus.values
+                        .where(
+                          (status) =>
+                              status != EventStatus.confirmed &&
+                              status != EventStatus.cancelled,
+                        )
+                        .map((status) {
                       final selected = !_filter.hiddenStatuses.contains(status);
                       return InputChip(
                         label: Text(status.getLocalizedName(context)),
@@ -170,6 +178,7 @@ class _CalendarFilterViewState extends State<CalendarFilterView> {
                     // imported lessons and the imported tests go.
                     for (final category in CalendarItemCategory.values)
                       if (category != CalendarItemCategory.none &&
+                          category != CalendarItemCategory.exam &&
                           !_hiddenByTab)
                         InputChip(
                           label: Text(

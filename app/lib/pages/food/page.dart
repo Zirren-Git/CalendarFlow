@@ -119,8 +119,11 @@ class TorslandaMenu extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final menu = state.torslandaMenu;
+    final campusRestaurants = state.lindholmenRestaurants
+        .where((item) => item.campus == SchoolLocation.torslanda)
+        .toList();
 
-    if (menu == null) {
+    if (menu == null && campusRestaurants.isEmpty) {
       return _FoodMessage(
         icon: state.loading
             ? PhosphorIconsLight.bowlFood
@@ -130,13 +133,27 @@ class TorslandaMenu extends StatelessWidget {
       );
     }
 
-    final coversThisWeek = menu.coversWeekOf(DateTime.now());
+    final bool? coversThisWeek = menu?.coversWeekOf(DateTime.now());
 
     return RefreshIndicator(
       onRefresh: () => context.read<FoodCubit>().refresh(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
+          if (campusRestaurants.isNotEmpty) ...[
+            Text(
+              localizations.foodRestaurantCount(campusRestaurants.length),
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            for (final restaurant in campusRestaurants)
+              _RestaurantTile(
+                restaurant: restaurant,
+                onTap: () => openWalkingDirections(restaurant),
+              ),
+            const SizedBox(height: 16),
+          ],
+          if (menu != null) ...[
           Text(
             localizations.foodMenuFor('${menu.isoWeek}'),
             style: theme.textTheme.titleMedium,
@@ -153,7 +170,7 @@ class TorslandaMenu extends StatelessWidget {
           // A menu the canteen has not refreshed for the current week is still
           // worth showing, but saying so is what stops a user being surprised
           // by last week's lunch.
-          if (!coversThisWeek) ...[
+          if (coversThisWeek == false) ...[
             const SizedBox(height: 8),
             Text(
               localizations.foodStaleMenu('${menu.isoWeek}'),
@@ -171,6 +188,7 @@ class TorslandaMenu extends StatelessWidget {
               icon: PhosphorIconsLight.bowlFood,
               message: localizations.foodNoDishOfTheDay,
             ),
+          ],
         ],
       ),
     );
@@ -289,7 +307,9 @@ class _LindholmenRestaurantsState extends State<LindholmenRestaurants> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final restaurants = widget.state.lindholmenRestaurants;
+    final restaurants = widget.state.lindholmenRestaurants
+        .where((item) => item.campus == SchoolLocation.lindholmen)
+        .toList();
 
     if (restaurants.isEmpty) {
       return _FoodMessage(
@@ -357,6 +377,48 @@ class _LindholmenRestaurantsState extends State<LindholmenRestaurants> {
     final uri = Uri.parse(restaurant.walkingDirectionsUrl());
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
+}
+
+/// One restaurant row in the Torslanda list.
+class _RestaurantTile extends StatelessWidget {
+  const _RestaurantTile({required this.restaurant, this.onTap});
+
+  final FoodRestaurant restaurant;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final localizations = AppLocalizations.of(context);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: CircleAvatar(
+        backgroundColor: theme.colorScheme.surfaceContainerHighest,
+        child: Text(
+          restaurant.name.characters.first.toUpperCase(),
+          style: theme.textTheme.labelLarge,
+        ),
+      ),
+      title: Text(restaurant.name),
+      subtitle: Text(
+        restaurant.rating > 0
+            ? localizations.foodRating(
+                restaurant.rating.toStringAsFixed(1),
+              )
+            : localizations.foodUnrated,
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+/// Opens Google Maps' walking directions in the browser or the Maps app.
+///
+/// Launched rather than embedded, because the Directions API would need an
+/// API key this app does not have and should not embed.
+Future<void> openWalkingDirections(FoodRestaurant restaurant) async {
+  final uri = Uri.parse(restaurant.walkingDirectionsUrl());
+  await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
 /// The map of the area around [restaurant], built from OpenStreetMap tiles.

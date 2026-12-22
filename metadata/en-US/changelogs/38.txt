@@ -1,4 +1,5 @@
-* Check the first-run guide: a new install still opens on it, and a returning user lands straight on the overview
-* Say in Settings what the setup guide is for, so it can be found again without hunting
+* Matfliken: restaurangerna vid Volvo Cars-platsen ligger nu under Torslanda
+* Torslanda-fliken visar dessa restauranger utöver veckomenyn
+* Kalendern visar inte långre chiparna prov, bekräftad och avbokad
 
-Read more here: https://flux.dev/flow/3.0.6
+Read more here: https://flow.linwood.dev/downloads
