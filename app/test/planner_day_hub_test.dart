@@ -122,6 +122,12 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Keep'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.enterText(find.byType(TextField), 'buy milk');
       await tester.tap(find.text('Keep'));
       await tester.pump();
@@ -168,6 +174,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Prov'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Prov'), findsOneWidget);
       expect(find.text('Thursday'), findsOneWidget);
       expect(find.text('Sara Torslanda'), findsOneWidget);

@@ -136,7 +136,7 @@ void main() {
       );
       expect(next.isVisible(PlannerHubModule.timeline), isFalse);
       expect(next.hidden, <PlannerHubModule>[PlannerHubModule.timeline]);
-      expect(next.visible, hasLength(4));
+      expect(next.visible, hasLength(6));
     });
 
     test('hiding a hidden module changes nothing', () {

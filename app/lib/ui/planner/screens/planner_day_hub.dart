@@ -97,8 +97,33 @@ class PlannerConnection {
   final Color? color;
 }
 
-/// Everything the day hub draws.
+/// One bar of the progress module: a weekday and how much of it is done.
+class PlannerBarEntry {
+  const PlannerBarEntry({
+    required this.label,
+    required this.ratio,
+    required this.done,
+    required this.total,
+  });
+
+  final String label;
+  final double ratio;
+  final int done;
+  final int total;
+}
+
+/// One square of the heatmap: a day and the share of its tasks that is done.
 ///
+/// A null ratio means the day holds no tasks at all, which the grid draws as
+/// an empty square rather than a zero-filled one.
+class PlannerHeatDay {
+  const PlannerHeatDay({required this.date, this.ratio});
+
+  final DateTime date;
+  final double? ratio;
+}
+
+/// Everything the day hub draws.///
 /// The hub takes its data and keeps none of it, so a test renders the whole hub
 /// from a value it builds by hand. The screen reads the cubits and builds this
 /// value, which is what keeps the hub testable without a database.
@@ -109,6 +134,8 @@ class PlannerDayHubData {
     this.upcoming = const <PlannerUpcomingEntry>[],
     this.connections = const <PlannerConnection>[],
     this.notes = const <String>[],
+    this.weeklyBars = const <PlannerBarEntry>[],
+    this.heatDays = const <PlannerHeatDay>[],
   });
 
   /// The tasks of the selected day, done ones included.
@@ -126,6 +153,11 @@ class PlannerDayHubData {
   /// The titles of the notes already written, newest first.
   final List<String> notes;
 
+  /// One bar per day of the current week, from the task list.
+  final List<PlannerBarEntry> weeklyBars;
+
+  /// One square per day over the last twelve weeks.
+  final List<PlannerHeatDay> heatDays;
   /// The tasks that are done, which is the ring's numerator.
   int get doneCount => tasks.where((task) => task.done).length;
 }
@@ -155,6 +187,8 @@ class PlannerDayHub extends StatelessWidget {
     this.overviewDoneLabel = 'Everything is done',
     this.labels = const PlannerLabels(),
     this.onKeepNote,
+    this.onReorderModule,
+    this.onResizeModule,
   });
 
   /// Everything the hub draws.
@@ -204,15 +238,36 @@ class PlannerDayHub extends StatelessWidget {
   /// only collects notes has nothing to write them to.
   final ValueChanged<String>? onKeepNote;
 
+  /// Moves the module dragged onto the slot at [to] in front of it.
+  ///
+  /// Null leaves the modules in place and hides the drag, which is what a
+  /// read-only hub gets.
+  final void Function(PlannerHubModule from, int to)? onReorderModule;
+
+  /// Resizes the module between a column and the whole row.
+  final void Function(PlannerHubModule module)? onResizeModule;
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final twoColumns = constraints.maxWidth >= _plannerHubBentoBreakpoint;
         final modules = <Widget>[
-          for (final module in customization.visible) _moduleFor(module),
+          for (final (index, module) in customization.visible.indexed)
+            _DragSlot(
+              module: module,
+              index: index,
+              title: titles[module] ?? '',
+              resized:
+                  customization.sizeOf(module) == PlannerHubModuleSize.wide ||
+                  module == PlannerHubModule.overview,
+              onReorder: onReorderModule,
+              onResize: onResizeModule == null
+                  ? null
+                  : () => onResizeModule!(module),
+              labels: labels,
+              child: _moduleFor(module),
+            ),
         ];
-
         return CustomScrollView(
           slivers: [
             if (onCustomize != null)
@@ -248,58 +303,70 @@ class PlannerDayHub extends StatelessWidget {
 
   /// Puts the modules into the grid.
   ///
-  /// The overview is the module the user reads first, so it spans the full width
-  /// and the rest sit beside it. On a phone everything is one column in the
-  /// order the user chose.
+  /// A wide module takes the whole row and the normal ones pair up into the
+  /// two columns, so the order the user chose stays readable. On a phone
+  /// everything is one column in that same order.
   List<Widget> _layOut(List<Widget> modules, bool twoColumns) {
     if (!twoColumns) return modules;
 
-    final overviewIndex = modules.indexWhere(
-      (widget) => widget is _OverviewModule,
-    );
-    if (overviewIndex < 0) return modules;
-
-    final overview = modules.removeAt(overviewIndex);
-    // The columns are filled from the front, so the first module of each pair is
-    // in the left column and the order the user chose is still readable.
+    final rows = <Widget>[];
     final left = <Widget>[];
     final right = <Widget>[];
-    for (var index = 0; index < modules.length; index++) {
-      (index.isEven ? left : right).add(modules[index]);
+    void flush() {
+      if (left.isEmpty && right.isEmpty) return;
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                children: [
+                  for (final widget in left)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: plannerSpaceM),
+                      child: widget,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: plannerSpaceM),
+            Expanded(
+              child: Column(
+                children: [
+                  for (final widget in right)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: plannerSpaceM),
+                      child: widget,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+      rows.add(const SizedBox(height: plannerSpaceM));
+      left.clear();
+      right.clear();
     }
 
-    return <Widget>[
-      overview,
-      const SizedBox(height: plannerSpaceM),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              children: [
-                for (final widget in left)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: plannerSpaceM),
-                    child: widget,
-                  ),
-              ],
-            ),
+    for (final widget in modules) {
+      final wide = widget is _DragSlot && widget.resized;
+      if (wide) {
+        flush();
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: plannerSpaceM),
+            child: widget,
           ),
-          const SizedBox(width: plannerSpaceM),
-          Expanded(
-            child: Column(
-              children: [
-                for (final widget in right)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: plannerSpaceM),
-                    child: widget,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ];
+        );
+        continue;
+      }
+      (left.length <= right.length ? left : right).add(widget);
+      if (left.length + right.length == 2) flush();
+    }
+    flush();
+    if (rows.isNotEmpty) rows.removeLast();
+    return rows;
   }
 
   /// The widget one module draws.
@@ -347,6 +414,19 @@ class PlannerDayHub extends StatelessWidget {
           onAdd: onAddNote,
           onKeepNote: onKeepNote,
           labels: labels,
+        );
+      case PlannerHubModule.progress:
+        return _ProgressModule(
+          title: title,
+          accent: accent,
+          bars: data.weeklyBars,
+          emptyLabel: labels.emptyTimeline,
+        );
+      case PlannerHubModule.heatmap:
+        return _HeatmapModule(
+          title: title,
+          accent: accent,
+          days: data.heatDays,
         );
       case PlannerHubModule.connections:
         return _ConnectionsModule(
@@ -796,6 +876,256 @@ class _ConnectionsModule extends StatelessWidget {
                 ],
               ],
             ),
+    );
+  }
+}
+
+
+/// A hub slot: a module card that can be dragged to a new place and resized.
+///
+/// The drag waits for a long press, so a vertical swipe still scrolls the hub
+/// instead of lifting a card the user meant to scroll past. The resize grip
+/// floats over the card corner, which keeps the card header free for its own
+/// actions.
+class _DragSlot extends StatelessWidget {
+  const _DragSlot({
+    required this.module,
+    required this.index,
+    required this.title,
+    required this.resized,
+    required this.onReorder,
+    required this.onResize,
+    required this.labels,
+    required this.child,
+  });
+
+  final PlannerHubModule module;
+  final int index;
+  final String title;
+  final bool resized;
+  final void Function(PlannerHubModule from, int to)? onReorder;
+  final VoidCallback? onResize;
+  final PlannerLabels labels;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = plannerColorsOf(context);
+    final theme = Theme.of(context);
+    if (onReorder == null) {
+      return _stack(context, child);
+    }
+    return Draggable<PlannerHubModule>(
+      data: module,
+      feedback: Material(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(plannerCardRadius),
+        elevation: 8,
+        child: Padding(
+          padding: const EdgeInsets.all(plannerSpaceM),
+          child: Text(
+            title,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: colors.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(
+        opacity: 0.35,
+        child: _stack(context, child),
+      ),
+      child: DragTarget<PlannerHubModule>(
+        onWillAcceptWithDetails: (details) => details.data != module,
+        onAcceptWithDetails: (details) => onReorder!(details.data, index),
+        builder: (context, candidate, rejected) => AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(plannerCardRadius + 4),
+            border: Border.all(
+              color: candidate.isNotEmpty
+                  ? colors.accent
+                  : Colors.transparent,
+              width: 2,
+            ),
+          ),
+          child: _stack(context, child),
+        ),
+      ),
+    );
+  }
+
+  Widget _stack(BuildContext context, Widget card) {
+    final colors = plannerColorsOf(context);
+    return Stack(
+      children: [
+        card,
+        if (onResize != null)
+          Positioned(
+            right: plannerSpaceS,
+            bottom: plannerSpaceS,
+            child: Tooltip(
+              message: resized
+                  ? labels.resize
+                  : labels.resizeWide,
+              child: Material(
+                color: colors.card.withValues(alpha: 0.85),
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onResize,
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(
+                      resized
+                          ? Icons.close_fullscreen
+                          : Icons.open_in_full,
+                      size: 14,
+                      color: colors.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Bars of how much work each day of the week holds.
+class _ProgressModule extends StatelessWidget {
+  const _ProgressModule({
+    required this.title,
+    required this.accent,
+    required this.bars,
+    required this.emptyLabel,
+  });
+
+  final String title;
+  final Color accent;
+  final List<PlannerBarEntry> bars;
+  final String emptyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = plannerColorsOf(context);
+    final theme = Theme.of(context);
+    return PlannerModuleCard(
+      title: title,
+      icon: Icons.bar_chart,
+      accent: accent,
+      collapsible: false,
+      child: bars.isEmpty
+          ? Text(
+              emptyLabel,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.textMuted,
+              ),
+            )
+          : Column(
+              children: [
+                for (final bar in bars)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: plannerSpaceS),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 36,
+                          child: Text(
+                            bar.label,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) =>
+                                AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: plannerWash(accent, alpha: 0.18),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: FractionallySizedBox(
+                                alignment: Alignment.centerLeft,
+                                widthFactor: bar.ratio.clamp(0.0, 1.0),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: accent,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: plannerSpaceS),
+                        SizedBox(
+                          width: 40,
+                          child: Text(
+                            '${bar.done}/${bar.total}',
+                            textAlign: TextAlign.right,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+/// A grid of squares, one per day, filled by how much of the day was done.
+class _HeatmapModule extends StatelessWidget {
+  const _HeatmapModule({
+    required this.title,
+    required this.accent,
+    required this.days,
+  });
+
+  final String title;
+  final Color accent;
+  final List<PlannerHeatDay> days;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = plannerColorsOf(context);
+    return PlannerModuleCard(
+      title: title,
+      icon: Icons.grid_view,
+      accent: accent,
+      collapsible: false,
+      child: Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        children: [
+          for (final day in days)
+            Tooltip(
+              message:
+                  '${day.date.toIso8601String().substring(0, 10)}  '
+                  '${day.ratio == null ? '' : '${(day.ratio! * 100).round()}%'}',
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: day.ratio == null
+                      ? colors.hairline
+                      : plannerWash(accent, alpha: 0.25 + day.ratio! * 0.75),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

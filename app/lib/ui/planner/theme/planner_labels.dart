@@ -10,6 +10,8 @@ class PlannerLabels {
     this.add = 'Add',
     this.expand = 'Expand',
     this.collapse = 'Collapse',
+    this.resize = 'Resize',
+    this.resizeWide = 'Take the whole row',
     this.keep = 'Keep',
     this.hidden = 'Hidden',
     this.moveUp = 'Move up',
@@ -55,6 +57,10 @@ class PlannerLabels {
   /// The tooltips of a collapsible module card.
   final String expand;
   final String collapse;
+
+  /// The tooltips of the resize control on a module card.
+  final String resize;
+  final String resizeWide;
 
   /// The button that keeps a note the user typed on the hub.
   final String keep;

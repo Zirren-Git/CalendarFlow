@@ -17,6 +17,12 @@ enum PlannerHubModule {
   /// Today's events, one pastel block each.
   timeline,
 
+  /// Bars of how much work each day of the week holds.
+  progress,
+
+  /// A grid of squares, one per day, filled by how much was done.
+  heatmap,
+
   /// A place to type a note without leaving the hub.
   notes,
 
@@ -67,6 +73,16 @@ Map<PlannerHubModule, PlannerHubModuleInfo> plannerHubModuleInfo(
     icon: Icons.schedule_outlined,
     accent: plannerSky,
   ),
+  PlannerHubModule.progress: PlannerHubModuleInfo(
+    title: titles[PlannerHubModule.progress] ?? '',
+    icon: Icons.bar_chart,
+    accent: plannerSky,
+  ),
+  PlannerHubModule.heatmap: PlannerHubModuleInfo(
+    title: titles[PlannerHubModule.heatmap] ?? '',
+    icon: Icons.grid_view,
+    accent: plannerRose,
+  ),
   PlannerHubModule.notes: PlannerHubModuleInfo(
     title: titles[PlannerHubModule.notes] ?? '',
     icon: Icons.sticky_note_2_outlined,
@@ -85,10 +101,17 @@ Map<PlannerHubModule, PlannerHubModuleInfo> plannerHubModuleInfo(
 /// list of hidden ones, which is enough for both the "Customize Hub" dialog and
 /// for restoring the hub. A module that is neither visible nor hidden is not in
 /// this customization at all and falls back to the default order.
+/// How much room a module takes in the grid.
+///
+/// A normal module sits in one of the two columns on a wide screen; a wide
+/// module takes the whole row, which is what the resize control changes.
+enum PlannerHubModuleSize { normal, wide }
+
 class PlannerHubCustomization {
   const PlannerHubCustomization({
     this.visible = PlannerHubCustomization.defaultVisible,
     this.hidden = const <PlannerHubModule>[],
+    this.sizes = const <PlannerHubModule, PlannerHubModuleSize>{},
   });
 
   /// The modules the hub shows before the user changes anything.
@@ -96,6 +119,8 @@ class PlannerHubCustomization {
     PlannerHubModule.overview,
     PlannerHubModule.tasks,
     PlannerHubModule.timeline,
+    PlannerHubModule.progress,
+    PlannerHubModule.heatmap,
     PlannerHubModule.notes,
     PlannerHubModule.connections,
   ];
@@ -108,6 +133,13 @@ class PlannerHubCustomization {
 
   /// The modules the user hid, in the order they were hidden.
   final List<PlannerHubModule> hidden;
+
+  /// How much room each module takes, for the ones the user resized.
+  final Map<PlannerHubModule, PlannerHubModuleSize> sizes;
+
+  /// The room [module] takes, or normal when nothing was stored.
+  PlannerHubModuleSize sizeOf(PlannerHubModule module) =>
+      sizes[module] ?? PlannerHubModuleSize.normal;
 
   /// Every module the hub knows, visible first and then hidden.
   List<PlannerHubModule> get all => <PlannerHubModule>[...visible, ...hidden];
@@ -138,6 +170,21 @@ class PlannerHubCustomization {
     );
   }
 
+  /// Resizes [module], keeping every other module as it was.
+  PlannerHubCustomization withSize(PlannerHubModule module, PlannerHubModuleSize size) {
+    final next = Map<PlannerHubModule, PlannerHubModuleSize>.of(sizes);
+    if (size == PlannerHubModuleSize.normal) {
+      next.remove(module);
+    } else {
+      next[module] = size;
+    }
+    return PlannerHubCustomization(
+      visible: visible,
+      hidden: hidden,
+      sizes: next,
+    );
+  }
+
   /// Moves [module] to [index] among the visible modules.
   ///
   /// The index is clamped to the visible list, because a user cannot drag a
@@ -158,14 +205,22 @@ class PlannerHubCustomization {
   factory PlannerHubCustomization.fromNames(List<String> names) {
     final visibleParsed = <PlannerHubModule>[];
     final hiddenParsed = <PlannerHubModule>[];
+    final sizesParsed = <PlannerHubModule, PlannerHubModuleSize>{};
     for (final name in names) {
       final hidden = name.startsWith(hiddenPrefix);
-      final bare = hidden ? name.substring(hiddenPrefix.length) : name;
+      var bare = hidden ? name.substring(hiddenPrefix.length) : name;
+      PlannerHubModuleSize? size;
+      final suffix = bare.indexOf(':');
+      if (suffix > 0 && !hidden) {
+        if (bare.substring(suffix + 1) == 'w') size = PlannerHubModuleSize.wide;
+        bare = bare.substring(0, suffix);
+      }
       final module = PlannerHubModule.values.firstWhere(
         (item) => item.name == bare,
         orElse: () => PlannerHubModule.overview,
       );
       if (module.name != bare) continue;
+      if (size != null) sizesParsed[module] = size;
       final target = hidden ? hiddenParsed : visibleParsed;
       if (target.contains(module)) continue;
       target.add(module);
@@ -185,6 +240,7 @@ class PlannerHubCustomization {
     return PlannerHubCustomization(
       visible: visibleParsed,
       hidden: hiddenParsed,
+      sizes: sizesParsed,
     );
   }
 
@@ -202,7 +258,8 @@ class PlannerHubCustomization {
   /// key, and an unmarked name would bring a hidden module back on the next
   /// read.
   List<String> get names => <String>[
-    for (final module in visible) module.name,
+    for (final module in visible)
+      module.name + (sizeOf(module) == PlannerHubModuleSize.wide ? ':w' : ''),
     for (final module in hidden) '$hiddenPrefix${module.name}',
   ];
 
@@ -210,7 +267,19 @@ class PlannerHubCustomization {
   bool operator ==(Object other) =>
       other is PlannerHubCustomization &&
       _sameOrder(other.visible, visible) &&
-      _sameOrder(other.hidden, hidden);
+      _sameOrder(other.hidden, hidden) &&
+      _sameSizes(other.sizes, sizes);
+
+  static bool _sameSizes(
+    Map<PlannerHubModule, PlannerHubModuleSize> left,
+    Map<PlannerHubModule, PlannerHubModuleSize> right,
+  ) {
+    if (left.length != right.length) return false;
+    for (final entry in left.entries) {
+      if (right[entry.key] != entry.value) return false;
+    }
+    return true;
+  }
 
   @override
   int get hashCode => Object.hash(

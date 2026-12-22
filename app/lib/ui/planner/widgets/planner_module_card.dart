@@ -23,6 +23,9 @@ class PlannerModuleCard extends StatefulWidget {
     this.initiallyCollapsed = false,
     this.accent,
     this.onCollapsedChanged,
+    this.handle,
+    this.onResize,
+    this.resized = false,
     this.labels = const PlannerLabels(),
   });
 
@@ -62,6 +65,17 @@ class PlannerModuleCard extends StatefulWidget {
 
   /// The strings the header buttons show.
   final PlannerLabels labels;
+
+  /// A drag handle in the header, supplied by the hub so a module can be
+  /// rearranged by dragging it. Null leaves the header without one.
+  final Widget? handle;
+
+  /// Resizes the module between a column and the whole row. Null hides the
+  /// control, which is what a read-only module gets.
+  final VoidCallback? onResize;
+
+  /// Whether the module currently takes the whole row.
+  final bool resized;
 
   @override
   State<PlannerModuleCard> createState() => _PlannerModuleCardState();
@@ -104,6 +118,10 @@ class _PlannerModuleCardState extends State<PlannerModuleCard> {
               ),
               child: Row(
                 children: [
+                  if (widget.handle != null) ...[
+                    widget.handle!,
+                    const SizedBox(width: plannerSpaceS),
+                  ],
                   if (widget.leading != null)
                     widget.leading!
                   else if (widget.icon != null)
@@ -129,6 +147,16 @@ class _PlannerModuleCardState extends State<PlannerModuleCard> {
                     ),
                   ),
                   if (widget.trailing != null) widget.trailing!,
+                  if (widget.onResize != null)
+                    _CardAction(
+                      tooltip: widget.resized
+                          ? widget.labels.resize
+                          : widget.labels.resizeWide,
+                      onPressed: widget.onResize!,
+                      icon: widget.resized
+                          ? Icons.close_fullscreen
+                          : Icons.open_in_full,
+                    ),
                   if (widget.onAdd != null)
                     _CardAction(
                       tooltip: widget.labels.add,

@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'package:flow_api/models/event/item/model.dart';
 import 'package:flow_api/models/event/model.dart';
@@ -77,8 +78,62 @@ class PlannerHubBuilder {
       notes: <String>[
         for (final note in flow.notes) if (note.name.isNotEmpty) note.name,
       ],
+      weeklyBars: _weeklyBars(),
+      heatDays: _heatDays(),
     );
   }
+
+
+  /// One bar per day of the current week: the share of the tasks due that
+  /// day which is already done.
+  List<PlannerBarEntry> _weeklyBars() {
+    final monday = DateTime.now().subtract(
+      Duration(days: DateTime.now().weekday - 1),
+    );
+    return <PlannerBarEntry>[
+      for (var offset = 0; offset < 7; offset++)
+        _barFor(monday.add(Duration(days: offset))),
+    ];
+  }
+
+  PlannerBarEntry _barFor(DateTime date) {
+    final due = _tasksDueOn(date);
+    final done = due.where((task) => task.done).length;
+    return PlannerBarEntry(
+      label: DateFormat.E().format(date),
+      ratio: due.isEmpty ? 0 : done / due.length,
+      done: done,
+      total: due.length,
+    );
+  }
+
+  /// One square per day over the last twelve weeks, oldest first.
+  List<PlannerHeatDay> _heatDays() {
+    final today = DateTime.now();
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final start = monday.subtract(Duration(days: 7 * 11));
+    return <PlannerHeatDay>[
+      for (
+        var offset = 0;
+        offset <= today.difference(start).inDays;
+        offset++
+      )
+        _heatFor(start.add(Duration(days: offset)), today),
+    ];
+  }
+
+  PlannerHeatDay _heatFor(DateTime date, DateTime today) {
+    if (date.isAfter(today)) return PlannerHeatDay(date: date);
+    final due = _tasksDueOn(date);
+    if (due.isEmpty) return PlannerHeatDay(date: date);
+    final done = due.where((task) => task.done).length;
+    return PlannerHeatDay(date: date, ratio: done / due.length);
+  }
+
+  List<SchoolTask> _tasksDueOn(DateTime date) => tasks.where((task) {
+    final due = task.dueAt;
+    return due != null && _isSameDay(due, date);
+  }).toList();
 
   /// The tasks of [day]: the ones due that day, the overdue ones, and the
   /// undated ones, because an undated task is a "sometime" job that belongs to

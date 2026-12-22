@@ -190,7 +190,27 @@ class _PlannerDailyHubScreenState extends State<PlannerDailyHubScreen> {
       onAddNote: () => _openQuickAdd(PlannerQuickAddKind.note),
       onKeepNote: _keepNote,
       onCustomize: _customizeHub,
+      onReorderModule: _reorderModule,
+      onResizeModule: _resizeModule,
     );
+  }
+
+
+
+  /// Moves a module onto the slot the user dropped it on.
+  void _reorderModule(PlannerHubModule from, int to) {
+    setState(() => _customization = _customization.withReordered(from, to));
+    unawaited(_store?.write(_customization));
+  }
+
+  /// Swaps a module between one column and the whole row.
+  void _resizeModule(PlannerHubModule module) {
+    final next =
+        _customization.sizeOf(module) == PlannerHubModuleSize.wide
+        ? PlannerHubModuleSize.normal
+        : PlannerHubModuleSize.wide;
+    setState(() => _customization = _customization.withSize(module, next));
+    unawaited(_store?.write(_customization));
   }
 
   List<PlannerHubReminder> _reminders(AlarmState state) => <PlannerHubReminder>[
@@ -283,6 +303,8 @@ class _PlannerDailyHubScreenState extends State<PlannerDailyHubScreen> {
         PlannerHubModule.tasks: l.tasks,
         PlannerHubModule.timeline: l.calendar,
         PlannerHubModule.notes: l.notes,
+        PlannerHubModule.progress: l.moduleProgress,
+        PlannerHubModule.heatmap: l.moduleHeatmap,
         PlannerHubModule.connections: _labels().sectionPeople,
       };
 
