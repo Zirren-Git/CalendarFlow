@@ -1,4 +1,5 @@
 import 'package:flow/helpers/event.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_leap/material_leap.dart';
@@ -62,6 +63,20 @@ class CalendarListTile extends StatelessWidget {
         break;
     }
     final main = eventItem.main;
+    // The colour the user picked wins, then the category colour, then the
+    // status colour. It is resolved once so the leading chip and its icon agree.
+    final itemColor = model.category != CalendarItemCategory.none
+        ? main.resolveColor(
+            lessonColor: parseCalendarItemColor(
+              context.read<SettingsCubit>().state.lessonColor,
+            ),
+            examColor: parseCalendarItemColor(
+              context.read<SettingsCubit>().state.examColor,
+            ),
+            useScheduleColors:
+                context.read<SettingsCubit>().state.useScheduleColors,
+          )
+        : model.status.getColor();
     return ListTile(
       title: Text(name ?? ''),
       subtitle: Wrap(
@@ -73,30 +88,23 @@ class CalendarListTile extends StatelessWidget {
       ),
       leading: Tooltip(
         message: model.status.getLocalizedName(context),
-        child: PhosphorIcon(
-          switch (main.type) {
-            CalendarItemType.appointment => PhosphorIconsLight.calendar,
-            CalendarItemType.moment => PhosphorIconsLight.smiley,
-            CalendarItemType.pending => PhosphorIconsLight.clock,
-          },
-          // The colour the user picked for this item wins, because that is
-          // the whole point of picking one. Without one, the category colour
-          // distinguishes an exam from a lesson at a glance, which is what the
-          // user came to the calendar to see. The month view and the item
-          // editor already resolve the colour this way; this tile did not, so a
-          // colour picked here showed everywhere except in the list.
-          color: model.category != CalendarItemCategory.none
-              ? main.resolveColor(
-                  lessonColor: parseCalendarItemColor(
-                    context.read<SettingsCubit>().state.lessonColor,
-                  ),
-                  examColor: parseCalendarItemColor(
-                    context.read<SettingsCubit>().state.examColor,
-                  ),
-                  useScheduleColors:
-                      context.read<SettingsCubit>().state.useScheduleColors,
-                )
-              : model.status.getColor(),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: plannerWash(itemColor, alpha: 0.18),
+            borderRadius: BorderRadius.circular(plannerChipRadius),
+          ),
+          child: Center(
+            child: PhosphorIcon(
+              switch (main.type) {
+                CalendarItemType.appointment => PhosphorIconsLight.calendar,
+                CalendarItemType.moment => PhosphorIconsLight.smiley,
+                CalendarItemType.pending => PhosphorIconsLight.clock,
+              },
+              color: itemColor,
+            ),
+          ),
         ),
       ),
       onTap: () {

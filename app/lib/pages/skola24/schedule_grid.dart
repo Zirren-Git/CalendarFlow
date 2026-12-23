@@ -4,7 +4,8 @@ import 'package:flow/helpers/color.dart';
 import 'package:flow/helpers/date.dart';
 import 'package:flow/api/storage/skola24/service.dart';
 import 'package:flow/cubits/settings.dart';
-import 'package:flow/helpers/event.dart';
+import 'package:flow/helpers/event.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow/models/school_location.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -634,14 +635,15 @@ final class _LessonBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final background = color ?? theme.colorScheme.secondaryContainer;
-    // A school's colour is drawn on a block of that colour, so the foreground
-    // has to be chosen from the block itself: a pale subject colour on the dark
-    // theme still needs dark text, and a theme token is light there. The
-    // themed fallback already carries the right foreground of its own.
-    final onBackground = color == null
-        ? theme.colorScheme.onSecondaryContainer
-        : onColorFor(background);
+    // When the school does not publish a subject colour, the block takes a
+    // stable accent derived from the subject name, so a subject keeps one colour
+    // across the grid.
+    final accent = plannerAccentFor(lesson.name, plannerColorsOf(context));
+    final background = color ?? accent;
+    // The block's colour is drawn on the block, so the foreground has to be
+    // chosen from the block itself: a pale subject colour on the dark theme
+    // still needs dark text, and a theme token is light there.
+    final onBackground = onColorFor(background);
 
     return Positioned(
       top: top,

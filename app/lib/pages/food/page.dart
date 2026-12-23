@@ -5,6 +5,7 @@ import 'package:flow/helpers/date.dart';
 import 'package:flow/models/food_menu.dart';
 import 'package:flow/models/school_location.dart';
 import 'package:flow/widgets/navigation.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -207,7 +208,7 @@ class _MenuDayCard extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final date = menu.monday.add(Duration(days: day.weekday - 1));
-    final accent = theme.colorScheme.primary;
+    final accent = plannerColorsOf(context).accent;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),

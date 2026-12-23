@@ -13,38 +13,49 @@ import 'package:flutter/material.dart';
 /// Canvas the application paints on.
 ///
 /// The canvas is darker than a card in dark mode and lighter in light mode, so
-/// a card reads as an object that sits on the canvas without a shadow.
-const Color plannerCanvasLight = Color(0xFFF7F8FA);
-const Color plannerCanvasDark = Color(0xFF121316);
+/// a card reads as an object that sits on the canvas without a shadow. The
+/// palette follows the sleek 2025 dark-ui pattern: a deep slate canvas, one
+/// electric accent, and muted slate text.
+const Color plannerCanvasLight = Color(0xFFF8FAFC);
+const Color plannerCanvasDark = Color(0xFF0F172A);
 
 /// Card surface in each brightness.
 const Color plannerCardLight = Color(0xFFFFFFFF);
-const Color plannerCardDark = Color(0xFF1B1E24);
+const Color plannerCardDark = Color(0xFF1E293B);
 
 /// Hairline border that marks a card edge.
 ///
 /// One pixel, not more: a heavier line reads as a frame, which is the look the
 /// redesign replaces.
-const Color plannerHairlineLight = Color(0xFFE4E7EC);
-const Color plannerHairlineDark = Color(0xFF2A2E36);
+const Color plannerHairlineLight = Color(0xFFE2E8F0);
+const Color plannerHairlineDark = Color(0xFF334155);
 
 /// Text that carries an item name, and text that only describes it.
-const Color plannerTextLight = Color(0xFF121316);
-const Color plannerTextLightMuted = Color(0xFF5B6270);
-const Color plannerTextDark = Color(0xFFF4F6F8);
-const Color plannerTextDarkMuted = Color(0xFF9AA3B2);
+const Color plannerTextLight = Color(0xFF0F172A);
+const Color plannerTextLightMuted = Color(0xFF64748B);
+const Color plannerTextDark = Color(0xFFF1F5F9);
+const Color plannerTextDarkMuted = Color(0xFF94A3B8);
 
-/// Soft pastel accents, shared by both brightnesses.
+/// Vivid accents, shared by both brightnesses.
 ///
-/// A pastel is used as a wash. It is never used as a text colour on its own
-/// canvas, because a wash needs the token text above it for contrast.
-const Color plannerMint = Color(0xFF9FD8C4);
-const Color plannerPeach = Color(0xFFF7C9A6);
-const Color plannerSky = Color(0xFFA9CDEE);
-const Color plannerLavender = Color(0xFFC7BEEF);
-const Color plannerRose = Color(0xFFF2B8C6);
-const Color plannerSand = Color(0xFFEADFC4);
+/// The token names are the ones the first palette used; the colours are the
+/// sleek set the 2025 dark-ui references settled on. An accent is used as a
+/// low-alpha wash, never as a text colour on its own canvas, because a wash
+/// needs the token text above it for contrast.
+const Color plannerMint = Color(0xFF22C55E);
+const Color plannerPeach = Color(0xFFF59E0B);
+const Color plannerSky = Color(0xFF22D3EE);
+const Color plannerLavender = Color(0xFF8B5CF6);
+const Color plannerRose = Color(0xFFF43F5E);
+const Color plannerSand = Color(0xFF14B8A6);
 
+/// Primary interactive accent: electric blue on the dark canvas, a deeper
+/// blue on the light canvas so the contrast holds.
+const Color plannerElectricBlue = Color(0xFF3A82FF);
+const Color plannerElectricBlueLight = Color(0xFF2563EB);
+
+/// Text drawn on the primary accent.
+const Color plannerOnAccent = Color(0xFFFFFFFF);
 /// Radius of every raised card.
 ///
 /// Eighteen pixels is the whole card radius vocabulary. A smaller radius is
@@ -101,7 +112,7 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
   /// Text that only describes.
   final Color textMuted;
 
-  /// Soft pastel accents, used as a wash behind a category or a priority.
+  /// Vivid accents, used as a wash behind a category or a priority.
   final Color mint;
   final Color peach;
   final Color sky;
@@ -126,8 +137,8 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
       lavender = plannerLavender,
       rose = plannerRose,
       sand = plannerSand,
-      accent = plannerLavender,
-      onAccent = plannerCanvasDark;
+      accent = plannerElectricBlue,
+      onAccent = plannerOnAccent;
 
   /// The tokens for a light theme.
   const PlannerColors.light()
@@ -142,8 +153,8 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
       lavender = plannerLavender,
       rose = plannerRose,
       sand = plannerSand,
-      accent = const Color(0xFF6C5CE7),
-      onAccent = plannerCardLight;
+      accent = plannerElectricBlueLight,
+      onAccent = plannerOnAccent;
 
   /// The accents in the order a picker offers them.
   ///
@@ -252,7 +263,7 @@ PlannerColors plannerColorsOf(BuildContext context) {
 
 /// Paints [base] as a low-opacity wash on a card.
 ///
-/// The pastel accents are strong on their own. The wash is what lets a card
+/// The vivid accents are strong on their own. The wash is what lets a card
 /// carry a category colour without the text on it losing its contrast.
 Color plannerWash(Color base, {double alpha = 0.16}) =>
     base.withValues(alpha: alpha);
@@ -262,6 +273,23 @@ Color plannerWash(Color base, {double alpha = 0.16}) =>
 /// A wash keeps the canvas contrast of its own brightness, so the text above a
 /// wash is the token text and never the accent.
 Color plannerTextOnWash(BuildContext context) => plannerColorsOf(context).text;
+/// A stable accent for a named thing, such as a subject or a category.
+///
+/// The same name always maps to the same accent, so a subject keeps one colour
+/// across the schedule, the calendar and the hub. The mapping is a simple hash
+/// of the name into the accent list, so it needs no stored state and survives a
+/// restart unchanged.
+Color plannerAccentFor(String name, PlannerColors colors) {
+  final accents = colors.accents;
+  if (accents.isEmpty) return colors.lavender;
+  if (name.isEmpty) return accents.first;
+  var hash = 0;
+  for (final codeUnit in name.codeUnits) {
+    hash = (hash * 31 + codeUnit) & 0x7fffffff;
+  }
+  return accents[hash % accents.length];
+}
+
 /// The Planner token set a brightness resolves to.
 ///
 /// The application builds its theme through `material_ui`, whose `ThemeData`

@@ -6,6 +6,7 @@ import 'package:flow/cubits/settings.dart';
 import 'package:flow/cubits/skola24.dart';
 import 'package:flow/models/school_task.dart';
 import 'package:flow/widgets/navigation.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -372,8 +373,26 @@ final class _GtcTestsBody extends StatelessWidget {
                   ),
                   for (final test in tests)
                     ListTile(
-                      leading: const PhosphorIcon(
-                        PhosphorIconsLight.calendarCheck,
+                      leading: Builder(
+                        builder: (context) {
+                          final colors = plannerColorsOf(context);
+                          return Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: plannerWash(colors.lavender, alpha: 0.18),
+                              borderRadius: BorderRadius.circular(
+                                plannerChipRadius,
+                              ),
+                            ),
+                            child: Center(
+                              child: PhosphorIcon(
+                                PhosphorIconsLight.calendarCheck,
+                                color: colors.lavender,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       title: Text(test.name.isEmpty ? '—' : test.name),
                       subtitle: Text(test.description),

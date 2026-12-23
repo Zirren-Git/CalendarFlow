@@ -1,4 +1,5 @@
 import 'package:flow/blocs/sourced_paging.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -52,6 +53,25 @@ class EventTile extends StatelessWidget {
               )
               .toList(),
       builder: (context, button, controller) => ListTile(
+        leading: Builder(
+          builder: (context) {
+            final colors = plannerColorsOf(context);
+            return Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: plannerWash(colors.sky, alpha: 0.18),
+                borderRadius: BorderRadius.circular(plannerChipRadius),
+              ),
+              child: Center(
+                child: PhosphorIcon(
+                  PhosphorIconsLight.calendar,
+                  color: colors.sky,
+                ),
+              ),
+            );
+          },
+        ),
         title: Text(event.name),
         subtitle: MarkdownText(event.description),
         onTap: () => _editEvent(context),
