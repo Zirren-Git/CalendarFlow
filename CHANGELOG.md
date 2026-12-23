@@ -2,6 +2,12 @@
 
 <!--ENTER CHANGELOG HERE-->
 
+## 5.3.0 (2026-12-23)
+
+* Nytt, modernt färgtema med mörka gråblå ytor och starka accentfärger
+* Kalender, händelser, prov och mat har fått nytt utseende
+* Varje ämne får en egen färg i schemat
+
 ## 5.0.1 (2026-12-17)
 
 * Bort två överlappande skapa-knappar: skalet ritade en egen bredvid knappen varje sida redan hade

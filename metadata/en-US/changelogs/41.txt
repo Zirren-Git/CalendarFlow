@@ -1,0 +1,3 @@
+* Nytt, modernt färgtema med mörka gråblå ytor och starka accentfärger
+* Kalender, händelser, prov och mat har fått nytt utseende
+* Varje ämne får en egen färg i schemat
