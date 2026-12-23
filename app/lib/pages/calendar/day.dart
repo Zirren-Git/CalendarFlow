@@ -21,6 +21,7 @@ import 'filter.dart';
 import '../../helpers/event.dart';
 import '../../widgets/paging/error.dart';
 import 'page.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 
 class AutoScrollDragTarget extends StatefulWidget {
   final VoidCallback onAction;
@@ -138,6 +139,7 @@ class _CalendarDayViewState extends State<CalendarDayView> {
 
   @override
   Widget build(BuildContext context) {
+    final planner = plannerColorsOf(context);
     return CreateEventScaffold(
       onCreated: _refresh,
       event: widget.filter.sourceEvent,
@@ -221,7 +223,7 @@ class _CalendarDayViewState extends State<CalendarDayView> {
                 ),
               ],
             ),
-            const Divider(),
+            Divider(color: planner.hairline),
             FutureBuilder<List<SourcedConnectedModel<CalendarItem, Event?>>>(
               future: _dates,
               builder: (context, snapshot) {
@@ -432,6 +434,7 @@ class _SingleDayListState extends State<SingleDayList> {
 
   @override
   Widget build(BuildContext context) {
+    final planner = plannerColorsOf(context);
     final positions = _getEventListPositions(widget.appointments);
     final maxPosition = positions.isEmpty
         ? 0
@@ -542,35 +545,58 @@ class _SingleDayListState extends State<SingleDayList> {
                 final child = Stack(
                   children: [
                     Positioned.fill(
-                      child: Card(
-                        clipBehavior: Clip.antiAliasWithSaveLayer,
-                        color: appointment.status.getColor().withAlpha(220),
-                        child: InkWell(
-                          onTap: () => showDialog(
-                            context: context,
-                            builder: (context) => CalendarItemDialog(
-                              item: appointment,
-                              event: position.appointment.sub,
-                              source: position.appointment.source,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: planner.card,
+                          borderRadius: BorderRadius.circular(
+                            plannerCardRadius,
+                          ),
+                          border: Border.all(color: planner.hairline),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            plannerCardRadius - plannerSpaceXs,
+                          ),
+                          // The status colour rides as a pastel wash on the
+                          // card, the same way a category colour does in the
+                          // list tiles, so the block stays readable.
+                          child: ColoredBox(
+                            color: plannerWash(
+                              appointment.status.getColor(),
+                              alpha: 0.18,
                             ),
-                          ).then((value) => widget.onChanged()),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  appointment.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                            child: InkWell(
+                              onTap: () => showDialog(
+                                context: context,
+                                builder: (context) => CalendarItemDialog(
+                                  item: appointment,
+                                  event: position.appointment.sub,
+                                  source: position.appointment.source,
                                 ),
-                                Text(
-                                  appointment.description,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                              ).then((value) => widget.onChanged()),
+                              child: Padding(
+                                padding: const EdgeInsets.all(plannerSpaceS),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      appointment.name,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: planner.text,
+                                      ),
+                                    ),
+                                    Text(
+                                      appointment.description,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: planner.textMuted,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
@@ -687,14 +713,15 @@ class _SingleDayListState extends State<SingleDayList> {
               right: 0,
               child: Row(
                 children: [
-                  const Flexible(child: Divider()),
-                  const SizedBox(width: 8),
+                  Flexible(child: Divider(color: planner.hairline)),
+                  const SizedBox(width: plannerSpaceS),
                   Text(
                     DateFormat.Hm(Localizations.localeOf(context).languageCode)
                         .format(DateTime(0, 0, 0, i)),
+                    style: TextStyle(color: planner.textMuted),
                   ),
-                  const SizedBox(width: 8),
-                  const Flexible(child: Divider()),
+                  const SizedBox(width: plannerSpaceS),
+                  Flexible(child: Divider(color: planner.hairline)),
                 ],
               ),
             ),
@@ -703,10 +730,7 @@ class _SingleDayListState extends State<SingleDayList> {
               top: _currentHeight!,
               left: 0,
               right: 0,
-              child: Divider(
-                color: Theme.of(context).colorScheme.secondary,
-                thickness: 2,
-              ),
+              child: Divider(color: planner.accent, thickness: 2),
             ),
         ],
       ),

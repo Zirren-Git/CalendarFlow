@@ -1,7 +1,8 @@
 import 'package:flow/blocs/sourced_paging.dart';
 import 'package:flow/pages/events/event.dart';
-import 'package:flow/widgets/navigation.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow/widgets/confirm_delete.dart';
+import 'package:flow/widgets/navigation.dart';
 import 'package:flow/widgets/paging/list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -144,9 +145,49 @@ class _EventsBodyViewState extends State<EventsBodyView> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = plannerColorsOf(context);
+    final localization = AppLocalizations.of(context);
     return Scaffold(
+      backgroundColor: colors.canvas,
       body: Column(
         children: [
+          // Planner module framing: one header row that carries the Planner
+          // title style, with the filter pills resting under it. Padding
+          // comes from the spacing scale, never a hand-picked number.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              plannerSpaceL,
+              plannerSpaceL,
+              plannerSpaceL,
+              0,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(plannerSpaceS),
+                  decoration: BoxDecoration(
+                    color: plannerWash(colors.sky, alpha: 0.18),
+                    borderRadius: BorderRadius.circular(plannerChipRadius),
+                  ),
+                  child: PhosphorIcon(
+                    PhosphorIconsLight.calendarBlank,
+                    size: 20,
+                    color: colors.sky,
+                  ),
+                ),
+                const SizedBox(width: plannerSpaceM),
+                Expanded(
+                  child: Text(
+                    localization.events,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: colors.text,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           EventFilterView(
             initialFilter: _filter,
             onChanged: (filter) {
@@ -156,7 +197,7 @@ class _EventsBodyViewState extends State<EventsBodyView> {
               _bloc.refresh();
             },
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: plannerSpaceS),
           Expanded(
             child: PagedListView.item(
               bloc: _bloc,
@@ -185,7 +226,11 @@ class _EventsBodyViewState extends State<EventsBodyView> {
                           ?.deleteEvent(item.model.id!);
                       _bloc.remove(item);
                     },
-                    background: Container(color: Colors.red),
+                    background: Container(
+                      // Planner rose, not raw red: the delete background is
+                      // part of the palette like everything else here.
+                      color: plannerColorsOf(context).rose,
+                    ),
                     child: EventTile(
                       flowCubit: _flowCubit,
                       bloc: _bloc,

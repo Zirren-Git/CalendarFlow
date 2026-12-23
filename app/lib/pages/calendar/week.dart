@@ -10,11 +10,13 @@ import 'package:flow_api/models/event/item/model.dart';
 import 'package:flow_api/models/event/model.dart';
 import 'package:flow_api/models/model.dart';
 
-import '../../widgets/day_place_banner.dart';
+import '../../widgets/day_place_banner.dart';
+
 import '../../cubits/settings.dart';
 import '../../widgets/paging/error.dart';
 import 'day.dart';
 import 'filter.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 
 class CalendarWeekView extends StatefulWidget {
   final CalendarFilter filter;
@@ -120,6 +122,7 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
 
   @override
   Widget build(BuildContext context) {
+    final planner = plannerColorsOf(context);
     final now = DateTime.now();
     final locale = Localizations.localeOf(context).languageCode;
 
@@ -210,7 +213,7 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                     ),
                   ],
                 ),
-                const Divider(),
+                Divider(color: planner.hairline),
               ],
             ),
             Expanded(
@@ -266,13 +269,11 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                                             ?.copyWith(
                                               color:
                                                   date.isSameDay(DateTime.now())
-                                                  ? Theme.of(context)
-                                                        .colorScheme
-                                                        .secondary
-                                                  : null,
+                                                  ? planner.accent
+                                                  : planner.textMuted,
                                             ),
                                       ),
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: plannerSpaceS),
                                       Text(
                                         date.day.toString(),
                                         style: Theme.of(context)
@@ -281,13 +282,11 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                                             ?.copyWith(
                                               color:
                                                   date.isSameDay(DateTime.now())
-                                                  ? Theme.of(context)
-                                                        .colorScheme
-                                                        .secondary
-                                                  : null,
+                                                  ? planner.accent
+                                                  : planner.text,
                                             ),
                                       ),
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: plannerSpaceS),
                                       // Where the user is that day, read from
                                       // the rooms of the day's own items.
                                       DayPlaceBanner(
@@ -296,7 +295,7 @@ class _CalendarWeekViewState extends State<CalendarWeekView> {
                                             item.main.location,
                                         ],
                                       ),
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: plannerSpaceS),
                                       SingleDayList(
                                         current: date,
                                         appointments: entry.value,

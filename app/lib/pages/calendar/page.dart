@@ -1,5 +1,6 @@
 import 'package:flow/cubits/flow.dart';
 import 'package:flow/cubits/settings.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow/widgets/navigation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,6 +43,7 @@ class _CalendarPageState extends State<CalendarPage>
             context.read<SettingsCubit>().changeCalendarView(newView);
         return LayoutBuilder(
           builder: (context, constraints) {
+            final planner = plannerColorsOf(context);
             final isSmall = constraints.maxWidth < 900;
             return FlowNavigation(
               title: AppLocalizations.of(context).calendar,
@@ -62,7 +64,10 @@ class _CalendarPageState extends State<CalendarPage>
                         .toList(),
                   ),
                 ] else ...[
-                  SegmentedButton(
+                  // The view switcher keeps the SegmentedButton, painted from
+                  // the Planner tokens: the card surface holds the unselected
+                  // segments, and the selected one carries an accent wash.
+                  SegmentedButton<CalendarView>(
                     segments: CalendarView.values
                         .map(
                           (e) => ButtonSegment(
@@ -74,8 +79,32 @@ class _CalendarPageState extends State<CalendarPage>
                         .toList(),
                     onSelectionChanged: (value) => changeView(value.first),
                     selected: {view},
+                    style: ButtonStyle(
+                      backgroundColor:
+                          WidgetStateProperty.resolveWith(
+                            (states) => states.contains(WidgetState.selected)
+                                ? plannerWash(planner.accent, alpha: 0.18)
+                                : planner.card,
+                          ),
+                      foregroundColor:
+                          WidgetStateProperty.resolveWith(
+                            (states) => states.contains(WidgetState.selected)
+                                ? planner.accent
+                                : planner.textMuted,
+                          ),
+                      side: WidgetStatePropertyAll(
+                        BorderSide(color: planner.hairline),
+                      ),
+                      shape: WidgetStatePropertyAll(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            plannerChipRadius,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: plannerSpaceS),
                 ],
                 IconButton(
                   icon: const PhosphorIcon(PhosphorIconsLight.magnifyingGlass),

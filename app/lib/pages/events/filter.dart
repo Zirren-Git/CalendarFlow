@@ -1,5 +1,7 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flow/pages/resources/select.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
+import 'package:flow/ui/planner/widgets/planner_property_pill.dart';
 import 'package:flow_api/models/resource/model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
@@ -74,54 +76,66 @@ class _EventFilterViewState extends State<EventFilterView> {
         scrollDirection: Axis.horizontal,
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children:
-              <Widget>[
-                    InputChip(
-                      label: Text(AppLocalizations.of(context).resource),
-                      avatar: const PhosphorIcon(PhosphorIconsLight.cube),
-                      selected: _filter.resource != null,
-                      showCheckmark: false,
-                      onDeleted: _filter.resource == null
-                          ? null
-                          : () {
-                              setState(() {
-                                _filter = _filter.removeResource();
-                              });
-                              widget.onChanged(_filter);
-                            },
-                      onSelected: (value) async {
-                        final sourceResource =
-                            await showDialog<SourcedModel<Resource>>(
-                              context: context,
-                              builder: (context) => ResourceSelectDialog(
-                                selected:
-                                    _filter.source != null &&
-                                        _filter.resource != null
-                                    ? SourcedModel(
-                                        _filter.source!,
-                                        _filter.resource!,
-                                      )
-                                    : null,
-                                source: _filter.source,
-                              ),
-                            );
-                        if (sourceResource != null && mounted) {
-                          setState(() {
-                            _filter = _filter.copyWith(
-                              resource: sourceResource.model.id,
-                              source: sourceResource.source,
-                            );
-                          });
-                          widget.onChanged(_filter);
-                        }
-                      },
-                    ),
-                  ]
-                  .map(
-                    (e) =>
-                        Padding(padding: const EdgeInsets.all(8.0), child: e),
-                  )
-                  .toList(),
+          children: [
+            // A Planner pill instead of a Material chip: the same choice,
+            // drawn with the shared chip vocabulary and its wash accents.
+            Padding(
+              padding: const EdgeInsets.all(plannerSpaceS),
+              child: PlannerPropertyPill(
+                label: AppLocalizations.of(context).resource,
+                icon: PhosphorIconsLight.cube,
+                color: plannerColorsOf(context).lavender,
+                selected: _filter.resource != null,
+                onTap: () async {
+                  final sourceResource =
+                      await showDialog<SourcedModel<Resource>>(
+                        context: context,
+                        builder: (context) => ResourceSelectDialog(
+                          selected:
+                              _filter.source != null &&
+                                  _filter.resource != null
+                              ? SourcedModel(_filter.source!, _filter.resource!)
+                              : null,
+                          source: _filter.source,
+                        ),
+                      );
+                  if (sourceResource != null && mounted) {
+                    setState(() {
+                      _filter = _filter.copyWith(
+                        resource: sourceResource.model.id,
+                        source: sourceResource.source,
+                      );
+                    });
+                    widget.onChanged(_filter);
+                  }
+                },
+              ),
+            ),
+            // A chosen resource reads as a removable pill, so the pill alone
+            // would say "filtered" but not "by what" nor how to undo it.
+            if (_filter.resource != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  0,
+                  plannerSpaceS,
+                  plannerSpaceS,
+                  plannerSpaceS,
+                ),
+                child: PlannerPropertyPill(
+                  label:
+                      '${AppLocalizations.of(context).resource}: ${_filter.source ?? ''}',
+                  icon: PhosphorIconsLight.x,
+                  color: plannerColorsOf(context).rose,
+                  selected: true,
+                  onTap: () {
+                    setState(() {
+                      _filter = _filter.removeResource();
+                    });
+                    widget.onChanged(_filter);
+                  },
+                ),
+              ),
+          ],
         ),
       ),
     );

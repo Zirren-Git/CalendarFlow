@@ -10,6 +10,7 @@ import '../../cubits/flow.dart';
 import 'filter.dart';
 import 'page.dart';
 import 'tile.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 
 class CalendarPendingView extends StatefulWidget {
   final CalendarFilter filter;
@@ -85,12 +86,29 @@ class _CalendarPendingViewState extends State<CalendarPendingView> {
                     itemBuilder: (context, item, index) {
                       return ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 1000),
-                        child: CalendarListTile(
-                          key: ValueKey<String>(
-                            '${item.source}@${item.main.id}@${item.main.start?.millisecondsSinceEpoch}@${item.main.end?.millisecondsSinceEpoch}',
+                        // Every pending item rides a card: card surface,
+                        // hairline edge, rounded corner, the Planner framing.
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: plannerSpaceS,
+                            vertical: plannerSpaceXs,
                           ),
-                          eventItem: item,
-                          onRefresh: _bloc.refresh,
+                          decoration: BoxDecoration(
+                            color: plannerColorsOf(context).card,
+                            borderRadius: BorderRadius.circular(
+                              plannerCardRadius,
+                            ),
+                            border: Border.all(
+                              color: plannerColorsOf(context).hairline,
+                            ),
+                          ),
+                          child: CalendarListTile(
+                            key: ValueKey<String>(
+                              '${item.source}@${item.main.id}@${item.main.start?.millisecondsSinceEpoch}@${item.main.end?.millisecondsSinceEpoch}',
+                            ),
+                            eventItem: item,
+                            onRefresh: _bloc.refresh,
+                          ),
                         ),
                       );
                     },

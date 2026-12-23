@@ -26,6 +26,7 @@ import 'package:flow_api/models/model.dart';
 import '../../widgets/source_dropdown.dart';
 import '../notes/view.dart';
 import '../events/select.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 
 class CalendarItemDialog extends StatefulWidget {
   final bool create;
@@ -400,8 +401,8 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
             menuChildren: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+                  horizontal: plannerSpaceL,
+                  vertical: plannerSpaceS,
                 ),
                 child: Text(
                   AppLocalizations.of(context).convertTo,
@@ -429,7 +430,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
       content: DefaultTabController(
         length: tabs ? 4 : 1,
         child: Column(
-          spacing: 8,
+          spacing: plannerSpaceS,
           children: [
             if (_error != null)
               MaterialBanner(
@@ -502,7 +503,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                       _service = connected?.model;
                                     },
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: plannerSpaceL),
                                 ],
                                 EventSelectTile(
                                   source: _source,
@@ -513,7 +514,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                     );
                                   },
                                 ),
-                                const SizedBox(height: 16),
+                                  const SizedBox(height: plannerSpaceL),
                                 DropdownMenu<EventStatus>(
                                   enabled: !readOnly,
                                   initialSelection: _item.status,
@@ -545,8 +546,8 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                   ),
                                   expandedInsets: const EdgeInsets.all(4),
                                 ),
-                                const SizedBox(height: 16),
-                                const SizedBox(height: 16),
+                                  const SizedBox(height: plannerSpaceL),
+                                  const SizedBox(height: plannerSpaceL),
                                 TextFormField(
                                   readOnly: readOnly,
                                   initialValue: _item.name,
@@ -561,7 +562,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                   onChanged: (value) =>
                                       _item = _item.copyWith(name: value),
                                 ),
-                                const SizedBox(height: 16),
+                                  const SizedBox(height: plannerSpaceL),
                                 MarkdownField(
                                   decoration: InputDecoration(
                                     labelText: AppLocalizations.of(context)
@@ -576,7 +577,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                   ),
                                   value: _item.description,
                                 ),
-                                const SizedBox(height: 8),
+                                  const SizedBox(height: plannerSpaceS),
                                 TextFormField(
                                   readOnly: readOnly,
                                   decoration: InputDecoration(
@@ -593,7 +594,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                   onChanged: (value) =>
                                       _item = _item.copyWith(location: value),
                                 ),
-                                const SizedBox(height: 16),
+                                  const SizedBox(height: plannerSpaceL),
                                 // The category is set here rather than read
                                 // from the import, because a lesson can turn
                                 // out to be an exam and the other way around.
@@ -616,7 +617,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                       ? null
                                       : () => _showCategoryPicker(context),
                                 ),
-                                const SizedBox(height: 16),
+                                  const SizedBox(height: plannerSpaceL),
                                 // Every item carries a colour now: the
                                 // Skola24 import paints its lessons by
                                 // subject, and a colour the user picks on a
@@ -647,7 +648,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                         ? null
                                         : () => _showColorPicker(context),
                                   ),
-                                const SizedBox(height: 16),
+                                  const SizedBox(height: plannerSpaceL),
                                 if (type == CalendarItemType.appointment) ...[
                                   CheckboxListTile(
                                     title: Text(
@@ -708,9 +709,9 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                             });
                                           },
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: plannerSpaceS),
                                   Row(
-                                    spacing: 4,
+                                    spacing: plannerSpaceXs,
                                     children: [
                                       Expanded(
                                         child: DateTimeField(
@@ -769,7 +770,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                   ),
                                 ],
                                 if (type != CalendarItemType.pending) ...[
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: plannerSpaceL),
                                   CheckboxListTile(
                                     title: Text(
                                       AppLocalizations.of(context).repeat,
@@ -785,7 +786,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                           },
                                   ),
                                   if (_isRepeating) ...[
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: plannerSpaceS),
                                     DropdownMenu<RepeatType>(
                                       enabled: !readOnly,
                                       initialSelection: _repeatType,
@@ -812,7 +813,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                       ),
                                       expandedInsets: const EdgeInsets.all(4),
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: plannerSpaceS),
                                     TextFormField(
                                       readOnly: readOnly,
                                       initialValue: _repeatInterval.toString(),
@@ -833,14 +834,14 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                       },
                                     ),
                                     if (_repeatType == RepeatType.weekly) ...[
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: plannerSpaceS),
                                       Text(
                                         AppLocalizations.of(context)
                                             .repeatWeekdays,
                                       ),
                                       Wrap(
-                                        spacing: 8,
-                                        runSpacing: 8,
+                                        spacing: plannerSpaceS,
+                                        runSpacing: plannerSpaceS,
                                         children: List.generate(7, (index) {
                                           final weekday = index + 1;
                                           final selected = _repeatWeeklyDays
@@ -869,14 +870,14 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                       ),
                                     ],
                                     if (_repeatType == RepeatType.monthly) ...[
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: plannerSpaceS),
                                       Text(
                                         AppLocalizations.of(context)
                                             .repeatMonthDays,
                                       ),
                                       Wrap(
-                                        spacing: 6,
-                                        runSpacing: 6,
+                                        spacing: plannerSpaceS,
+                                        runSpacing: plannerSpaceS,
                                         children: List.generate(31, (index) {
                                           final day = index + 1;
                                           final selected = _repeatMonthlyDays
@@ -902,7 +903,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                         }),
                                       ),
                                     ],
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: plannerSpaceS),
                                     TextFormField(
                                       readOnly: readOnly,
                                       initialValue: _repeatCount > 0
@@ -924,7 +925,7 @@ class _CalendarItemDialogState extends State<CalendarItemDialog> {
                                             : parsed;
                                       },
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: plannerSpaceS),
                                     DateTimeField(
                                       label: AppLocalizations.of(context)
                                           .repeatUntil,
@@ -1011,7 +1012,12 @@ final class _CategoryPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1019,12 +1025,14 @@ final class _CategoryPicker extends StatelessWidget {
               AppLocalizations.of(context).category,
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: plannerSpaceXs),
             Text(
               AppLocalizations.of(context).categoryDescription,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: plannerColorsOf(context).textMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             // Every category is offered, including "no category", so an event the user
             // categorised by mistake can be put back.
             for (final category in CalendarItemCategory.values)
@@ -1104,7 +1112,12 @@ final class _LessonColorPickerState extends State<_LessonColorPicker> {
     ];
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1112,15 +1125,17 @@ final class _LessonColorPickerState extends State<_LessonColorPicker> {
               AppLocalizations.of(context).eventColor,
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: plannerSpaceXs),
             Text(
               AppLocalizations.of(context).eventColorDescription,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: plannerColorsOf(context).textMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             Wrap(
-              spacing: 12,
-              runSpacing: 12,
+              spacing: plannerSpaceM,
+              runSpacing: plannerSpaceM,
               children: [
                 for (final (hex, color) in entries)
                   _ColorSwatch(
@@ -1133,7 +1148,7 @@ final class _LessonColorPickerState extends State<_LessonColorPicker> {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             FilledButton(
               // Returns the chosen value, including the empty string that means
               // "use the colour of the subject", so dismissing the sheet
@@ -1176,8 +1191,8 @@ final class _ColorSwatch extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(
               color: selected
-                  ? Theme.of(context).colorScheme.onSurface
-                  : Theme.of(context).colorScheme.outlineVariant,
+                  ? plannerColorsOf(context).accent
+                  : plannerColorsOf(context).hairline,
               width: selected ? 3 : 1,
             ),
           ),

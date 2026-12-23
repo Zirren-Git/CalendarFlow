@@ -16,6 +16,7 @@ import 'package:flow_api/models/model.dart';
 import 'filter.dart';
 import 'page.dart';
 import 'tile.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 
 class CalendarListView extends StatefulWidget {
   final CalendarFilter filter;
@@ -97,6 +98,7 @@ class _CalendarListViewState extends State<CalendarListView> {
 
   @override
   Widget build(BuildContext context) {
+    final planner = plannerColorsOf(context);
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormatter = DateFormat.yMMMMd(locale);
     return CreateEventScaffold(
@@ -119,50 +121,71 @@ class _CalendarListViewState extends State<CalendarListView> {
                   final header = Padding(
                     padding: const EdgeInsets.symmetric(
                       vertical: 64,
-                      horizontal: 16,
+                      horizontal: plannerSpaceL,
                     ),
                     child: Column(
                       children: [
                         if (index == 0)
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            padding: const EdgeInsets.symmetric(vertical: plannerSpaceL),
                             child: PhosphorIcon(
                               PhosphorIconsLight.calendarBlank,
-                              color: Theme.of(context).colorScheme.secondary,
+                              color: planner.accent,
                               size: 64,
                             ),
                           ),
                         Text(
                           dateFormatter.formatCapitalized(date),
-                          style: Theme.of(context).textTheme.titleLarge,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(color: planner.text),
                         ),
-                        Text(DateFormat.EEEE(locale).formatCapitalized(date)),
+                        Text(
+                          DateFormat.EEEE(locale).formatCapitalized(date),
+                          style: TextStyle(color: planner.textMuted),
+                        ),
                       ],
                     ),
                   );
-                  final list = Column(
-                    children: [
-                      if (items.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: Text(
-                            AppLocalizations.of(context).noEvents,
-                            style: Theme.of(context).textTheme.bodyLarge,
+                  final list = Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: plannerSpaceXs,
+                      horizontal: plannerSpaceS,
+                    ),
+                    // The day group sits on a card: the same framing every
+                    // Planner list uses, card surface, hairline edge, rounded
+                    // corner.
+                    decoration: BoxDecoration(
+                      color: planner.card,
+                      borderRadius: BorderRadius.circular(plannerCardRadius),
+                      border: Border.all(color: planner.hairline),
+                    ),
+                    child: Column(
+                      children: [
+                        if (items.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: plannerSpaceL,
+                            ),
+                            child: Text(
+                              AppLocalizations.of(context).noEvents,
+                              style: Theme.of(context).textTheme.bodyLarge
+                                  ?.copyWith(color: planner.textMuted),
+                            ),
                           ),
-                        ),
-                      ...items.map((event) {
-                        return CalendarListTile(
-                          key: ValueKey([
-                            event.main.id,
-                            event.source,
-                            event.main.runtimeType,
-                          ]),
-                          eventItem: event,
-                          date: date,
-                          onRefresh: _bloc.refresh,
-                        );
-                      }),
-                    ],
+                        ...items.map((event) {
+                          return CalendarListTile(
+                            key: ValueKey([
+                              event.main.id,
+                              event.source,
+                              event.main.runtimeType,
+                            ]),
+                            eventItem: event,
+                            date: date,
+                            onRefresh: _bloc.refresh,
+                          );
+                        }),
+                      ],
+                    ),
                   );
                   final isMobile = constraints.maxWidth < 800;
                   return Align(
@@ -186,7 +209,7 @@ class _CalendarListViewState extends State<CalendarListView> {
                             : Row(
                                 children: [
                                   header,
-                                  const SizedBox(width: 16),
+                                  const SizedBox(width: plannerSpaceL),
                                   Expanded(child: list),
                                 ],
                               ),

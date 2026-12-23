@@ -319,14 +319,15 @@ final class _GtcTestsBody extends StatelessWidget {
       now: DateTime.now(),
     );
     if (!hasSelection || state.testDays.isEmpty || days.isEmpty) {
+      final colors = plannerColorsOf(context);
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(plannerSpaceXl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const PhosphorIcon(PhosphorIconsLight.calendarBlank, size: 40),
-              const SizedBox(height: 12),
+              const SizedBox(height: plannerSpaceM),
               Text(
                 hasSelection
                     ? localization.noEvents
@@ -334,12 +335,12 @@ final class _GtcTestsBody extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: plannerSpaceS),
               Text(
                 localization.gtcTestsInfo,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: colors.textMuted,
                 ),
               ),
             ],
@@ -352,65 +353,97 @@ final class _GtcTestsBody extends StatelessWidget {
       children: [
         Expanded(
           child: ListView.builder(
+            padding: const EdgeInsets.all(plannerSpaceM),
             itemCount: days.length,
             itemBuilder: (context, index) {
               final day = days[index];
+              final colors = plannerColorsOf(context);
               final tests = day.tests
                   .where((test) => !excluded.contains(test.activityId))
                   .toList();
               if (tests.isEmpty) return const SizedBox.shrink();
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(
-                      DateFormat.yMMMMEEEEd(
-                        Localizations.localeOf(context).languageCode,
-                      ).formatCapitalized(day.date),
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ),
-                  for (final test in tests)
-                    ListTile(
-                      leading: Builder(
-                        builder: (context) {
-                          final colors = plannerColorsOf(context);
-                          return Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: plannerWash(colors.lavender, alpha: 0.18),
-                              borderRadius: BorderRadius.circular(
-                                plannerChipRadius,
-                              ),
-                            ),
-                            child: Center(
-                              child: PhosphorIcon(
-                                PhosphorIconsLight.calendarCheck,
-                                color: colors.lavender,
-                              ),
-                            ),
-                          );
-                        },
+              // A day of tests reads as one Planner card: the card surface, the
+              // hairline edge, the one card radius and planner spacing between
+              // the rows. No completion ring is drawn here, because the fetched
+              // GTC data carries no percentage to draw one from.
+              return Container(
+                margin: const EdgeInsets.only(bottom: plannerSpaceM),
+                decoration: BoxDecoration(
+                  color: colors.card,
+                  border: Border.all(color: colors.hairline),
+                  borderRadius: BorderRadius.circular(plannerCardRadius),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        plannerSpaceL,
+                        plannerSpaceL,
+                        plannerSpaceL,
+                        plannerSpaceXs,
                       ),
-                      title: Text(test.name.isEmpty ? '—' : test.name),
-                      subtitle: Text(test.description),
-                      onTap: () => onTestPressed(test),
+                      child: Text(
+                        DateFormat.yMMMMEEEEd(
+                          Localizations.localeOf(context).languageCode,
+                        ).formatCapitalized(day.date),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: colors.textMuted,
+                        ),
+                      ),
                     ),
-                  const Divider(height: 1),
-                ],
+                    for (var i = 0; i < tests.length; i++) ...[
+                      if (i > 0)
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: colors.hairline,
+                        ),
+                      ListTile(
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: plannerWash(
+                              colors.lavender,
+                              alpha: 0.18,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              plannerChipRadius,
+                            ),
+                          ),
+                          child: Center(
+                            child: PhosphorIcon(
+                              PhosphorIconsLight.calendarCheck,
+                              color: colors.lavender,
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          tests[i].name.isEmpty ? '—' : tests[i].name,
+                        ),
+                        subtitle: Text(tests[i].description),
+                        onTap: () => onTestPressed(tests[i]),
+                      ),
+                    ],
+                  ],
+                ),
               );
             },
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(
+            plannerSpaceL,
+            0,
+            plannerSpaceL,
+            plannerSpaceM,
+          ),
           child: Text(
             localization.gtcTestsDescription,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: plannerColorsOf(context).textMuted,
             ),
           ),
         ),

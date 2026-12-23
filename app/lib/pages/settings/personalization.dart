@@ -12,6 +12,7 @@ import 'package:material_leap/material_leap.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flow/helpers/theme_mode.dart';
 import 'package:flow/theme.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
@@ -280,7 +281,12 @@ class _ColorSettingTile extends StatelessWidget {
     return ListTile(
       leading: CircleAvatar(backgroundColor: color),
       title: Text(hex),
-      subtitle: Text(label),
+      subtitle: Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: plannerColorsOf(context).textMuted,
+        ),
+      ),
       trailing: const PhosphorIcon(PhosphorIconsLight.pen),
       onTap: () async {
         final picked = await showColorPicker(context, initial: color);

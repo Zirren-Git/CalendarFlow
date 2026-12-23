@@ -1,3 +1,4 @@
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow/widgets/select.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
@@ -28,11 +29,27 @@ class EventSelectTile extends StatelessWidget {
       onChanged: onChanged,
       onModelFetch: (source, service, id) async => service.event?.getEvent(id),
       title: AppLocalizations.of(context).event,
-      leadingBuilder: (context, model) => PhosphorIcon(
-        model?.model == null
-            ? PhosphorIconsLight.calendar
-            : PhosphorIconsFill.calendar,
-      ),
+      leadingBuilder: (context, model) {
+        // The established tile pattern: a leading chip painted as a Planner
+        // wash, so the selector matches the events list it opens.
+        final colors = plannerColorsOf(context);
+        return Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: plannerWash(colors.sky, alpha: 0.18),
+            borderRadius: BorderRadius.circular(plannerChipRadius),
+          ),
+          child: Center(
+            child: PhosphorIcon(
+              model?.model == null
+                  ? PhosphorIconsLight.calendar
+                  : PhosphorIconsFill.calendar,
+              color: colors.sky,
+            ),
+          ),
+        );
+      },
       dialogBuilder: (context, sourcedModel) => EventDialog(
         source: sourcedModel?.source,
         event: sourcedModel?.model,

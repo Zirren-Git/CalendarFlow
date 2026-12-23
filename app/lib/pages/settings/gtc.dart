@@ -4,6 +4,7 @@ import 'package:flow/cubits/gtc.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flow/helpers/date.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -302,20 +303,29 @@ final class _GtcAlarmOffsetsPickerState extends State<_GtcAlarmOffsetsPicker> {
     final localization = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               localization.alarmsForImportedEvents,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: plannerSpaceXs),
             Text(
               localization.alarmsForImportedEventsDescription,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: plannerColorsOf(context).textMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             for (final minutes in const [5, 10, 15, 30, 60, 120, 1440, 10080])
               CheckboxListTile(
                 value: _selected.contains(minutes),
@@ -328,7 +338,7 @@ final class _GtcAlarmOffsetsPickerState extends State<_GtcAlarmOffsetsPicker> {
                   }
                 }),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(_selected.toList()),
               child: Text(localization.save),
@@ -558,15 +568,22 @@ final class _GtcIntervalPickerState extends State<_GtcIntervalPicker> {
     final localization = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               localization.gtcInterval,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             for (final minutes in GtcInterval.presets.keys)
               ListTile(
                 title: Text(_intervalLabel(context, minutes)),
@@ -578,9 +595,11 @@ final class _GtcIntervalPickerState extends State<_GtcIntervalPicker> {
             const Divider(),
             Text(
               localization.gtcCustomInterval,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -595,7 +614,7 @@ final class _GtcIntervalPickerState extends State<_GtcIntervalPicker> {
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: plannerSpaceM),
                 Expanded(
                   child: DropdownButtonFormField<GtcIntervalUnit>(
                     initialValue: _unit,
@@ -627,7 +646,7 @@ final class _GtcIntervalPickerState extends State<_GtcIntervalPicker> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             FilledButton(
               onPressed: _saveCustom,
               child: Text(localization.save),
@@ -709,14 +728,19 @@ final class _GtcStatus extends StatelessWidget {
       leading: const PhosphorIcon(PhosphorIconsLight.info),
       title: Text(localization.gtcSettings),
       subtitle: Padding(
-        padding: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.only(top: plannerSpaceS),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final message in messages)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(message),
+                padding: const EdgeInsets.only(bottom: plannerSpaceXs),
+                child: Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: plannerColorsOf(context).textMuted,
+                  ),
+                ),
               ),
           ],
         ),
@@ -783,15 +807,22 @@ final class _AlarmTimesPickerState extends State<_AlarmTimesPicker> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               AppLocalizations.of(context).gtcAlarmTime,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: plannerSpaceL),
             ListTile(
               leading: const PhosphorIcon(PhosphorIconsLight.clockCountdown),
               title: Text(widget.everyDayLabel(_times.first)),
@@ -838,7 +869,7 @@ final class _AlarmTimesPickerState extends State<_AlarmTimesPicker> {
                   child: Text(_minuteOfDayLabel(context, _times[day])),
                 ),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: plannerSpaceL),
             FilledButton(
               onPressed: () =>
                   Navigator.of(context).pop(List<int>.of(_times)),

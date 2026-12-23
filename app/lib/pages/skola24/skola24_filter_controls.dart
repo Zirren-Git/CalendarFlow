@@ -1,5 +1,7 @@
 import 'package:flow/models/skola24_filter.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
+import 'package:flow/ui/planner/widgets/planner_property_pill.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -43,18 +45,30 @@ class Skola24FilterControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    return Card(
-      margin: const EdgeInsets.all(8),
+    final colors = plannerColorsOf(context);
+    final theme = Theme.of(context);
+    return Container(
+      // Planner card: the card token, one hairline pixel, the card radius,
+      // no shadow — the same surface a hub module sits on.
+      margin: const EdgeInsets.all(plannerSpaceS),
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(plannerCardRadius),
+        border: Border.all(color: colors.hairline),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(plannerSpaceM),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               localizations.filter,
-              style: Theme.of(context).textTheme.titleSmall,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: colors.text,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: plannerSpaceS),
             TextFormField(
               controller: subjectController,
               decoration: InputDecoration(
@@ -63,7 +77,7 @@ class Skola24FilterControls extends StatelessWidget {
               ),
               onChanged: (_) => onChanged(),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: plannerSpaceS),
             TextFormField(
               controller: teacherController,
               decoration: InputDecoration(
@@ -72,7 +86,7 @@ class Skola24FilterControls extends StatelessWidget {
               ),
               onChanged: (_) => onChanged(),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: plannerSpaceS),
             TextFormField(
               controller: roomController,
               decoration: InputDecoration(
@@ -81,10 +95,10 @@ class Skola24FilterControls extends StatelessWidget {
               ),
               onChanged: (_) => onChanged(),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: plannerSpaceS),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: plannerSpaceS,
+              runSpacing: plannerSpaceS,
               children: [
                 FilledButton.tonalIcon(
                   onPressed: onSave,
@@ -95,36 +109,65 @@ class Skola24FilterControls extends StatelessWidget {
                   onPressed: _hasFilter ? onClear : null,
                   icon: const PhosphorIcon(PhosphorIconsLight.eraser),
                   label: Text(localizations.clearFilters),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colors.textMuted,
+                    side: BorderSide(color: colors.hairline),
+                  ),
                 ),
               ],
             ),
             if (presets.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: plannerSpaceM),
               Text(
                 localizations.savedFilters,
-                style: Theme.of(context).textTheme.labelLarge,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colors.textMuted,
+                ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: plannerSpaceXs),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: plannerSpaceS,
+                runSpacing: plannerSpaceS,
                 children: [
                   for (final preset in presets)
-                    InputChip(
-                      label: Text(preset.name),
-                      selected: preset.id == activePresetId,
-                      onPressed: () => onApply(preset),
-                      onDeleted: () => onDelete(preset),
-                      deleteIcon: const PhosphorIcon(PhosphorIconsLight.trash),
+                    // A Planner pill per preset: applying it is the tap,
+                    // and deleting it sits beside it with a muted glyph.
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PlannerPropertyPill(
+                          label: preset.name,
+                          selected: preset.id == activePresetId,
+                          onTap: () => onApply(preset),
+                        ),
+                        InkWell(
+                          onTap: () => onDelete(preset),
+                          borderRadius: BorderRadius.circular(
+                            plannerChipRadius,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(plannerSpaceXs),
+                            child: PhosphorIcon(
+                              PhosphorIconsLight.trash,
+                              size: 13,
+                              // Muted, so the glyph stays secondary to the
+                              // pill it belongs to.
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),
             ] else
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: plannerSpaceS),
                 child: Text(
                   localizations.noSavedFilters,
-                  style: Theme.of(context).textTheme.labelSmall,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.textMuted,
+                  ),
                 ),
               ),
           ],

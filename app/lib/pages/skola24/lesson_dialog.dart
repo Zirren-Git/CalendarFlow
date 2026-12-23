@@ -1,6 +1,7 @@
 import 'package:flow/helpers/date.dart';
 import 'package:flow/api/storage/skola24/service.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -55,6 +56,7 @@ class Skola24LessonDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final localization = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = plannerColorsOf(context);
     final settingsCubit = context.watch<SettingsCubit>();
     final locale = Localizations.localeOf(context).languageCode;
     // An empty choice reminds every lesson, so the lesson being whispered to
@@ -91,7 +93,7 @@ class Skola24LessonDialog extends StatelessWidget {
               leading: PhosphorIcon(PhosphorIconsLight.note),
               title: Text(lesson.description),
             ),
-          const Divider(height: 1),
+          Divider(height: 1, thickness: 1, color: colors.hairline),
           ListTile(
             leading: PhosphorIcon(
               isHidden ? PhosphorIconsLight.eye : PhosphorIconsLight.eyeSlash,
@@ -143,7 +145,7 @@ class Skola24LessonDialog extends StatelessWidget {
               trailing: Text(
                 '${overlappingLessons.length}',
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: colors.textMuted,
                 ),
               ),
               onTap: () {
@@ -207,25 +209,32 @@ class Skola24LessonDialog extends StatelessWidget {
               Navigator.of(context).pop();
             },
           ),
-          const Divider(height: 1),
+          Divider(height: 1, thickness: 1, color: colors.hairline),
           if (lesson.color != null && lesson.color!.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(
+                plannerSpaceL,
+                plannerSpaceXs,
+                plannerSpaceL,
+                plannerSpaceM,
+              ),
               child: Row(
                 children: [
                   Container(
                     width: 16,
                     height: 16,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
+                      // The subject's stable accent: the swatch shows the
+                      // same colour the lesson wears in the schedule.
+                      color: plannerAccentFor(lesson.name, colors),
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: plannerSpaceS),
                   Text(
                     lesson.color!,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: colors.textMuted,
                     ),
                   ),
                 ],

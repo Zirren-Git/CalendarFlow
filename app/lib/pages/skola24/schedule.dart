@@ -2,6 +2,7 @@ import 'package:flow/api/storage/skola24/service.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flow/cubits/skola24.dart';
 import 'package:flow/models/skola24_filter.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow/widgets/navigation.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -264,16 +265,50 @@ final class _Skola24SchedulePageState extends State<Skola24SchedulePage> {
         content: SizedBox(
           width: double.maxFinite,
           child: lessons.isEmpty
-              ? Text(localization.skola24NoHiddenLessons)
+              ? Text(
+                  localization.skola24NoHiddenLessons,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: plannerColorsOf(context).textMuted,
+                  ),
+                )
               : ListView.builder(
                   shrinkWrap: true,
                   itemCount: lessons.length,
                   itemBuilder: (context, index) {
                     final lesson = lessons[index];
+                    final colors = plannerColorsOf(context);
+                    // The same stable accent the grid gives the subject, so
+                    // a hidden lesson looks like the lesson it restores.
+                    final accent = plannerAccentFor(lesson.name, colors);
                     return ListTile(
-                      leading: PhosphorIcon(PhosphorIconsLight.graduationCap),
-                      title: Text(lesson.name.isEmpty ? '—' : lesson.name),
-                      subtitle: Text(lesson.location),
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: plannerWash(accent, alpha: 0.18),
+                          borderRadius: BorderRadius.circular(
+                            plannerChipRadius,
+                          ),
+                        ),
+                        child: Center(
+                          child: PhosphorIcon(
+                            PhosphorIconsLight.graduationCap,
+                            color: accent,
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        lesson.name.isEmpty ? '—' : lesson.name,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: colors.text,
+                        ),
+                      ),
+                      subtitle: Text(
+                        lesson.location,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.textMuted,
+                        ),
+                      ),
                       trailing: IconButton(
                         icon: const PhosphorIcon(PhosphorIconsLight.eye),
                         tooltip: localization.showLesson,
@@ -362,29 +397,36 @@ final class Skola24ScheduleBody extends StatelessWidget {
     final hasSelection =
         cubit.state.classCode.isNotEmpty || cubit.state.personId.isNotEmpty;
     if (!hasSelection || days.isEmpty) {
+      final colors = plannerColorsOf(context);
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(plannerSpaceXl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const PhosphorIcon(PhosphorIconsLight.calendarBlank, size: 40),
-              const SizedBox(height: 12),
+              PhosphorIcon(
+                PhosphorIconsLight.calendarBlank,
+                size: 40,
+                color: colors.textMuted,
+              ),
+              const SizedBox(height: plannerSpaceM),
               Text(
                 hasSelection
                     ? localization.noEvents
                     : localization.skola24ScheduleNoSelection,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: colors.text,
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: plannerSpaceS),
               // What this tab shows sits under the grid once there is one, so
               // it is kept out of the way here too and left to the caller.
               Text(
                 localization.skola24ScheduleInfo,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: colors.textMuted,
                 ),
               ),
             ],
@@ -396,7 +438,14 @@ final class Skola24ScheduleBody extends StatelessWidget {
     final weeks = _weeksWithLessons(days);
     final week = _weekFor(weeks, weekStart);
     if (week == null) {
-      return Center(child: Text(localization.noEvents));
+      return Center(
+        child: Text(
+          localization.noEvents,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: plannerColorsOf(context).textMuted,
+          ),
+        ),
+      );
     }
     final index = weeks.indexOf(week);
 

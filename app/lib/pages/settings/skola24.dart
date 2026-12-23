@@ -6,6 +6,7 @@ import 'package:flow/helpers/color.dart';
 import 'package:flow/helpers/date.dart';
 import 'package:flow/helpers/event.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow_api/models/event/item/model.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -432,20 +433,29 @@ final class _Skola24AlarmOffsetsPickerState
     final localization = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               localization.skola24Reminders,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: plannerSpaceXs),
             Text(
               localization.skola24RemindersDescription,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: plannerColorsOf(context).textMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             for (final minutes in const [5, 10, 15, 30, 60, 120, 1440, 10080])
               CheckboxListTile(
                 value: _selected.contains(minutes),
@@ -632,9 +642,9 @@ final class _Skola24PersonIdPickerState extends State<_Skola24PersonIdPicker> {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
+          left: plannerSpaceL,
+          right: plannerSpaceL,
+          bottom: MediaQuery.viewInsetsOf(context).bottom + plannerSpaceXl,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -642,14 +652,18 @@ final class _Skola24PersonIdPickerState extends State<_Skola24PersonIdPicker> {
           children: [
             Text(
               localization.skola24PersonId,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: plannerSpaceXs),
             Text(
               localization.skola24PersonIdDescription,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: plannerColorsOf(context).textMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             TextField(
               controller: _controller,
               autofocus: true,
@@ -660,7 +674,7 @@ final class _Skola24PersonIdPickerState extends State<_Skola24PersonIdPicker> {
               ),
               onSubmitted: (value) => _save(),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             FilledButton(onPressed: _save, child: Text(localization.save)),
           ],
         ),
@@ -712,15 +726,22 @@ final class _Skola24IntervalPickerState extends State<_Skola24IntervalPicker> {
     final localization = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               localization.gtcInterval,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             for (final minutes in GtcInterval.presets.keys)
               ListTile(
                 title: Text(formatGtcInterval(localization, minutes)),
@@ -732,9 +753,11 @@ final class _Skola24IntervalPickerState extends State<_Skola24IntervalPicker> {
             const Divider(),
             Text(
               localization.gtcCustomInterval,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -749,7 +772,7 @@ final class _Skola24IntervalPickerState extends State<_Skola24IntervalPicker> {
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: plannerSpaceM),
                 Expanded(
                   child: DropdownButtonFormField<GtcIntervalUnit>(
                     initialValue: _unit,
@@ -781,7 +804,7 @@ final class _Skola24IntervalPickerState extends State<_Skola24IntervalPicker> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             FilledButton(
               onPressed: _saveCustom,
               child: Text(localization.save),
@@ -819,20 +842,29 @@ final class _Skola24WeeksPicker extends StatelessWidget {
     final localization = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               localization.skola24WeeksAhead,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: plannerSpaceXs),
             Text(
               localization.skola24WeeksAheadDescription,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: plannerColorsOf(context).textMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             for (final weeks in const [0, 1, 2, 4, 6, 8, 12])
               ListTile(
                 title: Text(localization.skola24WeeksAheadValue(weeks)),
@@ -858,20 +890,29 @@ final class _Skola24WeeksBehindPicker extends StatelessWidget {
     final localization = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               localization.skola24WeeksBehind,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: plannerSpaceXs),
             Text(
               localization.skola24WeeksBehindDescription,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: plannerColorsOf(context).textMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             for (final weeks in const [0, 1, 2, 4])
               ListTile(
                 title: Text(localization.skola24WeeksBehindValue(weeks)),
@@ -942,14 +983,19 @@ final class _Skola24Status extends StatelessWidget {
       leading: const PhosphorIcon(PhosphorIconsLight.info),
       title: Text(localization.skola24Settings),
       subtitle: Padding(
-        padding: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.only(top: plannerSpaceS),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final message in messages)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(message),
+                padding: const EdgeInsets.only(bottom: plannerSpaceXs),
+                child: Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: plannerColorsOf(context).textMuted,
+                  ),
+                ),
               ),
           ],
         ),
@@ -1011,20 +1057,29 @@ final class _LessonColorSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          plannerSpaceL,
+          0,
+          plannerSpaceL,
+          plannerSpaceXl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               AppLocalizations.of(context).lessonColor,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: plannerColorsOf(context).text,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: plannerSpaceXs),
             Text(
               AppLocalizations.of(context).lessonColorDescription,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: plannerColorsOf(context).textMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: plannerSpaceM),
             Wrap(
               spacing: 12,
               runSpacing: 12,
@@ -1083,8 +1138,8 @@ final class _LessonColorSwatch extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(
               color: selected
-                  ? Theme.of(context).colorScheme.onSurface
-                  : Theme.of(context).colorScheme.outlineVariant,
+                  ? plannerColorsOf(context).text
+                  : plannerColorsOf(context).hairline,
               width: selected ? 3 : 1,
             ),
           ),

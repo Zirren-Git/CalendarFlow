@@ -21,6 +21,7 @@ import '../../cubits/settings.dart';
 import '../../widgets/paging/error.dart';
 import 'filter.dart';
 import 'tile.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 
 class CalendarMonthView extends StatefulWidget {
   final CalendarFilter filter;
@@ -146,11 +147,6 @@ class _CalendarMonthViewState extends State<CalendarMonthView>
     return fitSurfaceColor(resolved, Theme.of(context).brightness);
   }
 
-  /// A foreground colour that stays readable on [background].
-  ///
-  /// The day badges are coloured by category, and several of the imported
-  /// colours are dark enough that white-on-colour is hard to read.
-  Color? _readableOn(Color background) => onColorFor(background);
 
   Future<List<List<SourcedConnectedModel<CalendarItem, Event?>>>>
   _fetchCalendarItems() async {
@@ -244,6 +240,7 @@ class _CalendarMonthViewState extends State<CalendarMonthView>
 
   @override
   Widget build(BuildContext context) {
+    final planner = plannerColorsOf(context);
     final locale = Localizations.localeOf(context).languageCode;
     return LayoutBuilder(
       builder: (context, constraints) => CreateEventScaffold(
@@ -322,7 +319,7 @@ class _CalendarMonthViewState extends State<CalendarMonthView>
                     ),
                   ],
                 ),
-                const Divider(),
+                Divider(color: planner.hairline),
               ],
             ),
             Expanded(
@@ -387,10 +384,9 @@ class _CalendarMonthViewState extends State<CalendarMonthView>
                                             ?.copyWith(
                                               color:
                                                   current.weekday ==
-                                                      _now.weekday
-                                                  ? Theme.of(context)
-                                                        .primaryColor
-                                                  : null,
+                                                  _now.weekday
+                                                  ? planner.accent
+                                                  : planner.textMuted,
                                             ),
                                       ),
                                     );
@@ -436,14 +432,10 @@ class _CalendarMonthViewState extends State<CalendarMonthView>
                                             ?.copyWith(
                                               color:
                                                   day.isSameDay(DateTime.now())
-                                                  ? Theme.of(context)
-                                                        .primaryColor
+                                                  ? planner.accent
                                                   : day.month != _month
-                                                  ? Theme.of(context)
-                                                        .colorScheme
-                                                        .onSurface
-                                                        .withValues(alpha: 0.5)
-                                                  : null,
+                                                  ? planner.textMuted
+                                                  : planner.text,
                                             ),
                                       ),
                                       if (appointments[current].isNotEmpty) ...[
@@ -467,12 +459,24 @@ class _CalendarMonthViewState extends State<CalendarMonthView>
                                               ),
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                    horizontal: 4,
+                                                    horizontal: plannerSpaceXs,
                                                   ),
                                               alignment: Alignment.center,
+                                              // The count rides a pastel wash
+                                              // of the day's dominant category
+                                              // colour, the same way the
+                                              // Planner property pills do, and
+                                              // the token text stays readable
+                                              // on top of it.
                                               decoration: BoxDecoration(
-                                                color: badgeColor,
-                                                shape: BoxShape.circle,
+                                                color: plannerWash(
+                                                  badgeColor,
+                                                  alpha: 0.28,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      plannerChipRadius,
+                                                    ),
                                               ),
                                               child: Text(
                                                 count > 99 ? '99+' : '$count',
@@ -480,13 +484,7 @@ class _CalendarMonthViewState extends State<CalendarMonthView>
                                                     .textTheme
                                                     .labelSmall
                                                     ?.copyWith(
-                                                      color:
-                                                          _readableOn(
-                                                            badgeColor,
-                                                          ) ??
-                                                          Theme.of(context)
-                                                              .colorScheme
-                                                              .onSurface,
+                                                      color: planner.text,
                                                       fontWeight:
                                                           FontWeight.w700,
                                                       height: 1,
@@ -539,7 +537,7 @@ class CalendarDayDialog extends StatelessWidget {
     return AlertDialog(
       titleTextStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
         color: date.isSameDay(DateTime.now())
-            ? Theme.of(context).colorScheme.primary
+            ? plannerColorsOf(context).accent
             : null,
       ),
       title: Row(
@@ -549,7 +547,7 @@ class CalendarDayDialog extends StatelessWidget {
             DateFormat.yMMMMEEEEd(Localizations.localeOf(context).languageCode)
                 .formatCapitalized(date),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: plannerSpaceL),
           IconButton(
             icon: const PhosphorIcon(PhosphorIconsLight.plusCircle),
             tooltip: AppLocalizations.of(context).createEvent,

@@ -208,15 +208,21 @@ class _MenuDayCard extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final date = menu.monday.add(Duration(days: day.weekday - 1));
-    final accent = plannerColorsOf(context).accent;
+    final colors = plannerColorsOf(context);
+    final accent = colors.accent;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: plannerSpaceM),
       child: Material(
+        // Today's card carries the accent wash; other days keep the plain
+        // card surface behind a Planner hairline.
         color: day.isToday
-            ? accent.withValues(alpha: 0.14)
-            : theme.colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
+            ? plannerWash(accent, alpha: 0.14)
+            : colors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(plannerCardRadius),
+          side: BorderSide(color: colors.hairline),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -332,12 +338,29 @@ class _LindholmenRestaurantsState extends State<LindholmenRestaurants> {
           for (final restaurant in restaurants)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                child: Text(
-                  restaurant.name.characters.first.toUpperCase(),
-                  style: theme.textTheme.labelLarge,
-                ),
+              leading: Builder(
+                builder: (context) {
+                  // A stable accent per restaurant, so each canteen keeps
+                  // one colour across the list.
+                  final colors = plannerColorsOf(context);
+                  final accent = plannerAccentFor(restaurant.name, colors);
+                  return Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: plannerWash(accent, alpha: 0.18),
+                      borderRadius: BorderRadius.circular(plannerChipRadius),
+                    ),
+                    child: Center(
+                      child: Text(
+                        restaurant.name.characters.first.toUpperCase(),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: accent,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
               title: Text(restaurant.name),
               subtitle: Text(
@@ -370,12 +393,27 @@ class _RestaurantTile extends StatelessWidget {
     final localizations = AppLocalizations.of(context);
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: theme.colorScheme.surfaceContainerHighest,
-        child: Text(
-          restaurant.name.characters.first.toUpperCase(),
-          style: theme.textTheme.labelLarge,
-        ),
+      leading: Builder(
+        builder: (context) {
+          // A stable accent per restaurant, so each canteen keeps one
+          // colour across the list.
+          final colors = plannerColorsOf(context);
+          final accent = plannerAccentFor(restaurant.name, colors);
+          return Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: plannerWash(accent, alpha: 0.18),
+              borderRadius: BorderRadius.circular(plannerChipRadius),
+            ),
+            child: Center(
+              child: Text(
+                restaurant.name.characters.first.toUpperCase(),
+                style: theme.textTheme.labelLarge?.copyWith(color: accent),
+              ),
+            ),
+          );
+        },
       ),
       title: Text(restaurant.name),
       subtitle: Text(

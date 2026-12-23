@@ -1,6 +1,7 @@
 import 'package:flow/cubits/flow.dart';
 import 'package:flow/pages/notes/view.dart';
 import 'package:flow/pages/resources/view.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flow/widgets/save_dialog_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +27,7 @@ class EventDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final create = this.create || event == null || source == null;
     final cubit = context.read<FlowCubit>();
+    final plannerColors = plannerColorsOf(context);
     var currentEvent = event ?? const Event();
     var currentSource = source ?? '';
     final service = cubit.sourcesService.getSource(currentSource);
@@ -54,11 +56,13 @@ class EventDialog extends StatelessWidget {
       content: DefaultTabController(
         length: tabs ? 3 : 1,
         child: Column(
-          spacing: 8,
+          spacing: plannerSpaceM,
           children: [
             if (tabs)
               TabBar(
                 isScrollable: true,
+                // Hairline, not the theme's default divider colour.
+                dividerColor: plannerColors.hairline,
                 tabs:
                     [
                           (
@@ -99,7 +103,7 @@ class EventDialog extends StatelessWidget {
                               currentService = connected?.model;
                             },
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: plannerSpaceL),
                         ],
                         TextFormField(
                           controller: nameController,
@@ -111,7 +115,7 @@ class EventDialog extends StatelessWidget {
                           onChanged: (value) =>
                               currentEvent = currentEvent.copyWith(name: value),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: plannerSpaceL),
                         MarkdownField(
                           decoration: InputDecoration(
                             labelText: AppLocalizations.of(context).description,
@@ -124,7 +128,7 @@ class EventDialog extends StatelessWidget {
                           onChanged: (value) => currentEvent = currentEvent
                               .copyWith(description: value),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: plannerSpaceS),
                         StatefulBuilder(
                           builder: (context, setState) => CheckboxListTile(
                             secondary: const Icon(
@@ -139,7 +143,7 @@ class EventDialog extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: plannerSpaceS),
                         TextField(
                           decoration: InputDecoration(
                             labelText: AppLocalizations.of(context).location,
