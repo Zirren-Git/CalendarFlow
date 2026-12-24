@@ -262,3 +262,18 @@ jobs:
             Download it here: https://flow.linwood.dev/downloads
             Please note that this is a pre-release version and is not intended for production use.
             Read more about it here: https://flow.linwood.dev/community/nightly
+
+  rust-core:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cargo test
+        run: cargo test --manifest-path rust/flow_core/Cargo.toml
+      - name: Host build
+        run: cargo build --manifest-path rust/flow_core/Cargo.toml
+      - uses: android-actions/setup-android@v3
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk
+      - name: Android ABI smoke build
+        run: cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o /tmp/jni build --release --manifest-path rust/flow_core/Cargo.toml

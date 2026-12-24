@@ -1,0 +1,1 @@
+﻿Synkmotorn är ombyggd: CalDAV-svar, iCal-parsning och utgående ändringar formateras nu av en ny Rust-kärna (flow_core) med guldtester. Snabbindata förstår am/pm-tider som 3pm, städar bort klockan från titeln och räknar imorgon som nästa dag. Alla modeller och lokala data är oförändrade.
