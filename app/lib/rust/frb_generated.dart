@@ -9,10 +9,12 @@ import 'dart:convert';
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'ical.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'quick_input.dart';
+import 'report.dart';
 import 'rust_api.dart';
 
 /// Main entrypoint of the Rust API
@@ -69,7 +71,7 @@ class FlowCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1082145317;
+  int get rustContentHash => 143617816;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -81,12 +83,18 @@ class FlowCore
 }
 
 abstract class FlowCoreApi extends BaseApi {
+  Future<String> crateRustApiCalendarQueryBody();
+
   Future<String> crateRustApiHelloWorld();
+
+  Future<IcalDoc> crateRustApiParseIcal({required String text});
 
   Future<QuickParse> crateRustApiParseQuickInput({
     required String input,
     required PlatformInt64 nowEpochMs,
   });
+
+  Future<List<ReportEntry>> crateRustApiParseReport({required String xml});
 }
 
 class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
@@ -98,7 +106,7 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   });
 
   @override
-  Future<String> crateRustApiHelloWorld() {
+  Future<String> crateRustApiCalendarQueryBody() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -107,6 +115,33 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
             generalizedFrbRustBinding,
             serializer,
             funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateRustApiCalendarQueryBodyConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateRustApiCalendarQueryBodyConstMeta =>
+      const TaskConstMeta(debugName: "calendar_query_body", argNames: []);
+
+  @override
+  Future<String> crateRustApiHelloWorld() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
             port: port_,
           );
         },
@@ -125,6 +160,34 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
       const TaskConstMeta(debugName: "hello_world", argNames: []);
 
   @override
+  Future<IcalDoc> crateRustApiParseIcal({required String text}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(text, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_ical_doc,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateRustApiParseIcalConstMeta,
+        argValues: [text],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateRustApiParseIcalConstMeta =>
+      const TaskConstMeta(debugName: "parse_ical", argNames: ["text"]);
+
+  @override
   Future<QuickParse> crateRustApiParseQuickInput({
     required String input,
     required PlatformInt64 nowEpochMs,
@@ -138,7 +201,7 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 4,
             port: port_,
           );
         },
@@ -159,6 +222,34 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
         argNames: ["input", "nowEpochMs"],
       );
 
+  @override
+  Future<List<ReportEntry>> crateRustApiParseReport({required String xml}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(xml, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_report_entry,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateRustApiParseReportConstMeta,
+        argValues: [xml],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateRustApiParseReportConstMeta =>
+      const TaskConstMeta(debugName: "parse_report", argNames: ["xml"]);
+
   @protected
   String dco_decode_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -166,9 +257,27 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
+  bool dco_decode_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as bool;
+  }
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_i_64(raw);
+  }
+
+  @protected
+  IcalDateTime dco_decode_box_autoadd_ical_date_time(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_ical_date_time(raw);
+  }
+
+  @protected
+  IcalRrule dco_decode_box_autoadd_ical_rrule(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_ical_rrule(raw);
   }
 
   @protected
@@ -190,15 +299,130 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
+  IcalDateTime dco_decode_ical_date_time(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return IcalDateTime(
+      epochMs: dco_decode_i_64(arr[0]),
+      isUtc: dco_decode_bool(arr[1]),
+    );
+  }
+
+  @protected
+  IcalDoc dco_decode_ical_doc(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return IcalDoc(
+      name: dco_decode_opt_String(arr[0]),
+      items: dco_decode_list_ical_item(arr[1]),
+      notes: dco_decode_list_ical_note(arr[2]),
+    );
+  }
+
+  @protected
+  IcalItem dco_decode_ical_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return IcalItem(
+      name: dco_decode_String(arr[0]),
+      description: dco_decode_String(arr[1]),
+      location: dco_decode_String(arr[2]),
+      start: dco_decode_opt_box_autoadd_ical_date_time(arr[3]),
+      end: dco_decode_opt_box_autoadd_ical_date_time(arr[4]),
+      status: dco_decode_String(arr[5]),
+      rrule: dco_decode_opt_box_autoadd_ical_rrule(arr[6]),
+      exdates: dco_decode_list_prim_i_64_strict(arr[7]),
+    );
+  }
+
+  @protected
+  IcalNote dco_decode_ical_note(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return IcalNote(
+      name: dco_decode_String(arr[0]),
+      description: dco_decode_String(arr[1]),
+      status: dco_decode_String(arr[2]),
+      priority: dco_decode_i_64(arr[3]),
+    );
+  }
+
+  @protected
+  IcalRrule dco_decode_ical_rrule(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return IcalRrule(
+      freq: dco_decode_u_8(arr[0]),
+      interval: dco_decode_i_64(arr[1]),
+      count: dco_decode_i_64(arr[2]),
+      until: dco_decode_opt_box_autoadd_ical_date_time(arr[3]),
+      byWeekDays: dco_decode_list_prim_u_8_strict(arr[4]),
+      byMonthDays: dco_decode_list_prim_u_8_strict(arr[5]),
+    );
+  }
+
+  @protected
+  List<IcalItem> dco_decode_list_ical_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ical_item).toList();
+  }
+
+  @protected
+  List<IcalNote> dco_decode_list_ical_note(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ical_note).toList();
+  }
+
+  @protected
+  Int64List dco_decode_list_prim_i_64_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeInt64List(raw);
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
   }
 
   @protected
+  List<ReportEntry> dco_decode_list_report_entry(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_report_entry).toList();
+  }
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_i_64(raw);
+  }
+
+  @protected
+  IcalDateTime? dco_decode_opt_box_autoadd_ical_date_time(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_ical_date_time(raw);
+  }
+
+  @protected
+  IcalRrule? dco_decode_opt_box_autoadd_ical_rrule(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_ical_rrule(raw);
   }
 
   @protected
@@ -227,6 +451,19 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
+  ReportEntry dco_decode_report_entry(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ReportEntry(
+      href: dco_decode_String(arr[0]),
+      etag: dco_decode_String(arr[1]),
+      calendarData: dco_decode_String(arr[2]),
+    );
+  }
+
+  @protected
   int dco_decode_u_8(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -246,9 +483,29 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_i_64(deserializer));
+  }
+
+  @protected
+  IcalDateTime sse_decode_box_autoadd_ical_date_time(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_ical_date_time(deserializer));
+  }
+
+  @protected
+  IcalRrule sse_decode_box_autoadd_ical_rrule(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_ical_rrule(deserializer));
   }
 
   @protected
@@ -272,10 +529,138 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
+  IcalDateTime sse_decode_ical_date_time(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_epochMs = sse_decode_i_64(deserializer);
+    var var_isUtc = sse_decode_bool(deserializer);
+    return IcalDateTime(epochMs: var_epochMs, isUtc: var_isUtc);
+  }
+
+  @protected
+  IcalDoc sse_decode_ical_doc(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_opt_String(deserializer);
+    var var_items = sse_decode_list_ical_item(deserializer);
+    var var_notes = sse_decode_list_ical_note(deserializer);
+    return IcalDoc(name: var_name, items: var_items, notes: var_notes);
+  }
+
+  @protected
+  IcalItem sse_decode_ical_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_description = sse_decode_String(deserializer);
+    var var_location = sse_decode_String(deserializer);
+    var var_start = sse_decode_opt_box_autoadd_ical_date_time(deserializer);
+    var var_end = sse_decode_opt_box_autoadd_ical_date_time(deserializer);
+    var var_status = sse_decode_String(deserializer);
+    var var_rrule = sse_decode_opt_box_autoadd_ical_rrule(deserializer);
+    var var_exdates = sse_decode_list_prim_i_64_strict(deserializer);
+    return IcalItem(
+      name: var_name,
+      description: var_description,
+      location: var_location,
+      start: var_start,
+      end: var_end,
+      status: var_status,
+      rrule: var_rrule,
+      exdates: var_exdates,
+    );
+  }
+
+  @protected
+  IcalNote sse_decode_ical_note(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_description = sse_decode_String(deserializer);
+    var var_status = sse_decode_String(deserializer);
+    var var_priority = sse_decode_i_64(deserializer);
+    return IcalNote(
+      name: var_name,
+      description: var_description,
+      status: var_status,
+      priority: var_priority,
+    );
+  }
+
+  @protected
+  IcalRrule sse_decode_ical_rrule(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_freq = sse_decode_u_8(deserializer);
+    var var_interval = sse_decode_i_64(deserializer);
+    var var_count = sse_decode_i_64(deserializer);
+    var var_until = sse_decode_opt_box_autoadd_ical_date_time(deserializer);
+    var var_byWeekDays = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_byMonthDays = sse_decode_list_prim_u_8_strict(deserializer);
+    return IcalRrule(
+      freq: var_freq,
+      interval: var_interval,
+      count: var_count,
+      until: var_until,
+      byWeekDays: var_byWeekDays,
+      byMonthDays: var_byMonthDays,
+    );
+  }
+
+  @protected
+  List<IcalItem> sse_decode_list_ical_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <IcalItem>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ical_item(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<IcalNote> sse_decode_list_ical_note(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <IcalNote>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ical_note(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getInt64List(len_);
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  List<ReportEntry> sse_decode_list_report_entry(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ReportEntry>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_report_entry(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
   }
 
   @protected
@@ -284,6 +669,32 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_i_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  IcalDateTime? sse_decode_opt_box_autoadd_ical_date_time(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_ical_date_time(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  IcalRrule? sse_decode_opt_box_autoadd_ical_rrule(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_ical_rrule(deserializer));
     } else {
       return null;
     }
@@ -323,6 +734,19 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
+  ReportEntry sse_decode_report_entry(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_href = sse_decode_String(deserializer);
+    var var_etag = sse_decode_String(deserializer);
+    var var_calendarData = sse_decode_String(deserializer);
+    return ReportEntry(
+      href: var_href,
+      etag: var_etag,
+      calendarData: var_calendarData,
+    );
+  }
+
+  @protected
   int sse_decode_u_8(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8();
@@ -334,15 +758,15 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
-  }
-
-  @protected
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
+  }
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
   }
 
   @protected
@@ -352,6 +776,24 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_64(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_ical_date_time(
+    IcalDateTime self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_ical_date_time(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_ical_rrule(
+    IcalRrule self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_ical_rrule(self, serializer);
   }
 
   @protected
@@ -376,6 +818,88 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
+  void sse_encode_ical_date_time(IcalDateTime self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.epochMs, serializer);
+    sse_encode_bool(self.isUtc, serializer);
+  }
+
+  @protected
+  void sse_encode_ical_doc(IcalDoc self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.name, serializer);
+    sse_encode_list_ical_item(self.items, serializer);
+    sse_encode_list_ical_note(self.notes, serializer);
+  }
+
+  @protected
+  void sse_encode_ical_item(IcalItem self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.description, serializer);
+    sse_encode_String(self.location, serializer);
+    sse_encode_opt_box_autoadd_ical_date_time(self.start, serializer);
+    sse_encode_opt_box_autoadd_ical_date_time(self.end, serializer);
+    sse_encode_String(self.status, serializer);
+    sse_encode_opt_box_autoadd_ical_rrule(self.rrule, serializer);
+    sse_encode_list_prim_i_64_strict(self.exdates, serializer);
+  }
+
+  @protected
+  void sse_encode_ical_note(IcalNote self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.description, serializer);
+    sse_encode_String(self.status, serializer);
+    sse_encode_i_64(self.priority, serializer);
+  }
+
+  @protected
+  void sse_encode_ical_rrule(IcalRrule self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self.freq, serializer);
+    sse_encode_i_64(self.interval, serializer);
+    sse_encode_i_64(self.count, serializer);
+    sse_encode_opt_box_autoadd_ical_date_time(self.until, serializer);
+    sse_encode_list_prim_u_8_strict(self.byWeekDays, serializer);
+    sse_encode_list_prim_u_8_strict(self.byMonthDays, serializer);
+  }
+
+  @protected
+  void sse_encode_list_ical_item(
+    List<IcalItem> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ical_item(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_ical_note(
+    List<IcalNote> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ical_note(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_prim_i_64_strict(
+    Int64List self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putInt64List(self);
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
@@ -383,6 +907,28 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_list_report_entry(
+    List<ReportEntry> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_report_entry(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_String(self, serializer);
+    }
   }
 
   @protected
@@ -395,6 +941,32 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_i_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_ical_date_time(
+    IcalDateTime? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_ical_date_time(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_ical_rrule(
+    IcalRrule? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_ical_rrule(self, serializer);
     }
   }
 
@@ -426,6 +998,14 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   }
 
   @protected
+  void sse_encode_report_entry(ReportEntry self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.href, serializer);
+    sse_encode_String(self.etag, serializer);
+    sse_encode_String(self.calendarData, serializer);
+  }
+
+  @protected
   void sse_encode_u_8(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self);
@@ -434,11 +1014,5 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
   @protected
   void sse_encode_unit(void self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-  }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
   }
 }

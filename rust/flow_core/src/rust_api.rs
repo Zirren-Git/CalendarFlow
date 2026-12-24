@@ -24,3 +24,21 @@ mod tests {
 pub fn parse_quick_input(input: String, now_epoch_ms: i64) -> crate::quick_input::QuickParse {
     crate::quick_input::parse_quick_input(&input, now_epoch_ms)
 }
+
+/// iCal parsing (M3): structured VEVENT/VTODO data for the Dart sync layer.
+#[frb]
+pub fn parse_ical(text: String) -> crate::ical::IcalDoc {
+    crate::ical::parse_ical(&text)
+}
+
+/// CalDAV REPORT parsing (M3): href/etag/calendar-data per response.
+#[frb]
+pub fn parse_report(xml: String) -> Vec<crate::report::ReportEntry> {
+    crate::report::parse_report(&xml)
+}
+
+/// The static calendar-query REPORT body (M3).
+#[frb]
+pub fn calendar_query_body() -> String {
+    crate::report::calendar_query_body()
+}

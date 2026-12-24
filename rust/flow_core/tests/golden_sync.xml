@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">
+  <D:response>
+    <D:href>/cal/abc.ics</D:href>
+    <D:propstat>
+      <D:prop>
+        <D:getetag>"W/123"</D:getetag>
+        <C:calendar-data>BEGIN:VCALENDAR
+BEGIN:VEVENT
+SUMMARY:X
+END:VEVENT
+END:VCALENDAR</C:calendar-data>
+      </D:prop>
+      <D:status>HTTP/1.1 200 OK</D:status>
+    </D:propstat>
+  </D:response>
+</D:multistatus>

@@ -4,10 +4,12 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import 'frb_generated.dart';
+import 'ical.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'quick_input.dart';
+import 'report.dart';
 
 /// Hello-world roundtrip used to validate the toolchain (M1).
 Future<String> helloWorld() => FlowCore.instance.api.crateRustApiHelloWorld();
@@ -21,3 +23,15 @@ Future<QuickParse> parseQuickInput({
   input: input,
   nowEpochMs: nowEpochMs,
 );
+
+/// iCal parsing (M3): structured VEVENT/VTODO data for the Dart sync layer.
+Future<IcalDoc> parseIcal({required String text}) =>
+    FlowCore.instance.api.crateRustApiParseIcal(text: text);
+
+/// CalDAV REPORT parsing (M3): href/etag/calendar-data per response.
+Future<List<ReportEntry>> parseReport({required String xml}) =>
+    FlowCore.instance.api.crateRustApiParseReport(xml: xml);
+
+/// The static calendar-query REPORT body (M3).
+Future<String> calendarQueryBody() =>
+    FlowCore.instance.api.crateRustApiCalendarQueryBody();

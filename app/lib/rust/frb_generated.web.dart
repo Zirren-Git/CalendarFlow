@@ -10,10 +10,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'frb_generated.dart';
+import 'ical.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 
 import 'quick_input.dart';
+import 'report.dart';
 import 'rust_api.dart';
 
 abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
@@ -28,7 +30,16 @@ abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  bool dco_decode_bool(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  IcalDateTime dco_decode_box_autoadd_ical_date_time(dynamic raw);
+
+  @protected
+  IcalRrule dco_decode_box_autoadd_ical_rrule(dynamic raw);
 
   @protected
   QuickCategory dco_decode_box_autoadd_quick_category(dynamic raw);
@@ -40,10 +51,46 @@ abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  IcalDateTime dco_decode_ical_date_time(dynamic raw);
+
+  @protected
+  IcalDoc dco_decode_ical_doc(dynamic raw);
+
+  @protected
+  IcalItem dco_decode_ical_item(dynamic raw);
+
+  @protected
+  IcalNote dco_decode_ical_note(dynamic raw);
+
+  @protected
+  IcalRrule dco_decode_ical_rrule(dynamic raw);
+
+  @protected
+  List<IcalItem> dco_decode_list_ical_item(dynamic raw);
+
+  @protected
+  List<IcalNote> dco_decode_list_ical_note(dynamic raw);
+
+  @protected
+  Int64List dco_decode_list_prim_i_64_strict(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<ReportEntry> dco_decode_list_report_entry(dynamic raw);
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw);
+
+  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  IcalDateTime? dco_decode_opt_box_autoadd_ical_date_time(dynamic raw);
+
+  @protected
+  IcalRrule? dco_decode_opt_box_autoadd_ical_rrule(dynamic raw);
 
   @protected
   QuickCategory? dco_decode_opt_box_autoadd_quick_category(dynamic raw);
@@ -55,6 +102,9 @@ abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
   QuickParse dco_decode_quick_parse(dynamic raw);
 
   @protected
+  ReportEntry dco_decode_report_entry(dynamic raw);
+
+  @protected
   int dco_decode_u_8(dynamic raw);
 
   @protected
@@ -64,7 +114,18 @@ abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  IcalDateTime sse_decode_box_autoadd_ical_date_time(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  IcalRrule sse_decode_box_autoadd_ical_rrule(SseDeserializer deserializer);
 
   @protected
   QuickCategory sse_decode_box_autoadd_quick_category(
@@ -78,10 +139,50 @@ abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  IcalDateTime sse_decode_ical_date_time(SseDeserializer deserializer);
+
+  @protected
+  IcalDoc sse_decode_ical_doc(SseDeserializer deserializer);
+
+  @protected
+  IcalItem sse_decode_ical_item(SseDeserializer deserializer);
+
+  @protected
+  IcalNote sse_decode_ical_note(SseDeserializer deserializer);
+
+  @protected
+  IcalRrule sse_decode_ical_rrule(SseDeserializer deserializer);
+
+  @protected
+  List<IcalItem> sse_decode_list_ical_item(SseDeserializer deserializer);
+
+  @protected
+  List<IcalNote> sse_decode_list_ical_note(SseDeserializer deserializer);
+
+  @protected
+  Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer);
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<ReportEntry> sse_decode_list_report_entry(SseDeserializer deserializer);
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  IcalDateTime? sse_decode_opt_box_autoadd_ical_date_time(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  IcalRrule? sse_decode_opt_box_autoadd_ical_rrule(
+    SseDeserializer deserializer,
+  );
 
   @protected
   QuickCategory? sse_decode_opt_box_autoadd_quick_category(
@@ -95,20 +196,35 @@ abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
   QuickParse sse_decode_quick_parse(SseDeserializer deserializer);
 
   @protected
+  ReportEntry sse_decode_report_entry(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_8(SseDeserializer deserializer);
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
+  void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
-  void sse_encode_String(String self, SseSerializer serializer);
+  void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_i_64(
     PlatformInt64 self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_ical_date_time(
+    IcalDateTime self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_ical_rrule(
+    IcalRrule self,
     SseSerializer serializer,
   );
 
@@ -125,14 +241,62 @@ abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ical_date_time(IcalDateTime self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ical_doc(IcalDoc self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ical_item(IcalItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ical_note(IcalNote self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ical_rrule(IcalRrule self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ical_item(List<IcalItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ical_note(List<IcalNote> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_prim_i_64_strict(
+    Int64List self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_list_report_entry(
+    List<ReportEntry> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_ical_date_time(
+    IcalDateTime? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_ical_rrule(
+    IcalRrule? self,
     SseSerializer serializer,
   );
 
@@ -149,13 +313,13 @@ abstract class FlowCoreApiImplPlatform extends BaseApiImpl<FlowCoreWire> {
   void sse_encode_quick_parse(QuickParse self, SseSerializer serializer);
 
   @protected
+  void sse_encode_report_entry(ReportEntry self, SseSerializer serializer);
+
+  @protected
   void sse_encode_u_8(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
 }
 
 // Section: wire_class

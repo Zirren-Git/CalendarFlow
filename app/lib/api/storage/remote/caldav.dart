@@ -22,8 +22,7 @@ import 'package:flow_api/models/event/item/model.dart';
 import 'package:flow_api/models/event/model.dart';
 import 'package:flow_api/models/extra.dart';
 import 'package:flow_api/services/database.dart';
-import 'package:xml/xml.dart';
-import 'package:collection/collection.dart';
+import 'rust_sync.dart';
 
 import '../../../models/request.dart';
 import 'model.dart';
@@ -64,22 +63,9 @@ class CalDavRemoteService extends RemoteService<CalDavStorage> {
       final request = http.Request('REPORT', Uri.parse(remoteStorage.url));
       request.headers['Depth'] = '1';
       request.headers['Content-Type'] = 'application/xml; charset=utf-8';
-      request.body = '''
-<?xml version="1.0" encoding="utf-8" ?>
-<C:calendar-query xmlns:D="DAV:"
-                  xmlns:C="urn:ietf:params:xml:ns:caldav">
-  <D:prop>
-    <D:getetag/>
-    <C:calendar-data/>
-  </D:prop>
-  <C:filter>
-    <C:comp-filter name="VCALENDAR">
-      <C:comp-filter name="VEVENT"/>
-      <C:comp-filter name="VTODO"/>
-    </C:comp-filter>
-  </C:filter>
-</C:calendar-query>
-''';
+      // The body is owned by the Rust core (M3) so the wire format has a
+      // single source of truth.
+      request.body = await calendarQueryBody();
       // Add auth basic
       request.headers.addAll(authorizationHeaders);
       final response = await client.send(request);
@@ -89,37 +75,12 @@ class CalDavRemoteService extends RemoteService<CalDavStorage> {
           Uri.parse(remoteStorage.url),
         );
       }
-      final xmlDocument = XmlDocument.parse(
-        await response.stream.bytesToString(),
-      );
-      // Get /multistatus/response/propstat/prop/calendar-data,
-      // regardless of which XML prefixes the server chooses.
-      final data = xmlDocument.rootElement.name.local == 'multistatus'
-          ? xmlDocument.rootElement.findElementsByLocalName('response')
-          : const <XmlElement>[];
-      final converter = ICalConverter();
-      for (var element in data) {
-        final href = element.getElementByLocalName('href')?.innerText;
-        final prop = element
-            .getElementByLocalName('propstat')
-            ?.getElementByLocalName('prop');
-        if (href == null) continue;
-        final text = prop?.getElementByLocalName('calendar-data')?.innerText;
-        if (text == null) continue;
-        final etag = prop?.getElementByLocalName('getetag')?.innerText;
-        if (etag == null) continue;
-        final name = href.substring(href.lastIndexOf('/') + 1);
-        final id = createUniqueUint8List();
-        converter.read(
-          text.split('\n'),
-          event: Event(
-            name: name,
-            id: id,
-          ).addExtra(CalDavExtraProperties(etag: etag, path: href)),
-          notebook: Notebook(id: id, name: name),
-        );
-      }
-      if (converter.data != null) import(converter.data!);
+      // M3: the multistatus walk and the iCal parse run in Rust (`flow_core`);
+      // Dart keeps HTTP and applies the parsed delta through the existing
+      // services, so stored rows stay identical.
+      final xmlText = await response.stream.bytesToString();
+      final data = await syncDataFromReport(xmlText);
+      if (data != null) import(data);
     } finally {
       client.close();
     }
@@ -178,14 +139,6 @@ class CalDavRemoteService extends RemoteService<CalDavStorage> {
   get groupLabel => local.groupLabel;
 }
 
-extension _XmlElementLocalNameLookup on XmlElement {
-  Iterable<XmlElement> findElementsByLocalName(String localName) => children
-      .whereType<XmlElement>()
-      .where((element) => element.name.local == localName);
-
-  XmlElement? getElementByLocalName(String localName) =>
-      findElementsByLocalName(localName).firstOrNull;
-}
 
 class EventModelCalDavConnector<I> extends ModelConnector<I, Event> {
   final CalDavRemoteService remote;
