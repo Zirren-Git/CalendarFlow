@@ -71,7 +71,7 @@ class FlowCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 143617816;
+  int get rustContentHash => -819099409;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -95,6 +95,8 @@ abstract class FlowCoreApi extends BaseApi {
   });
 
   Future<List<ReportEntry>> crateRustApiParseReport({required String xml});
+
+  Future<String> crateRustApiWriteCalendar({required String payload});
 }
 
 class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
@@ -249,6 +251,34 @@ class FlowCoreApiImpl extends FlowCoreApiImplPlatform implements FlowCoreApi {
 
   TaskConstMeta get kCrateRustApiParseReportConstMeta =>
       const TaskConstMeta(debugName: "parse_report", argNames: ["xml"]);
+
+  @override
+  Future<String> crateRustApiWriteCalendar({required String payload}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(payload, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateRustApiWriteCalendarConstMeta,
+        argValues: [payload],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateRustApiWriteCalendarConstMeta =>
+      const TaskConstMeta(debugName: "write_calendar", argNames: ["payload"]);
 
   @protected
   String dco_decode_String(dynamic raw) {

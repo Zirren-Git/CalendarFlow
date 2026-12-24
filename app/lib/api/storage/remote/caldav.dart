@@ -14,8 +14,6 @@ import 'package:http/http.dart' as http;
 
 import 'dart:typed_data';
 
-import 'package:flow_api/converters/ical.dart';
-import 'package:flow_api/models/cached.dart';
 import 'package:flow_api/models/event/database.dart';
 import 'package:flow_api/models/event/item/database.dart';
 import 'package:flow_api/models/event/item/model.dart';
@@ -423,9 +421,9 @@ Future<void> _sendUpdatedCalendarObject(
     await _deleteCalendarObject(remote, id);
     return;
   }
-  final body = ICalConverter(CachedData(items: items, notes: notes))
-      .write(event)
-      .join('\r\n');
+  // M4: the body is formatted by the Rust core; the offline request queue
+  // below stays in Dart.
+  final body = await writeCalendarBody(event, items, notes);
   await remote.addRequest(
     APIRequest(
       method: 'PUT',

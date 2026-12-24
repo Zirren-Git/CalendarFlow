@@ -35,3 +35,8 @@ Future<List<ReportEntry>> parseReport({required String xml}) =>
 /// The static calendar-query REPORT body (M3).
 Future<String> calendarQueryBody() =>
     FlowCore.instance.api.crateRustApiCalendarQueryBody();
+
+/// Outgoing VCALENDAR payload generation (M4): formats the body Dart used to
+/// build with `ICalConverter.write`.
+Future<String> writeCalendar({required String payload}) =>
+    FlowCore.instance.api.crateRustApiWriteCalendar(payload: payload);

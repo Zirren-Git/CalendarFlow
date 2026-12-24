@@ -42,3 +42,10 @@ pub fn parse_report(xml: String) -> Vec<crate::report::ReportEntry> {
 pub fn calendar_query_body() -> String {
     crate::report::calendar_query_body()
 }
+
+/// Outgoing VCALENDAR payload generation (M4): formats the body Dart used to
+/// build with `ICalConverter.write`.
+#[frb]
+pub fn write_calendar(payload: String) -> String {
+    crate::write::write_calendar(&payload)
+}

@@ -7,7 +7,7 @@
 // identical to the pre-Rust behaviour. HTTP and `import()` stay in
 // `caldav.dart`.
 import 'dart:typed_data';
-
+import 'dart:convert';
 import 'package:flow_api/models/cached.dart';
 import 'package:flow_api/models/event/item/model.dart';
 import 'package:flow_api/models/event/model.dart';
@@ -126,6 +126,67 @@ Future<CachedData?> syncDataFromReport(String xmlText) async {
     notebooks: notebooks,
   );
 }
-
 /// The static calendar-query REPORT body, now owned by Rust.
 Future<String> calendarQueryBody() => rust.calendarQueryBody();
+
+/// M4: outgoing VCALENDAR payload, formatted by the Rust core. Dart only
+/// serialises the current `CachedData`; the offline request queue stays in
+/// `caldav.dart`, so the server receives identical payloads.
+Future<String> writeCalendarBody(
+  Event? event,
+  List<CalendarItem> items,
+  List<Note> notes,
+) async {
+  final payload = jsonEncode({
+    'name': event?.name,
+    'items': items.map(_itemPayload).toList(),
+    'notes': notes.map(_notePayload).toList(),
+  });
+  return rust.writeCalendar(payload: payload);
+}
+
+Map<String, Object?> _itemPayload(CalendarItem item) {
+  final rec = item is RepeatingCalendarItem ? item : null;
+  return {
+    'name': item.name,
+    'description': item.description,
+    'location': item.location,
+    'start_ms': item.start?.millisecondsSinceEpoch,
+    'end_ms': item.end?.millisecondsSinceEpoch,
+    'status': switch (item.status) {
+      EventStatus.draft => 'tentative',
+      EventStatus.cancelled => 'cancelled',
+      _ => 'confirmed',
+    },
+    'repeating': rec != null,
+    'freq': rec == null
+        ? null
+        : switch (rec.repeatType) {
+            RepeatType.daily => 0,
+            RepeatType.weekly => 1,
+            RepeatType.monthly => 2,
+            RepeatType.yearly => 3,
+          },
+    'interval': rec?.interval,
+    'count': rec?.count,
+    'until_ms': rec?.until?.millisecondsSinceEpoch,
+    'weekdays': rec != null && rec.repeatType == RepeatType.weekly
+        ? rec.weeklyVariationWeekdays
+        : const <int>[],
+    'month_days': rec != null && rec.repeatType == RepeatType.monthly
+        ? rec.monthlyVariationMonthDays
+        : const <int>[],
+    'exceptions': rec?.exceptions ?? const <int>[],
+  };
+}
+
+Map<String, Object?> _notePayload(Note note) => {
+  'name': note.name,
+  'description': note.description,
+  'status': switch (note.status) {
+    NoteStatus.done => 'done',
+    NoteStatus.inProgress => 'in_progress',
+    _ => 'todo',
+  },
+  'priority': note.priority,
+};
