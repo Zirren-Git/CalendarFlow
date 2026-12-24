@@ -1,0 +1,6 @@
+rust_root: rust\flow_core
+rust_input: crate::rust_api
+dart_output: app\lib\rust
+rust_output: \\?\D:\GTGkalender\Flow\rust\flow_core\src\gen.rs
+c_output: native\flow_core.h
+dart_entrypoint_class_name: FlowCore

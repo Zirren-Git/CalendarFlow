@@ -42,6 +42,10 @@ import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:window_manager/window_manager.dart';
 
+// flutter_rust_bridge generated bindings (Rust core, scope B).
+import 'rust/frb_generated.dart';
+import 'rust/rust_api.dart';
+
 import 'cubits/settings.dart';
 import 'pages/events/page.dart';
 import 'pages/calendar/page.dart';
@@ -82,6 +86,17 @@ Widget _plannerTokensFor(BuildContext context, Widget? child, ThemeMode mode) {
 
 Future<void> main(List<String> args) async {
   setupAPI();
+
+  // Rust core (flutter_rust_bridge, scope B of the Planner plan). The native
+  // library ships inside the app on Windows and Android; initializing here
+  // proves the FFI roundtrip on every debug start and makes the bridge ready
+  // for the ports that follow (quick input, sync parsing).
+  await FlowCore.init();
+  if (kDebugMode) {
+    // M1 toolchain proof: a hello-world call through FFI on every debug start.
+    // ignore: avoid_print
+    print('flow_core roundtrip: ${await helloWorld()}');
+  }
 
   // Before anything reads preferences, because `SharedPreferences` answers on
   // Windows only when this app registers its implementation itself. A Dart-only

@@ -1,0 +1,26 @@
+//! Public Rust API exposed to Flutter through flutter_rust_bridge.
+
+use flutter_rust_bridge::frb;
+
+/// Hello-world roundtrip used to validate the toolchain (M1).
+#[frb]
+pub fn hello_world() -> String {
+    "Hello from Rust core".into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hello_world_roundtrip() {
+        assert_eq!(hello_world(), "Hello from Rust core");
+    }
+}
+
+/// Quick-input parsing (M2): the Dart widget calls this instead of its own
+/// parser. `now_epoch_ms` is `DateTime.now().millisecondsSinceEpoch`.
+#[frb]
+pub fn parse_quick_input(input: String, now_epoch_ms: i64) -> crate::quick_input::QuickParse {
+    crate::quick_input::parse_quick_input(&input, now_epoch_ms)
+}

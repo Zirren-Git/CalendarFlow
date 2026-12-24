@@ -4,6 +4,9 @@ import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../rust/quick_input.dart' as bridge;
+import '../../../rust/rust_api.dart' as rust;
+
 /// The result of reading a quick-input line: a title, an optional due moment
 /// and an optional category.
 class QuickParse {
@@ -19,97 +22,25 @@ enum QuickCategory { exam, lesson }
 
 /// Reads a natural line into a title, a due moment and a category.
 ///
-/// The line may carry a day in either language (`today`, `tomorrow`, weekday
-/// names), a time (`at 15:00`, `kl. 15:00`, `15:00`) and a category
-/// (`#prov`, `#lektion`). What is left is the title.
-QuickParse parseQuickInput(String input, {DateTime? now}) {
-  final reference = now ?? DateTime.now();
-  var text = input;
-  DateTime? due;
-  QuickCategory? category;
-
-  // The day words, Swedish and English, longest first so `imorgon` beats a
-  // stray shorter word inside it.
-  final days = <String, int>{
-    'imorgon': 1,
-    'i morgon': 1,
-    'tomorrow': 1,
-    'today': 0,
-    'idag': 0,
-    'Monday': 1,
-    'måndag': 1,
-    'mandag': 1,
-    'Tuesday': 2,
-    'tisdag': 2,
-    'onsdag': 3,
-    'Wednesday': 3,
-    'torsdag': 4,
-    'Thursday': 4,
-    'fredag': 5,
-    'Friday': 5,
-    'lördag': 6,
-    'saturday': 6,
-    'lordag': 6,
-    'söndag': 7,
-    'sunday': 7,
-    'sondag': 7,
-  };
-  final sortedDays = days.keys.toList()
-    ..sort((a, b) => b.length.compareTo(a.length));
-  for (final word in sortedDays) {
-    final pattern = RegExp(
-      '(^|\\s)${RegExp.escape(word)}(\\s|\$)',
-      caseSensitive: false,
-    );
-    final match = pattern.firstMatch(text);
-    if (match == null) continue;
-    final offset = days[word]!;
-    final base = DateTime(
-      reference.year,
-      reference.month,
-      reference.day,
-    );
-    if (offset == 0) {
-      due = base;
-    } else {
-      // Weekday words count as the next day with that weekday.
-      final current = reference.weekday;
-      var delta = offset - current;
-      if (delta <= 0) delta += 7;
-      due = base.add(Duration(days: delta));
-    }
-    text = text.replaceFirst(pattern, ' ').trim();
-    break;
-  }
-
-  // The time: `at 15:00`, `kl. 15:00` or a bare `15:00`.
-  final time = RegExp(
-    r'(^|\s)(?:at|kl\.?)?\s?(\d{1,2}):(\d{2})(\s|$)',
-    caseSensitive: false,
-  ).firstMatch(text);
-  if (time != null) {
-    final hour = int.parse(time.group(2)!);
-    final minute = int.parse(time.group(3)!);
-    final base = due ?? DateTime(reference.year, reference.month, reference.day);
-    due = DateTime(base.year, base.month, base.day, hour, minute);
-    text = text.replaceFirst(time.pattern, ' ').trim();
-  }
-
-  // The category tag.
-  final tag = RegExp(r'#(\w+)').firstMatch(text);
-  if (tag != null) {
-    final value = tag.group(1)!.toLowerCase();
-    if (value.startsWith('prov') || value == 'exam' || value == 'tent') {
-      category = QuickCategory.exam;
-    } else if (value.startsWith('lek') || value == 'lesson') {
-      category = QuickCategory.lesson;
-    }
-    text = text.replaceFirst(tag.group(0)!, ' ').trim();
-  }
-
-  // Tidy the leftovers into a title.
-  text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-  return QuickParse(title: text, due: due, category: category);
+/// The parsing itself runs in the Rust core (`flow_core`; M2 of the Planner
+/// plan). This adapter converts the epoch-milliseconds due moment back into a
+/// [DateTime] and maps the Rust category onto the local enum.
+Future<QuickParse> parseQuickInput(String input) async {
+  final result = await rust.parseQuickInput(
+    input: input,
+    nowEpochMs: DateTime.now().millisecondsSinceEpoch,
+  );
+  return QuickParse(
+    title: result.title,
+    due: result.dueEpochMs == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(result.dueEpochMs!.toInt()),
+    category: switch (result.category) {
+      bridge.QuickCategory.exam => QuickCategory.exam,
+      bridge.QuickCategory.lesson => QuickCategory.lesson,
+      _ => null,
+    },
+  );
 }
 
 /// A pinned input bar: type a line, read the parse live, submit with enter.
@@ -126,15 +57,33 @@ class _PlannerQuickInputState extends State<PlannerQuickInput> {
   final TextEditingController _controller = TextEditingController();
   QuickParse? _parse;
 
+  /// Guards against stale async parses: only the newest line may paint.
+  int _parseToken = 0;
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    final parse = _parse ?? parseQuickInput(_controller.text);
+  void _onChanged(String value) {
+    if (value.trim().isEmpty) {
+      _parseToken++;
+      setState(() => _parse = null);
+      return;
+    }
+    final token = ++_parseToken;
+    parseQuickInput(value).then((result) {
+      if (token == _parseToken && mounted) {
+        setState(() => _parse = result);
+      }
+    });
+  }
+
+  Future<void> _submit() async {
+    final parse = _parse ?? await parseQuickInput(_controller.text);
     if (parse.title.isEmpty) return;
+    if (!mounted) return;
     final task = SchoolTask(
       id: '',
       title: parse.title,
@@ -179,13 +128,7 @@ class _PlannerQuickInputState extends State<PlannerQuickInput> {
                 borderSide: BorderSide(color: colors.hairline),
               ),
             ),
-            onChanged: (value) {
-              setState(() {
-                _parse = value.trim().isEmpty
-                    ? null
-                    : parseQuickInput(value);
-              });
-            },
+            onChanged: _onChanged,
             onSubmitted: (_) => _submit(),
           ),
           if (_parse != null)
