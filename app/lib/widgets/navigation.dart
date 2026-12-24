@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flow/api/settings.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flow/theme.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -196,10 +197,19 @@ class FlowNavigation extends StatelessWidget {
         final isMobile = constraints.maxWidth < _navigationBreakpoint;
         final showEndDrawerButton = isMobile && endDrawer != null;
         const drawer = _FlowDrawer();
+        // The page title is large, bold and tightly tracked, the way the
+        // iOS design pass set it. The tokens are read through the planner
+        // library so one constant drives every page title in the app.
+        final titleStyle = TextStyle(
+          fontSize: plannerTitleSize,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -plannerTitleSize * 0.022,
+          color: plannerColorsOf(context).text,
+        );
         PreferredSizeWidget appBar =
             WindowTitleBar<SettingsCubit, FlowSettings>(
               bottom: bottom,
-              title: title == null ? null : Text(title!),
+              title: title == null ? null : Text(title!, style: titleStyle),
               actions: [
                 ...actions,
                 if (showEndDrawerButton)

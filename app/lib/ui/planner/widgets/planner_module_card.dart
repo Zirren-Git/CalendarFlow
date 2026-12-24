@@ -6,8 +6,9 @@ import '../theme/planner_theme.dart';
 /// A rounded card that carries one module of the daily hub.
 ///
 /// The card is the unit of the hub. It holds a title, an optional quick-action
-/// button, and the module's own content. The card draws a one-pixel hairline
-/// and no shadow, which is what keeps a full hub quiet.
+/// The card is the unit of the hub. It holds a title, an optional quick-action
+/// button, and the module's own content. The card draws a soft shadow and no
+/// frame, which is what keeps a full hub quiet.
 ///
 /// A collapse animates the height, so the modules below it never re-lay-out.
 class PlannerModuleCard extends StatefulWidget {
@@ -103,7 +104,7 @@ class _PlannerModuleCardState extends State<PlannerModuleCard> {
         decoration: BoxDecoration(
           color: colors.card,
           borderRadius: BorderRadius.circular(plannerCardRadius),
-          border: Border.all(color: colors.hairline),
+          boxShadow: plannerShadows(colors.shadow),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -140,9 +141,13 @@ class _PlannerModuleCardState extends State<PlannerModuleCard> {
                   Expanded(
                     child: Text(
                       widget.title,
+                      // Module titles stay muted and small, so a page title
+                      // outside the module always out-weighs them.
                       style: theme.textTheme.titleSmall?.copyWith(
-                        color: colors.text,
+                        fontSize: plannerModuleTitleSize,
+                        color: colors.textMuted,
                         fontWeight: FontWeight.w600,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ),

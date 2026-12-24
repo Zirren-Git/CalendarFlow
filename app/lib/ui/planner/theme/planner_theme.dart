@@ -75,6 +75,85 @@ const double plannerSpaceXxl = 32;
 /// Width of a slide-over inspector on a wide screen.
 const double plannerInspectorWidth = 320;
 
+/// Radius of a pill: a segmented control, a search field, a suggestion chip.
+///
+/// A pill is the control shape the iOS pass introduced. Only a control uses
+/// it, so a card keeps [plannerCardRadius] and the two never mix.
+const double plannerPillRadius = 999;
+
+/// Vibrancy: the translucent surface behind a frosted bar.
+///
+/// A frosted bar paints this colour over a [BackdropFilter] blur. The alpha
+/// is high enough that text on the bar keeps its contrast, and low enough
+/// that the canvas below reads through it.
+const Color plannerVibrantLight = Color(0xB8FFFFFF);
+const Color plannerVibrantDark = Color(0xB81C1C1E);
+
+/// Blur radius of a frosted bar, in logical pixels.
+const double plannerVibrancySigma = 24;
+
+/// The colour a card casts.
+///
+/// This design language casts a soft shadow instead of drawing a hairline
+/// frame. The alpha stays low, so a card reads as raised and not stamped.
+const Color plannerShadowLight = Color(0x14000000);
+const Color plannerShadowDark = Color(0x59000000);
+
+/// Motion.
+///
+/// One spring curve, shared by every animated value in the app, so a
+/// selection pill, a checkbox and a dropped card all settle the same way. A
+/// control point above one overshoots and comes back, which is what reads as
+/// a spring rather than a glide.
+const Curve plannerSpring = Cubic(0.17, 0.89, 0.32, 1.15);
+
+/// How long a press animation runs, and how far a pressed target scales.
+const Duration plannerPressDuration = Duration(milliseconds: 160);
+const Duration plannerSelectionDuration = Duration(milliseconds: 320);
+const Duration plannerRevealDuration = Duration(milliseconds: 260);
+const double plannerPressScale = 0.97;
+
+/// Type scale for page titles and module titles.
+///
+/// A page title is large, bold and tightly tracked. That is what separates a
+/// page from the smaller muted module titles inside it.
+const double plannerTitleSize = 32;
+const double plannerModuleTitleSize = 13;
+
+/// The two shadows a card can cast, and the helper that returns one.
+///
+/// [plannerShadows] returns the shadow a card casts at rest, and the wider,
+/// darker shadow it casts while it is being dragged.
+List<BoxShadow> plannerShadows(
+  Color shadowColor, {
+  bool lifted = false,
+}) => lifted
+    ? <BoxShadow>[
+        BoxShadow(
+          color: shadowColor,
+          blurRadius: 40,
+          offset: const Offset(0, 18),
+          spreadRadius: 0,
+        ),
+        BoxShadow(
+          color: shadowColor.withValues(alpha: shadowColor.a * 0.6),
+          blurRadius: 8,
+          offset: const Offset(0, 4),
+        ),
+      ]
+    : <BoxShadow>[
+        BoxShadow(
+          color: shadowColor,
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+        BoxShadow(
+          color: shadowColor.withValues(alpha: shadowColor.a * 0.5),
+          blurRadius: 2,
+          offset: const Offset(0, 1),
+        ),
+      ];
+
 /// Colour tokens that a design carries on the theme.
 ///
 /// The tokens are held as a [ThemeExtension], so a widget reads them through
@@ -95,6 +174,8 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
     required this.sand,
     required this.accent,
     required this.onAccent,
+    required this.vibrant,
+    required this.shadow,
   });
 
   /// The canvas a card sits on.
@@ -103,7 +184,7 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
   /// The card surface.
   final Color card;
 
-  /// The one-pixel card edge.
+  /// The one-pixel list separator. A card edge is a shadow, not a hairline.
   final Color hairline;
 
   /// Text that carries a name.
@@ -124,6 +205,12 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
   final Color accent;
   final Color onAccent;
 
+  /// The translucent surface behind a frosted bar.
+  final Color vibrant;
+
+  /// The colour a card casts.
+  final Color shadow;
+
   /// The tokens for a dark theme.
   const PlannerColors.dark()
     : canvas = plannerCanvasDark,
@@ -138,7 +225,9 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
       rose = plannerRose,
       sand = plannerSand,
       accent = plannerElectricBlue,
-      onAccent = plannerOnAccent;
+      onAccent = plannerOnAccent,
+      vibrant = plannerVibrantDark,
+      shadow = plannerShadowDark;
 
   /// The tokens for a light theme.
   const PlannerColors.light()
@@ -154,7 +243,9 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
       rose = plannerRose,
       sand = plannerSand,
       accent = plannerElectricBlueLight,
-      onAccent = plannerOnAccent;
+      onAccent = plannerOnAccent,
+      vibrant = plannerVibrantLight,
+      shadow = plannerShadowLight;
 
   /// The accents in the order a picker offers them.
   ///
@@ -177,6 +268,8 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
     Color? sand,
     Color? accent,
     Color? onAccent,
+    Color? vibrant,
+    Color? shadow,
   }) => PlannerColors(
     canvas: canvas ?? this.canvas,
     card: card ?? this.card,
@@ -191,6 +284,8 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
     sand: sand ?? this.sand,
     accent: accent ?? this.accent,
     onAccent: onAccent ?? this.onAccent,
+    vibrant: vibrant ?? this.vibrant,
+    shadow: shadow ?? this.shadow,
   );
 
   @override
@@ -210,6 +305,8 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
       sand: Color.lerp(sand, other.sand, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      vibrant: Color.lerp(vibrant, other.vibrant, t)!,
+      shadow: Color.lerp(shadow, other.shadow, t)!,
     );
   }
   /// Two token sets are the same when they paint the same colours.
@@ -226,7 +323,9 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
       other.text == text &&
       other.textMuted == textMuted &&
       other.accent == accent &&
-      other.onAccent == onAccent;
+      other.onAccent == onAccent &&
+      other.vibrant == vibrant &&
+      other.shadow == shadow;
 
   @override
   int get hashCode => Object.hash(
@@ -237,6 +336,8 @@ class PlannerColors extends ThemeExtension<PlannerColors> {
     textMuted,
     accent,
     onAccent,
+    vibrant,
+    shadow,
   );
 
 }

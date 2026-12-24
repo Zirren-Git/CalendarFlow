@@ -138,9 +138,9 @@ void main() {
     });
 
     testWidgets('a narrow bar is themed from the Planner tokens', (tester) async {
-      // The bar used to be a bare NavigationBar, which kept a light surface
-      // on the dark canvas and let a long destination word wrap onto two
-      // lines. Both come from the theme, so the theme is what is asserted.
+      // The bar is a frosted iOS-style tab bar: the vibrant token paints the
+      // surface behind a transparent NavigationBar, and the selection is an
+      // accent wash in a pill. The theme is what is asserted.
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -155,14 +155,24 @@ void main() {
         find.byType(NavigationBarTheme),
       ).data;
 
-      expect(data.backgroundColor, colors.card,
-          reason: 'the bar must be a card, not a light surface');
+      expect(
+        data.backgroundColor,
+        Colors.transparent,
+        reason: 'the frosted surface, not a card, paints the bar',
+      );
       expect(data.indicatorColor, plannerWash(colors.accent, alpha: 0.22));
-
+      final shape = data.indicatorShape;
+      expect(
+        shape is RoundedRectangleBorder &&
+            shape.borderRadius == BorderRadius.circular(plannerPillRadius),
+        isTrue,
+        reason: 'the selection indicator must be a pill',
+      );
       final labelStyle = data.labelTextStyle?.resolve(<WidgetState>{});
       expect(labelStyle?.overflow, TextOverflow.ellipsis,
           reason: 'a long destination word must be ellipsised, not wrapped');
     });
+
     testWidgets('a wide shell draws a rail and no bottom bar', (tester) async {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1;

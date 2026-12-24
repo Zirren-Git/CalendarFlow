@@ -920,8 +920,11 @@ class _DragSlot extends StatelessWidget {
       feedback: Material(
         color: colors.card,
         borderRadius: BorderRadius.circular(plannerCardRadius),
-        elevation: 8,
-        child: Padding(
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(plannerCardRadius),
+            boxShadow: plannerShadows(colors.shadow, lifted: true),
+          ),
           padding: const EdgeInsets.all(plannerSpaceM),
           child: Text(
             title,

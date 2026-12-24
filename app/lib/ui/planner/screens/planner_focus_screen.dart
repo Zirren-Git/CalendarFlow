@@ -5,6 +5,8 @@ import 'package:flow/cubits/gtc.dart';
 import 'package:flow/cubits/skola24.dart';
 import 'package:flow/cubits/task.dart';
 import 'package:flow/ui/planner/theme/planner_theme.dart';
+import 'package:flow/ui/planner/widgets/planner_press.dart';
+import 'package:flow/ui/planner/widgets/planner_vibrancy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
@@ -23,9 +25,17 @@ class PlannerFocusScreen extends StatefulWidget {
   State<PlannerFocusScreen> createState() => _PlannerFocusScreenState();
 }
 
-class _PlannerFocusScreenState extends State<PlannerFocusScreen> {
+class _PlannerFocusScreenState extends State<PlannerFocusScreen>
+    with SingleTickerProviderStateMixin {
   Timer? _ticker;
   DateTime _now = DateTime.now();
+
+  /// The slow breathe of the countdown: the digits drift between full and a
+  /// touch dimmer, one cycle every three seconds, like the mockup.
+  late final AnimationController _breathe = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 3),
+  )..repeat(reverse: true);
 
   @override
   void initState() {
@@ -38,46 +48,54 @@ class _PlannerFocusScreenState extends State<PlannerFocusScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _breathe.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
+    // The focus view is an overlay over the app: the scaffold keeps its
+    // background transparent and the frosted surface blurs the page below,
+    // so the countdown floats on the hub instead of a flat canvas.
     return Scaffold(
-      backgroundColor: plannerColorsOf(context).canvas,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                tooltip: localizations.close,
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).maybePop(),
+      backgroundColor: Colors.transparent,
+      body: PlannerVibrancy(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: PlannerPress(
+                  child: IconButton(
+                    tooltip: localizations.close,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ),
               ),
-            ),
-            Expanded(
-              child: BlocBuilder<GtcCubit, GtcState>(
-                builder: (context, gtc) =>
-                    BlocBuilder<Skola24Cubit, Skola24State>(
-                      builder: (context, skola24) =>
-                          BlocBuilder<AlarmCubit, AlarmState>(
-                            builder: (context, alarms) =>
-                                BlocBuilder<TaskCubit, List<SchoolTask>>(
-                                  builder: (context, tasks) => _body(
-                                    context,
-                                    gtc: gtc,
-                                    skola24: skola24,
-                                    alarms: alarms,
-                                    tasks: tasks,
+              Expanded(
+                child: BlocBuilder<GtcCubit, GtcState>(
+                  builder: (context, gtc) =>
+                      BlocBuilder<Skola24Cubit, Skola24State>(
+                        builder: (context, skola24) =>
+                            BlocBuilder<AlarmCubit, AlarmState>(
+                              builder: (context, alarms) =>
+                                  BlocBuilder<TaskCubit, List<SchoolTask>>(
+                                    builder: (context, tasks) => _body(
+                                      context,
+                                      gtc: gtc,
+                                      skola24: skola24,
+                                      alarms: alarms,
+                                      tasks: tasks,
+                                    ),
                                   ),
-                                ),
-                      ),
-                    ),
+                        ),
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -102,15 +120,29 @@ class _PlannerFocusScreenState extends State<PlannerFocusScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              next == null
-                  ? localizations.nothingScheduled
-                  : _countdown(next.$1, now),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 56,
-                fontWeight: FontWeight.w700,
-                color: colors.text,
+            // Thin, large digits that breathe: the opacity drifts between
+            // full and a touch dimmer on a slow loop, like the mockup. The
+            // loop stops when the user asked for reduced motion.
+            AnimatedBuilder(
+              animation: _breathe,
+              builder: (context, child) => Opacity(
+                opacity: MediaQuery.disableAnimationsOf(context)
+                    ? 1
+                    : 1 - 0.18 * _breathe.value,
+                child: child,
+              ),
+              child: Text(
+                next == null
+                    ? localizations.nothingScheduled
+                    : _countdown(next.$1, now),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 64,
+                  fontWeight: FontWeight.w200,
+                  letterSpacing: -2.4,
+                  fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                  color: colors.text,
+                ),
               ),
             ),
             const SizedBox(height: plannerSpaceS),

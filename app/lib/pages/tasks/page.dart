@@ -6,6 +6,8 @@ import 'package:flow/widgets/navigation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
+import 'package:flow/ui/planner/widgets/planner_press.dart';
+import 'package:flow/ui/planner/widgets/planner_view_segment.dart';
 import 'package:intl/intl.dart';
 import 'package:material_leap/material_leap.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -41,20 +43,20 @@ class _TasksPageState extends State<TasksPage> {
       actions: [
         Tooltip(
           message: localizations.tasks,
-          child: SegmentedButton<_TasksView>(
-            segments: [
-              ButtonSegment(
+          child: PlannerViewSegment<_TasksView>(
+            options: const [
+              PlannerViewSegmentOption<_TasksView>(
                 value: _TasksView.list,
-                icon: const Icon(Icons.view_list_outlined, size: 18),
+                icon: Icons.view_list_outlined,
               ),
-              ButtonSegment(
+              PlannerViewSegmentOption<_TasksView>(
                 value: _TasksView.board,
-                icon: const Icon(Icons.view_column_outlined, size: 18),
+                icon: Icons.view_column_outlined,
               ),
             ],
-            selected: {_view},
-            onSelectionChanged: (selection) =>
-                setState(() => _view = selection.first),
+            selected: _view,
+            onChanged: (view) => setState(() => _view = view),
+            semanticsLabel: localizations.tasks,
           ),
         ),
         IconButton(
@@ -164,7 +166,15 @@ class _TaskList extends StatelessWidget {
       rows.add(
         Padding(
           padding: EdgeInsets.only(left: inGroup ? 24 : 0),
-          child: _TaskCard(task: task, priority: taskPriorityColor(context, task)),
+          // The press wrapper scales the row while a finger holds it. The
+          // row keeps its own ListTile gestures, because PlannerPress
+          // listens to raw pointers and never enters the gesture arena.
+          child: PlannerPress(
+            child: _TaskCard(
+              task: task,
+              priority: taskPriorityColor(context, task),
+            ),
+          ),
         ),
       );
     }

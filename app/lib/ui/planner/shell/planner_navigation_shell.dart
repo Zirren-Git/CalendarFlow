@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 import 'package:flow/ui/planner/shell/planner_destination.dart';
 import 'package:flow/ui/planner/theme/planner_theme.dart';
+import 'package:flow/ui/planner/widgets/planner_press.dart';
+import 'package:flow/ui/planner/widgets/planner_vibrancy.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -53,6 +55,7 @@ class PlannerNavigationShell extends StatelessWidget {
           // button here drew two on top of each other, which is what the
           // Android screens showed.
           return Scaffold(
+            backgroundColor: plannerColorsOf(context).canvas,
             body: child,
             bottomNavigationBar: showBar
                 ? _PlannerBottomBar(
@@ -83,7 +86,8 @@ class PlannerNavigationShell extends StatelessWidget {
 /// The rail on a wide screen.
 ///
 /// The rail holds only an icon and a label, so it keeps its width at 120 pixels
-/// and never competes with the content beside it.
+/// and never competes with the content beside it. The rail is a frosted
+/// surface, so the canvas reads through the blur behind it.
 class _PlannerRail extends StatelessWidget {
   const _PlannerRail({required this.destinations, required this.selected});
 
@@ -95,25 +99,27 @@ class _PlannerRail extends StatelessWidget {
     final colors = plannerColorsOf(context);
 
     // A Material, not a Container, because every entry below is an InkWell and
-    // an InkWell needs a Material ancestor. A plain Container paints the same
-    // colour and then throws when the first entry is tapped.
-    return Material(
-      color: colors.card,
-      child: Container(
-        width: 120,
-        decoration: BoxDecoration(
-          border: Border(right: BorderSide(color: colors.hairline)),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: plannerSpaceM),
-              for (final destination in destinations)
-                _PlannerRailItem(
-                  destination: destination,
-                  selected: destination == selected,
-                ),
-            ],
+    // an InkWell needs a Material ancestor. The frosted surface paints the
+    // colour, so the Material itself stays transparent.
+    return PlannerVibrancy(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          width: 120,
+          decoration: BoxDecoration(
+            border: Border(right: BorderSide(color: colors.hairline)),
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: plannerSpaceM),
+                for (final destination in destinations)
+                  _PlannerRailItem(
+                    destination: destination,
+                    selected: destination == selected,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -137,7 +143,8 @@ class _PlannerRailItem extends StatelessWidget {
 
     // Every item keeps one fixed box, and the selection is a wash inside it,
     // so all tabs stay the same size whatever the label says and whatever
-    // state the tab is in.
+    // state the tab is in. The press wrapper scales the item while a finger
+    // holds it, which is the touch feedback the iOS pass settled on.
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: plannerSpaceS,
@@ -147,38 +154,40 @@ class _PlannerRailItem extends StatelessWidget {
         button: true,
         selected: selected,
         label: label,
-        child: InkWell(
-          onTap: () => context.go(destination.path),
-          borderRadius: BorderRadius.circular(plannerChipRadius),
-          child: Container(
-            height: 72,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: plannerSpaceS),
-            decoration: BoxDecoration(
-              color: selected ? plannerWash(accent, alpha: 0.22) : null,
-              borderRadius: BorderRadius.circular(plannerChipRadius),
-              border: Border.all(color: selected ? accent : colors.hairline),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  selected ? destination.filledIcon : destination.lightIcon,
-                  size: 20,
-                  color: selected ? accent : colors.textMuted,
-                ),
-                const SizedBox(height: plannerSpaceXs),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: selected ? colors.text : colors.textMuted,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+        child: PlannerPress(
+          child: InkWell(
+            onTap: () => context.go(destination.path),
+            borderRadius: BorderRadius.circular(plannerChipRadius),
+            child: Container(
+              height: 72,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(vertical: plannerSpaceS),
+              decoration: BoxDecoration(
+                color: selected ? plannerWash(accent, alpha: 0.22) : null,
+                borderRadius: BorderRadius.circular(plannerChipRadius),
+                border: Border.all(color: selected ? accent : colors.hairline),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    selected ? destination.filledIcon : destination.lightIcon,
+                    size: 20,
+                    color: selected ? accent : colors.textMuted,
                   ),
-                ),
-              ],
+                  const SizedBox(height: plannerSpaceXs),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: selected ? colors.text : colors.textMuted,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -186,7 +195,14 @@ class _PlannerRailItem extends StatelessWidget {
     );
   }
 }
+
 /// The bottom bar on a narrow screen.
+///
+/// The bar is an iOS-style tab bar: a frosted surface, an accent-wash pill
+/// behind the selected destination, one ellipsised label line per tab, and a
+/// press scale with a selection tick on every icon. The [NavigationBar] keeps
+/// the semantics, the safe-area height and the animated selection, so the
+/// restyle is a theme plus a frosted layer, not a hand-built bar.
 class _PlannerBottomBar extends StatelessWidget {
   const _PlannerBottomBar({required this.destinations, required this.selected});
 
@@ -202,16 +218,19 @@ class _PlannerBottomBar extends StatelessWidget {
     var selectedIndex = current == null ? 0 : destinations.indexOf(current);
     if (selectedIndex < 0) selectedIndex = 0;
 
-    // The bar is a card, not a new surface, so it keeps the same colour as
-    // every other module instead of staying light on the dark canvas. The
-    // label is one ellipsised line, so six destinations stay readable rather
-    // than wrapping a long word such as "Händelser" onto two lines.
+    // The bar paints on the frosted surface, so its own background is
+    // transparent and the vibrant token shows the canvas through the blur.
+    // The indicator is the accent wash in a pill, which is the selection
+    // shape the iOS pass settled on.
     return NavigationBarTheme(
       data: NavigationBarThemeData(
-        backgroundColor: colors.card,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        elevation: 0,
         indicatorColor: plannerWash(colors.accent, alpha: 0.22),
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(plannerChipRadius),
+          borderRadius: BorderRadius.circular(plannerPillRadius),
         ),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStatePropertyAll(
@@ -220,19 +239,46 @@ class _PlannerBottomBar extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? colors.accent
+                : colors.textMuted,
+          ),
+        ),
       ),
-      child: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) => context.go(destinations[index].path),
-        destinations: [
-          for (final destination in destinations)
-            NavigationDestination(
-              icon: Icon(destination.lightIcon),
-              selectedIcon: Icon(destination.filledIcon),
-              label: destination.label(localizations),
-            ),
-        ],
+      child: PlannerVibrancy(
+        child: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: (index) => context.go(destinations[index].path),
+          destinations: [
+            for (final destination in destinations)
+              NavigationDestination(
+                icon: _PressIcon(icon: Icon(destination.lightIcon)),
+                selectedIcon: _PressIcon(
+                  icon: Icon(destination.filledIcon),
+                ),
+                label: destination.label(localizations),
+              ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// A navigation icon that scales while a finger holds it.
+///
+/// The [NavigationBar] destination target is built by the bar itself, so the
+/// press lands on the icon inside the destination. The selection tick fires
+/// because a destination tap changes the selected value, the same rule the
+/// rest of the app follows.
+class _PressIcon extends StatelessWidget {
+  const _PressIcon({required this.icon});
+
+  final Icon icon;
+
+  @override
+  Widget build(BuildContext context) =>
+      PlannerPress(haptic: true, child: icon);
 }
