@@ -1,4 +1,3 @@
-import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flow/cubits/gtc.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flow/cubits/skola24.dart';
@@ -133,30 +132,37 @@ class _StepScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = plannerColorsOf(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 12),
+          // The step icon sits in an accent wash disc, the shape every
+          // interactive mark in the app now takes.
           Center(
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
+                color: plannerWash(colors.accent, alpha: 0.18),
                 shape: BoxShape.circle,
               ),
               child: PhosphorIcon(
                 icon,
                 size: 40,
-                color: theme.colorScheme.onPrimaryContainer,
+                color: colors.accent,
               ),
             ),
           ),
           const SizedBox(height: 24),
           Text(
             title,
-            style: theme.textTheme.headlineSmall,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              color: colors.text,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.6,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
@@ -541,7 +547,9 @@ class _AppearanceStep extends StatelessWidget {
             runSpacing: 12,
             alignment: WrapAlignment.center,
             children: [
-              for (final name in ['classic', ..._colorNames(), kCustomDesign])
+              // The curated palettes first, then the custom design, so the
+              // same list the settings show is the list this step offers.
+              for (final name in getThemes())
                 _DesignChip(
                   name: name,
                   selected: state.design == name,
@@ -552,16 +560,6 @@ class _AppearanceStep extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  List<String> _colorNames() {
-    const skip = <String>{'classic'};
-    final names = <String>[];
-    for (final scheme in FlexColor.schemesList) {
-      if (skip.contains(scheme.name)) continue;
-      names.add(scheme.name);
-    }
-    return names;
   }
 }
 

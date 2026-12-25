@@ -4,31 +4,13 @@ import 'package:material_leap/material_leap.dart';
 
 import 'package:flow/src/generated/i18n/app_localizations.dart';
 
-import 'main.dart';
+import 'package:flow/ui/planner/theme/planner_palettes.dart';
 import 'package:flow/ui/planner/theme/planner_theme.dart';
 
-/// Layered charcoal surfaces for the dark theme: a near-black scaffold, cards
-/// one step up from it, and a faint border so cards read without shadows.
-const kDarkBaseColor = Color(0xFF121418);
-const kDarkCardColor = Color(0xFF1C1F26);
-const kDarkNavBarColor = Color(0xFF181B22);
-const kDarkBorder = Color(0xFF2A2E39);
-/// Soft off-white primary text and muted slate secondary text for dark mode.
-const kDarkText = Color(0xFFF3F4F6);
-const kDarkTextMuted = Color(0xFF9CA3AF);
-
-const kClassicThemePrimary = isNightly ? Color(0xFF35CDEF) : Color(0xFF35CDEF);
-const kClassicThemeSecondary = Color(0xFF35EF53);
-const kClassicTheme = FlexSchemeColor(
-  primary: kClassicThemePrimary,
-  secondary: kClassicThemeSecondary,
-);
-const kClassicThemeData = FlexSchemeData(
-  name: '',
-  description: '',
-  light: kClassicTheme,
-  dark: kClassicTheme,
-);
+/// The old fixed charcoal dark surfaces and the classic cyan design are gone.
+///
+/// Every design now lives in the curated palette list, so one list drives the
+/// whole app in both brightnesses.
 
 /// Name of the design the user builds from two colours they pick themselves.
 ///
@@ -140,6 +122,13 @@ ThemeData getThemeData(
   final color = name == kCustomDesign && customColors != null
       ? customFlexSchemeColor(customColors, dark)
       : getFlexThemeColor(name, dark);
+  // The surfaces of this design: the palette's own canvas and card, or the
+  // default tokens for a custom design, whose colours the user owns.
+  final surfaces = name == kCustomDesign
+      ? plannerSurfaces(brightness: dark ? Brightness.dark : Brightness.light)
+      : (dark
+            ? plannerPaletteFor(name).dark()
+            : plannerPaletteFor(name).light());
   final override = overridden != null && name.isEmpty;
   ThemeData theme;
   if (dark) {
@@ -153,13 +142,16 @@ ThemeData getThemeData(
       darkIsTrueBlack: highContrast,
     );
     // High contrast keeps pure black; every other dark surface uses the
-    // single requested base colour.
-    final base = highContrast ? Colors.black : kDarkBaseColor;
-    final cardColor = highContrast ? base : kDarkCardColor;
-    final border = highContrast ? const Color(0xFF3A3F4A) : kDarkBorder;
+    // design's own canvas and card, and the steps between them are blends of
+    // the canvas and the text colour, so every palette stays readable.
+    final base = highContrast ? Colors.black : surfaces.canvas;
+    final cardColor = highContrast ? base : surfaces.card;
+    final border = highContrast
+        ? const Color(0xFF3A3F4A)
+        : surfaces.hairline;
     final textTheme = theme.textTheme.apply(
-      bodyColor: kDarkText,
-      displayColor: kDarkText,
+      bodyColor: surfaces.text,
+      displayColor: surfaces.text,
     );
     theme = theme.copyWith(
       scaffoldBackgroundColor: base,
@@ -168,14 +160,29 @@ ThemeData getThemeData(
         surface: base,
         surfaceDim: base,
         surfaceBright: base,
-        surfaceContainerLowest: highContrast ? base : const Color(0xFF101216),
-        surfaceContainerLow: highContrast ? base : const Color(0xFF16181F),
+        surfaceContainerLowest: highContrast ? base : base,
+        surfaceContainerLow: highContrast
+            ? base
+            : Color.alphaBlend(
+                surfaces.text.withValues(alpha: 0.04),
+                base,
+              ),
         surfaceContainer: highContrast ? base : cardColor,
-        surfaceContainerHigh: highContrast ? base : const Color(0xFF20242D),
-        surfaceContainerHighest: highContrast ? base : const Color(0xFF252A33),
-        onSurface: kDarkText,
-        onSurfaceVariant: kDarkTextMuted,
-        outlineVariant: highContrast ? null : kDarkBorder,
+        surfaceContainerHigh: highContrast
+            ? base
+            : Color.alphaBlend(
+                surfaces.text.withValues(alpha: 0.07),
+                base,
+              ),
+        surfaceContainerHighest: highContrast
+            ? base
+            : Color.alphaBlend(
+                surfaces.text.withValues(alpha: 0.11),
+                base,
+              ),
+        onSurface: surfaces.text,
+        onSurfaceVariant: surfaces.textMuted,
+        outlineVariant: highContrast ? null : border,
       ),
       cardTheme: CardThemeData(
         color: cardColor,
@@ -187,7 +194,7 @@ ThemeData getThemeData(
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: kDarkNavBarColor,
+        backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         indicatorColor: theme.colorScheme.primary.withValues(alpha: 0.18),
@@ -208,12 +215,9 @@ ThemeData getThemeData(
   }
   // The Planner surface layer is applied here, in this file, and not from the
   // Planner library, because this file's `ThemeData` is material_ui's fork while
-  // the Planner library's is Flutter's. The values come from the Planner tokens,
-  // which is what keeps one source of truth for the colour, the spacing and
-  // the radius.
-  final surfaces = plannerSurfaces(
-    brightness: dark ? Brightness.dark : Brightness.light,
-  );
+  // the Planner library's is Flutter's. The values come from the design's own
+  // tokens, computed above, which is what keeps one source of truth for the
+  // colour, the spacing and the radius.
   final result = theme.copyWith(
     tabBarTheme: const TabBarThemeData(tabAlignment: TabAlignment.center),
     dropdownMenuTheme: DropdownMenuThemeData(
@@ -284,30 +288,26 @@ InputDecorationTheme defaultDropdownInputDecorationTheme() {
   return const InputDecorationTheme(filled: true);
 }
 
-FlexSchemeColor getFlexThemeColor(String name, bool dark) {
-  final color = FlexColor.schemesList.firstWhere(
-    (scheme) => scheme.name == name,
-    orElse: () => kClassicThemeData,
-  );
-  if (dark) return color.dark;
-  return color.light;
-}
+FlexSchemeColor getFlexThemeColor(String name, bool dark) =>
+    plannerPaletteFor(name).scheme(
+      dark ? Brightness.dark : Brightness.light,
+    );
 
+/// The design names the pickers offer: the seven curated palettes, then the
+/// custom design.
 List<String> getThemes() {
   return [
-    'classic',
-    ...FlexColor.schemesList.map((e) => e.name),
+    ...plannerPalettes.map((palette) => palette.id),
     kCustomDesign,
   ];
 }
 
 /// Name of a design as the user is shown it.
 ///
-/// The design names are FlexColorScheme's scheme names, which are proper nouns
-/// in English. The two this app adds are localised, so a screen that lists them
-/// does not mix "Anpassad" with "Classic".
+/// Palette ids are proper nouns and read the same in both languages. Only the
+/// custom design is localised, so a screen that lists them does not mix
+/// "Anpassad" with "Sakura".
 String designDisplayName(BuildContext context, String name) => switch (name) {
-  'classic' => AppLocalizations.of(context).classicTheme,
   kCustomDesign => AppLocalizations.of(context).customTheme,
   _ => name.toDisplayString(),
 };

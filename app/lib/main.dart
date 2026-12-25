@@ -39,6 +39,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 
+import 'package:flow/ui/planner/theme/planner_palettes.dart';
 import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -71,15 +72,32 @@ String? dataPath;
 // extends Flutter's `ThemeExtension`. The brightness is resolved here, from
 // the mode the user picked and the mode the platform is in, which is the same
 // resolution `MaterialApp` makes for the theme itself.
-Widget _plannerTokensFor(BuildContext context, Widget? child, ThemeMode mode) {
+Widget _plannerTokensFor(
+  BuildContext context,
+  Widget? child,
+  ThemeMode mode,
+  String design,
+  FlowCustomColors? customColors,
+) {
   final platform = MediaQuery.platformBrightnessOf(context);
   final brightness = switch (mode) {
     ThemeMode.light => Brightness.light,
     ThemeMode.dark => Brightness.dark,
     ThemeMode.system => platform,
   };
+  // A custom design owns its colours, so it keeps the default tokens with the
+  // picked primary as the accent. Every other design reads its own palette,
+  // which is what makes a design change repaint the whole app.
+  final isDark = brightness == Brightness.dark;
+  final colors = design == kCustomDesign && customColors != null
+      ? plannerSurfaces(brightness: brightness).copyWith(
+          accent: customColors.primary,
+        )
+      : isDark
+      ? plannerPaletteFor(design).dark()
+      : plannerPaletteFor(design).light();
   return PlannerTheme(
-    colors: plannerSurfaces(brightness: brightness),
+    colors: colors,
     child: child ?? Container(),
   );
 }
@@ -465,7 +483,16 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
             if (!state.nativeTitleBar) {
               child = virtualWindowFrameBuilder(context, child);
             }
-            return _plannerTokensFor(context, child, state.themeMode);
+            return _plannerTokensFor(
+              context,
+              child,
+              state.themeMode,
+              state.design,
+              customColorsFromSettings(
+                state.customPrimary,
+                state.customAccent,
+              ),
+            );
           },
           supportedLocales: AppLocalizations.supportedLocales,
         );
