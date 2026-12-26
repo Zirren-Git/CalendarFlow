@@ -218,10 +218,40 @@ class _PlannerBottomBar extends StatelessWidget {
     var selectedIndex = current == null ? 0 : destinations.indexOf(current);
     if (selectedIndex < 0) selectedIndex = 0;
 
-    // The bar paints on the frosted surface, so its own background is
-    // transparent and the vibrant token shows the canvas through the blur.
-    // The indicator is the accent wash in a pill, which is the selection
-    // shape the iOS pass settled on.
+    // The bar is a floating pill: the frosted surface is clipped to a pill,
+    // it casts a soft shadow, and it floats inside the bottom margin instead
+    // of touching the screen edge. The indicator is the accent wash in the
+    // same pill shape, which is the selection shape the iOS pass settled on.
+    final pillRadius = BorderRadius.circular(plannerPillRadius);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        plannerSpaceM,
+        0,
+        plannerSpaceM,
+        plannerSpaceM,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: pillRadius,
+          boxShadow: plannerShadows(colors.shadow),
+        ),
+        child: ClipRRect(
+          borderRadius: pillRadius,
+          child: Builder(
+            builder: (context) => _bar(context, localizations, colors, theme, selectedIndex),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bar(
+    BuildContext context,
+    AppLocalizations localizations,
+    PlannerColors colors,
+    ThemeData theme,
+    int selectedIndex,
+  ) {
     return NavigationBarTheme(
       data: NavigationBarThemeData(
         backgroundColor: Colors.transparent,
