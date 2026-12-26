@@ -53,10 +53,10 @@ END
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 #ifdef FLOW_NIGHTLY
-#define FLOW_DISPLAY_NAME "CalendarFlow Nightly"
+#define FLOW_DISPLAY_NAME "Flow Nightly"
 IDI_APP_ICON            ICON                    "resources\\app_icon_nightly.ico"
 #else
-#define FLOW_DISPLAY_NAME "CalendarFlow"
+#define FLOW_DISPLAY_NAME "Flow"
 IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
 #endif
 
@@ -95,7 +95,7 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "CalendarFlow" "\0"
+            VALUE "CompanyName", "Flow" "\0"
             VALUE "FileDescription", FLOW_DISPLAY_NAME "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", FLOW_DISPLAY_NAME "\0"

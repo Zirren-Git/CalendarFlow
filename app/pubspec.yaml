@@ -172,8 +172,8 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
 msix_config:
-  display_name: Flux
-  publisher_display_name: Flux
+  display_name: Flow
+  publisher_display_name: Flow
   identity_name: FluxDevelopment.flux
   logo_path: images/logo.png
   capabilities: documentsLibrary

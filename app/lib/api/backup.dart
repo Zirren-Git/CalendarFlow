@@ -93,7 +93,7 @@ Future<BackupContents> readEncryptedBackup(
   final magicLength = utf8.encode(backupMagic).length;
   final magic = utf8.decode(bytes.sublist(0, magicLength));
   if (magic != backupMagic) {
-    throw const FormatException('This is not a CalendarFlow backup file.');
+    throw const FormatException('This is not a Flow backup file.');
   }
   final nonce = bytes.sublist(magicLength, magicLength + backupNonceLength);
   final mac = bytes.sublist(magicLength + backupNonceLength, headerLength);

@@ -39,17 +39,17 @@ android {
         create("production") {
             dimension = "default"
             applicationIdSuffix = ""
-            manifestPlaceholders["appName"] = "CalendarFlow"
+            manifestPlaceholders["appName"] = "Flow"
         }
         create("development") {
             dimension = "default"
             applicationIdSuffix = ""
-            manifestPlaceholders["appName"] = "CalendarFlow Nightly"
+            manifestPlaceholders["appName"] = "Flow Nightly"
         }
         create("nightly") {
             dimension = "default"
             applicationIdSuffix = ".nightly"
-            manifestPlaceholders["appName"] = "CalendarFlow Nightly"
+            manifestPlaceholders["appName"] = "Flow Nightly"
         }
     }
 

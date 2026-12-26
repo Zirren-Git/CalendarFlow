@@ -506,7 +506,7 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
 const flavor = appFlavor ?? String.fromEnvironment('flavor');
 const isNightly =
     flavor == 'nightly' || flavor == 'dev' || flavor == 'development';
-const shortApplicationName = isNightly ? 'CalendarFlow Nightly' : 'CalendarFlow';
+const shortApplicationName = isNightly ? 'Flow Nightly' : 'Flow';
 const applicationName = shortApplicationName;
 
 Future<String> getCurrentVersion() async {
@@ -536,7 +536,7 @@ void _appendErrorLog(Object error, StackTrace stack) {
 $stack
 
 ''';
-    final file = File('${Directory.systemTemp.path}${Platform.pathSeparator}CalendarFlow-error.log');
+    final file = File('${Directory.systemTemp.path}${Platform.pathSeparator}Flow-error.log');
     file.writeAsStringSync(line, mode: FileMode.append);
   } catch (_) {
     // A log that cannot be written must never take the app down.
