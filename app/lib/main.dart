@@ -144,6 +144,7 @@ Future<void> startApp(List<String> args) async {
 
   final prefs = await SharedPreferences.getInstance();
   final settingsCubit = SettingsCubit(prefs);
+
   // The opt-in wipe: when the user asked for it and the app just updated,
   // local data goes away so the app starts from zero. The flag and the stored
   // version are read before anything else can reset or delete them.
@@ -308,6 +309,7 @@ Widget _shellFor(BuildContext context, Widget child) => usePlannerShell
   redirect: (context, state) {
     // The first-run setup owns the whole screen until it is finished.
     final settings = context.read<SettingsCubit>().state;
+
     final onboarding = state.matchedLocation == '/onboarding';
     // The guide can also be opened deliberately from Settings after setup is
     // done, so only an unattended visit is redirected away.

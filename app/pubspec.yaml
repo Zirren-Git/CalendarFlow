@@ -15,7 +15,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 5.6.1+46
+version: 5.6.2+47
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -185,7 +185,7 @@ flutter_launcher_icons:
   ios: true
   remove_alpha_ios: true
   image_path: assets/icon/app_icon.png
-  adaptive_icon_background: "#181B22"
+  adaptive_icon_background: "#211D1A"
   adaptive_icon_foreground: assets/icon/app_icon_foreground.png
   adaptive_icon_foreground_inset: 16
   min_sdk_android: 21

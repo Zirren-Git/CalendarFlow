@@ -1,0 +1,1 @@
+Ny applogotyp i alla storlekar (Android, Windows, iOS, webb). Test som bekräftar att startguiden inte visas igen efter avslutad genomgång.
