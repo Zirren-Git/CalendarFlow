@@ -88,3 +88,14 @@ libraries. `build` reuses them offline. `verify` compares two clean builds and
 portable archives under `.offline-build/<platform>/reproducibility`.
 See [Build your own](docs/src/content/docs/downloads/build-your-own.md) for prerequisites
 and cache details. Signing and store/installer packaging need separate validation.
+
+## Release notes
+
+- The GitHub release title is exactly `v{version}`, for example `v5.6.2`.
+- The release description lists only what was **added**, **changed** and **fixed**
+  in the release. Use one `## Added` / `## Changed` / `## Fixed` section
+  and drop the sections that are empty.
+- Do not describe process, tests run, verification steps or build steps in the
+  release description. That information belongs in the commit message.
+- The F-Droid changelog is one Swedish sentence in
+  `metadata/en-US/changelogs/<version code>.txt`.
