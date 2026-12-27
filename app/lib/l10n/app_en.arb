@@ -1,4 +1,4 @@
-{
+﻿{
   "dashboard": "Overview",
   "overview": "Overview",
   "overviewDescription": "The timetable, the tests and the tasks each have a tab of their own. This screen shows what today holds, so you can see it without opening any of them.",
@@ -1018,5 +1018,18 @@
   "moduleProgress": "Progress",
   "focusView": "Focus view",
   "moduleHeatmap": "Activity",
-  "eraseOnUpdateDescription": "When on, an update erases local data so the app starts from zero. When off, an update keeps everything."
+  "eraseOnUpdateDescription": "When on, an update erases local data so the app starts from zero. When off, an update keeps everything.",
+  "newVersionAvailable": "New version {version} is available",
+  "@newVersionAvailable": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "updateInstallNow": "Install now",
+  "updateLater": "Later",
+  "updateWhatsNew": "What's new",
+  "updateDownloading": "Downloading the update...",
+  "updateFailed": "The update could not be downloaded.",
+  "updateRetry": "Try again"
+
 }

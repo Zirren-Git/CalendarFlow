@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 
 import 'package:args/args.dart';
@@ -18,6 +18,7 @@ import 'package:flow/api/storage/skola24/service.dart';
 import 'package:flow/api/directory.dart';
 import 'package:flow/api/storage/sources.dart';
 import 'package:flow/widgets/snapshot_builder.dart';
+import 'package:flow/widgets/update_gate.dart';
 import 'package:flow/widgets/widget_sync.dart';
 import 'package:flow/pages/calendar/filter.dart';
 import 'package:flow/pages/settings/home.dart';
@@ -328,9 +329,9 @@ Widget _shellFor(BuildContext context, Widget child) => usePlannerShell
         // Every destination, not the defaults, because the app routes to events
         // and tests as well as the four the rail starts with.
         destinations: PlannerDestinationRegistry.all,
-        child: child,
+        child: UpdateCheckGate(child: child),
       )
-    : FlowRootNavigation(child: child);final GoRouter _router = GoRouter(
+    : FlowRootNavigation(child: UpdateCheckGate(child: child));final GoRouter _router = GoRouter(
   redirect: (context, state) {
     // The first-run setup owns the whole screen until it is finished.
     final settings = context.read<SettingsCubit>().state;

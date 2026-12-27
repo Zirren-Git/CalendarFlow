@@ -1,0 +1,5 @@
+﻿Uppdateringar och en bättre installare
+
+- Appen kontrollerar nu GitHub en gång per dag efter en ny version. Säg du ja laddas installationsfilen ner med en förloppsindikator, changelog visas under stapeln, och när appen stängs startar installationen automatiskt.
+- Installaren upptäcker en befintlig installation och frågar om du vill uppdatera, reparera eller avinstallera. Vid uppdatering och reparation kan du också välja att rensa all lokal data.
+- Ny installervänster med egen grafik och appens logotyp.
