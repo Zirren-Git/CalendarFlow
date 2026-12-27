@@ -83,8 +83,11 @@ class _UpdateOfferDialog extends StatelessWidget {
         ),
         FilledButton(
           onPressed: () {
-            Navigator.of(context).pop();
-            Navigator.of(context).push(
+            // The dialog context dies with the dialog, so the
+            // navigator is captured before the pop.
+            final navigator = Navigator.of(context);
+            navigator.pop();
+            navigator.push(
               MaterialPageRoute<void>(
                 fullscreenDialog: true,
                 builder: (context) => _UpdateDownloadPage(release: release),
