@@ -2,9 +2,9 @@
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File tools\build_rust.ps1 -All
-#   powershell -ExecutionPolicy Bypass -File tools\build_rust.ps1 -Host
+#   powershell -ExecutionPolicy Bypass -File tools\build_rust.ps1 -HostDebug
 #
-# -Host     debug dylib for `flutter test` (rust/target/debug/flow_core.dll)
+# -HostDebug debug dylib for `flutter test` (rust/target/debug/flow_core.dll)
 # -Android  release .so per ABI into app/android/app/src/main/jniLibs
 # -Windows  release cdylib; copy flow_core.dll next to the Windows runner exe
 #
@@ -12,7 +12,11 @@
 # Android NDK (ANDROID_NDK_HOME or the SDK's ndk/ folder).
 
 param(
-    [switch]$Host,
+    # NOT called $Host: Windows PowerShell refuses to bind a parameter to the
+    # read-only automatic variable $Host, which made every run that used
+    # -Host or -All die before building anything. That silent failure is how
+    # a release once shipped without flow_core.dll.
+    [switch]$HostDebug,
     [switch]$Android,
     [switch]$Windows,
     [switch]$All
@@ -20,8 +24,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if (-not ($Host -or $Android -or $Windows -or $All)) { $All = $true }
-if ($All) { $Host = $Android = $Windows = $true }
+if (-not ($HostDebug -or $Android -or $Windows -or $All)) { $All = $true }
+if ($All) { $HostDebug = $Android = $Windows = $true }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $rustDir = Join-Path $repoRoot 'rust'
@@ -32,7 +36,7 @@ function Invoke-Cargo([string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "cargo $($Arguments -join ' ') failed" }
 }
 
-if ($Host) {
+if ($HostDebug) {
     Push-Location $rustDir
     try {
         Invoke-Cargo @('build')

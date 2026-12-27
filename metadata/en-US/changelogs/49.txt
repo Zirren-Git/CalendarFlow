@@ -1,0 +1,1 @@
+Windows: fix somappar inte öppnas vid ren installering. Paketen saknade flow_core.dll, så appen dog tyst innan fönstret visades. Fel loggas nu redan innan start, och appen öppnas även om Rust-kärnan saknas. Samma rättning för Android-bibliotek.

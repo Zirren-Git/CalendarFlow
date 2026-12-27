@@ -103,17 +103,33 @@ Widget _plannerTokensFor(
 }
 
 Future<void> main(List<String> args) async {
+  // Error reporting is installed before anything else can fail. A crash this
+  // early used to leave no trace: the process stayed alive with a hidden
+  // window and an empty log, which reads as "the app refuses to open".
+  _installErrorReporting();
+
   setupAPI();
 
   // Rust core (flutter_rust_bridge, scope B of the Planner plan). The native
   // library ships inside the app on Windows and Android; initializing here
   // proves the FFI roundtrip on every debug start and makes the bridge ready
   // for the ports that follow (quick input, sync parsing).
-  await FlowCore.init();
-  if (kDebugMode) {
-    // M1 toolchain proof: a hello-world call through FFI on every debug start.
-    // ignore: avoid_print
-    print('flow_core roundtrip: ${await helloWorld()}');
+  //
+  // A package that ships without the native library must not take the whole
+  // application down here. The failure is logged and startup continues, so
+  // the window opens and local data stays reachable. Every later call into
+  // the bridge then fails on its own and is logged by the error reporting
+  // installed above. (If the library is ever missing from a package again,
+  // this is the line that explains why in %TEMP%\Flow-error.log.)
+  try {
+    await FlowCore.init();
+    if (kDebugMode) {
+      // M1 toolchain proof: a hello-world call through FFI on every debug start.
+      // ignore: avoid_print
+      print('flow_core roundtrip: ${await helloWorld()}');
+    }
+  } catch (error, stackTrace) {
+    _appendErrorLog('The Rust core could not start: $error', stackTrace);
   }
 
   // Before anything reads preferences, because `SharedPreferences` answers on
@@ -124,7 +140,15 @@ Future<void> main(List<String> args) async {
   // nothing to explain it.
   registerPlatformPlugins();
 
-  await startApp(args);
+  try {
+    await startApp(args);
+  } catch (error, stackTrace) {
+    // Anything that fails before the first frame must still leave a line in
+    // the log, because a release build otherwise dies with a hidden window
+    // and no explanation at all.
+    _appendErrorLog(error, stackTrace);
+    rethrow;
+  }
 }
 
 /// Everything that was in `main` before the registration call.
@@ -227,7 +251,8 @@ Future<void> startApp(List<String> args) async {
   );
 
   FlutterNativeSplash.remove();
-  _installErrorReporting();
+  // Error reporting was already installed at the top of `main`, so a crash
+  // anywhere in startup leaves its line in the log.
   runApp(
     MultiBlocProvider(
       providers: [
@@ -594,11 +619,20 @@ Future<String> _packageVersion() async {
 
 /// Removes the local database and every preference except the two keys this
 /// wipe itself keeps: the flag and the stored version.
+///
+/// The local database is `local.db` (the service opens it under the name
+/// `local`), so that is the file removed here. `flow.db` and the journal
+/// side files are removed too, because older builds and an interrupted
+/// write can leave them behind.
 Future<void> _eraseLocalData(SharedPreferences prefs) async {
   try {
     final dir = await getFlowDirectory();
-    final db = File('$dir/flow.db');
-    if (db.existsSync()) db.deleteSync();
+    for (final name in ['local.db', 'flow.db']) {
+      for (final suffix in ['', '-wal', '-shm']) {
+        final file = File('$dir/$name$suffix');
+        if (file.existsSync()) file.deleteSync();
+      }
+    }
   } catch (_) {
     // A file that cannot be removed must not take the app down; the
     // preferences are cleared below regardless.
