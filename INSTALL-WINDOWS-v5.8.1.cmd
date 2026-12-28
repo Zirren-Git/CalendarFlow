@@ -3,7 +3,11 @@ setlocal EnableDelayedExpansion
 
 :: INSTALL-WINDOWS-v5.8.1.cmd
 :: Double-click to run the interactive menu.
-:: Windows installers (.exe) are built locally or from CI -- not in the GitHub release.
+:: Windows installers (.exe) are downloaded from the GitHub release.
+::
+:: Usage:
+::   "INSTALL-WINDOWS-v5.8.1.cmd"          (interactive menu)
+::   "INSTALL-WINDOWS-v5.8.1.cmd" --uninstall
 
 title Flow - Windows Installer
 color 3F
@@ -47,7 +51,6 @@ if "%~1"=="" (
 )
 
 :: ---- Parse arguments ----
-set "INSTALLER_PATH="
 set "UNINSTALL=0"
 set "INSTALL_DIR="
 set "DESKTOP=1"
@@ -57,7 +60,6 @@ set "LAUNCH=1"
 if "%~1"=="" goto :done_args
 if "%~1"=="--uninstall" set "UNINSTALL=1" & shift & goto :parse_args
 if "%~1"=="--no-prompt" set "NOPROMPT=1" & shift & goto :parse_args
-if "%~1"=="--installer" set "INSTALLER_PATH=%~2" & shift & shift & goto :parse_args
 if "%~1"=="--arch" set "ARCH=%~2" & shift & shift & goto :parse_args
 if "%~1"=="--dir" set "INSTALL_DIR=%~2" & shift & shift & goto :parse_args
 if "%~1"=="--no-desktop" set "DESKTOP=0" & shift & goto :parse_args
@@ -70,41 +72,34 @@ goto :parse_args
 :: ---- Uninstall mode ----
 if "%UNINSTALL%"=="1" goto :uninstall
 
-:: ---- Find installer ----
-if not defined INSTALLER_PATH (
-    set "FOUND="
-    for %%f in (
-        "%TEMP%\flow-install\linwood-flow-windows-setup.exe"
-        "%TEMP%\flow-install\linwood-flow-windows-setup-arm64.exe"
-        "C:\tools\CFlow\app\build\windows\x64\linwood-flow-windows-setup.exe"
-        "C:\tools\CFlow\app\build\windows\x64\linwood-flow-windows-setup-arm64.exe"
-    ) do if exist "%%f" if not defined FOUND set "INSTALLER_PATH=%%f" & set "FOUND=1"
-)
+:: ---- Download installer ----
+set "REPO=Zirren-Git/CalendarFlow"
+set "TAG=v5.8.1"
+set "ASSET_URL=https://github.com/%REPO%/releases/download/%TAG%/%INSTALLER%"
+set "INSTALLER_PATH=%TEMP%\flow-install\%INSTALLER%"
 
-if not defined INSTALLER_PATH (
-    echo [X] No installer found.
-    echo   > Build it locally (see LOCAL_BUILD_RULES.md) or download from CI artifacts.
-    echo   > Then run: "INSTALL-WINDOWS-v5.8.1.cmd" --installer "C:\path\to\linwood-flow-windows-setup.exe"
+echo Downloading %INSTALLER% ...
+if not exist "%TEMP%\flow-install\" mkdir "%TEMP%\flow-install"
+powershell -Command "Invoke-WebRequest -Uri '%ASSET_URL%' -OutFile '%INSTALLER_PATH%'"
+if %ERRORLEVEL% neq 0 (
+    echo [X] Download failed.
     pause
     exit /b 1
 )
 
-echo Using installer: %INSTALLER_PATH%
 for %%f in ("%INSTALLER_PATH%") do set "SIZE=%%~zf"
 set /a SIZE_MB=!SIZE!/1048576
 echo [OK] %SIZE_MB% MB
 echo.
 
 :: ---- Prompt for settings ----
-if not defined NOPROMPT (
-    echo Installation settings:
-    set /p INSTALL_DIR=  Install directory [(default)]:
-    set /p DESKTOP_Q=  Create Desktop shortcut? [y/n] (default: y):
-    if /i "%DESKTOP_Q%"=="n" set "DESKTOP=0"
-    set /p LAUNCH_Q=  Launch Flow after install? [y/n] (default: y):
-    if /i "%LAUNCH_Q%"=="n" set "LAUNCH=0"
-    echo.
-)
+echo Installation settings:
+set /p INSTALL_DIR=  Install directory [(default)]:
+set /p DESKTOP_Q=  Create Desktop shortcut? [y/n] (default: y):
+if /i "%DESKTOP_Q%"=="n" set "DESKTOP=0"
+set /p LAUNCH_Q=  Launch Flow after install? [y/n] (default: y):
+if /i "%LAUNCH_Q%"=="n" set "LAUNCH=0"
+echo.
 
 :: ---- Install ----
 echo Running installer...
@@ -133,8 +128,6 @@ if %ERRORLEVEL% equ 0 (
     goto :eof
 ) else (
     echo [X] Installer exited with code %ERRORLEVEL%.
-    echo   The Windows installer (.exe) may need to be built locally.
-    echo   See LOCAL_BUILD_RULES.md for instructions.
     pause
     exit /b %ERRORLEVEL%
 )
