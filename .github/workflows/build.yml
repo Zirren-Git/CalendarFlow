@@ -664,7 +664,6 @@ jobs:
       - build-apk
       - build-windows
       - build-linux
-      - build-macos
       - build-ipa
     steps:
       - name: ⬆️ Checkout
