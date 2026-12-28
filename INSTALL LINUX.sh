@@ -6,7 +6,7 @@
 #
 # Usage:
 #   chmod +x "INSTALL LINUX.sh"
-#   ./ "INSTALL LINUX.sh"
+#   ./ "INSTALL LINUX.sh"          (interactive menu)
 #   ./ "INSTALL LINUX.sh" --uninstall
 #
 # Everything is interactive. All defaults are safe.
@@ -15,14 +15,14 @@ set -euo pipefail
 
 REPO="Zirren-Git/CalendarFlow"
 API_BASE="https://api.github.com/repos/$REPO"
+# Linux installers (.deb, .rpm, .tar.gz, .snap) live in a separate release tagged v5.8.1-installers.
+# Scripts + APKs live in v5.8.1.
+INSTALLER_TAG="v5.8.1-installers"
 
 UNINSTALL=0
 NOPROMPT=0
 VERSION=""
 ARCH_OVERRIDE=""
-# Linux installers (.deb, .rpm, .tar.gz, .snap) live in a separate release tagged v5.8.1-installers.
-# Scripts + APKs live in v5.8.1.
-INSTALLER_TAG="v5.8.1-installers"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -82,19 +82,36 @@ case "$ARCH" in
         ;;
 esac
 
-# ---- Resolve version ----
-if [[ -z "$VERSION" ]]; then
-    write_error "You must specify a version to install. Use --version v5.8.1."
-    exit 1
-fi
-write_info "Resolving version $Version from installer release ($INSTALLER_TAG)..."
-RELEASE_JSON=$(curl -s -H "Accept: application/vnd.github+json" "$API_BASE/releases/tags/$INSTALLER_TAG")
-    write_error "Failed to resolve version."
-    exit 1
+# ---- If no arguments at all, show interactive menu ----
+if [[ $# -eq 0 ]]; then
+    echo "What would you like to do?"
+    echo "  1) Install Flow"
+    echo "  2) Uninstall Flow"
+    echo "  3) Exit"
+    echo ""
+    read -rp "  Select an option (1-3): " choice
+    echo ""
+    case "$choice" in
+        1) ;;
+        2) UNINSTALL=1 ;;
+        *) write_info "Goodbye!"; exit 0 ;;
+    esac
 fi
 
-write_info "Version: $VERSION"
-echo ""
+# ---- Resolve version ----
+if [[ -z "$VERSION" ]]; then
+    if [[ "$UNINSTALL" -eq 1 ]]; then
+        VERSION="v5.8.1"  # version not needed for uninstall
+    else
+        write_error "You must specify a version to install. Use --version v5.8.1."
+        exit 1
+    fi
+fi
+
+if [[ "$UNINSTALL" -eq 0 ]]; then
+    write_info "Resolving version $VERSION from installer release ($INSTALLER_TAG)..."
+    RELEASE_JSON=$(curl -s -H "Accept: application/vnd.github+json" "$API_BASE/releases/tags/$INSTALLER_TAG")
+fi
 
 # ---- Uninstall mode ----
 if [[ "$UNINSTALL" -eq 1 ]]; then

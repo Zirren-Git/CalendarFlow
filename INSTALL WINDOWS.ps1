@@ -5,6 +5,7 @@
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File "INSTALL WINDOWS.ps1"
+#   (run with no arguments for the interactive menu)
 #
 # Everything is interactive. All defaults are safe.
 
@@ -57,15 +58,42 @@ Write-Info "Architecture: $Arch"
 Write-Info "Installer:    $installerName"
 Write-Host ""
 
+# ---- If no arguments at all, show interactive menu ----
+$hasArgs = ($PSBoundParameters.Count -gt 0)
+if (-not $hasArgs) {
+    Write-Host "What would you like to do?" -ForegroundColor Yellow
+    Write-Host "  1) Install Flow"
+    Write-Host "  2) Uninstall Flow"
+    Write-Host "  3) Exit"
+    Write-Host ""
+    $choice = Read-Host "  Select an option (1-3)"
+    Write-Host ""
+    if ($choice -eq '1') {
+        # fall through to install flow
+    } elseif ($choice -eq '2') {
+        $Uninstall = $true
+    } else {
+        Write-Info "Goodbye!"
+        exit 0
+    }
+}
+
 # ---- Resolve version ----
 if (-not $Version) {
-    Write-Error "You must specify a version to install. Use -Version v5.8.1 (or run without arguments to list available versions)."
-    exit 1
+    if ($Uninstall) {
+        $Version = 'v5.8.1'  # version not needed for uninstall
+    } else {
+        Write-Error "You must specify a version to install. Use -Version v5.8.1."
+        exit 1
+    }
 }
-Write-Info "Resolving version $Version from installer release ($installerTag)..."
-$release = Invoke-RestMethod -Uri "$apiBase/releases/tags/$installerTag" -Headers @{ Accept = 'application/vnd.github+json' } -ErrorAction Stop
-Write-Info "Installer release tag: $installerTag"
-Write-Host ""
+
+if (-not $Uninstall) {
+    Write-Info "Resolving version $Version from installer release ($installerTag)..."
+    $release = Invoke-RestMethod -Uri "$apiBase/releases/tags/$installerTag" -Headers @{ Accept = 'application/vnd.github+json' } -ErrorAction Stop
+    Write-Info "Installer release tag: $installerTag"
+    Write-Host ""
+}
 
 # ---- Uninstall mode ----
 if ($Uninstall) {
@@ -104,7 +132,7 @@ if (-not $NoPrompt) {
 # ---- Download ----
 $assetUrl = "https://github.com/$repo/releases/download/$installerTag/$installerName"
 Write-Info "Downloading $installerName..."
-$tempDir = Join-Path $env:TEMP "flow-install-$version"
+$tempDir = Join-Path $env:TEMP "flow-install-$Version"
 New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
 $installerPath = Join-Path $tempDir $installerName
 Invoke-WebRequest -Uri $assetUrl -OutFile $installerPath -ErrorAction Stop
