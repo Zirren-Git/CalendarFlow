@@ -272,7 +272,7 @@ jobs:
         run: cargo test --manifest-path rust/flow_core/Cargo.toml
       - name: Host build
         run: cargo build --manifest-path rust/flow_core/Cargo.toml
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - name: Install cargo-ndk
         run: cargo install cargo-ndk
       - name: Android ABI smoke build
