@@ -11,7 +11,7 @@
 param(
     [switch]$Uninstall,
     [switch]$NoPrompt,
-    [string]$Version = 'latest',
+    [string]$Version = '',
     [string]$Arch = 'auto',
     [string]$InstallDir = '',
     [switch]$DesktopShortcut = $true,
@@ -21,6 +21,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = 'Zirren-Git/CalendarFlow'
 $apiBase = "https://api.github.com/repos/$repo"
+# Installers (Windows .exe) live in a separate release tagged v5.8.1-installers.
+# Scripts + APKs live in v5.8.1.
+$installerTag = 'v5.8.1-installers'
 
 function Write-Banner {
     Write-Host ""
@@ -55,14 +58,13 @@ Write-Info "Installer:    $installerName"
 Write-Host ""
 
 # ---- Resolve version ----
-if ($Version -eq 'latest') {
-    Write-Info "Resolving latest release..."
-    $release = Invoke-RestMethod -Uri "$apiBase/releases/latest" -Headers @{ Accept = 'application/vnd.github+json' } -ErrorAction Stop
-} else {
-    $release = Invoke-RestMethod -Uri "$apiBase/releases/tags/$Version" -Headers @{ Accept = 'application/vnd.github+json' } -ErrorAction Stop
+if (-not $Version) {
+    Write-Error "You must specify a version to install. Use -Version v5.8.1 (or run without arguments to list available versions)."
+    exit 1
 }
-$version = $release.tag_name
-Write-Info "Version: $version"
+Write-Info "Resolving version $Version from installer release ($installerTag)..."
+$release = Invoke-RestMethod -Uri "$apiBase/releases/tags/$installerTag" -Headers @{ Accept = 'application/vnd.github+json' } -ErrorAction Stop
+Write-Info "Installer release tag: $installerTag"
 Write-Host ""
 
 # ---- Uninstall mode ----
@@ -100,7 +102,7 @@ if (-not $NoPrompt) {
 }
 
 # ---- Download ----
-$assetUrl = "https://github.com/$repo/releases/download/$version/$installerName"
+$assetUrl = "https://github.com/$repo/releases/download/$installerTag/$installerName"
 Write-Info "Downloading $installerName..."
 $tempDir = Join-Path $env:TEMP "flow-install-$version"
 New-Item -ItemType Directory -Path $tempDir -Force | Out-Null

@@ -18,8 +18,11 @@ API_BASE="https://api.github.com/repos/$REPO"
 
 UNINSTALL=0
 NOPROMPT=0
-VERSION="latest"
+VERSION=""
 ARCH_OVERRIDE=""
+# Linux installers (.deb, .rpm, .tar.gz, .snap) live in a separate release tagged v5.8.1-installers.
+# Scripts + APKs live in v5.8.1.
+INSTALLER_TAG="v5.8.1-installers"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -80,17 +83,12 @@ case "$ARCH" in
 esac
 
 # ---- Resolve version ----
-if [[ "$VERSION" == "latest" ]]; then
-    write_info "Resolving latest release..."
-    RELEASE_JSON=$(curl -s -H "Accept: application/vnd.github+json" "$API_BASE/releases/latest")
-else
-    RELEASE_JSON=$(curl -s -H "Accept: application/vnd.github+json" "$API_BASE/releases/tags/$VERSION")
-fi
-
-VERSION=$(echo "$RELEASE_JSON" | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])" 2>/dev/null || \
-          echo "$RELEASE_JSON" | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
-
 if [[ -z "$VERSION" ]]; then
+    write_error "You must specify a version to install. Use --version v5.8.1."
+    exit 1
+fi
+write_info "Resolving version $Version from installer release ($INSTALLER_TAG)..."
+RELEASE_JSON=$(curl -s -H "Accept: application/vnd.github+json" "$API_BASE/releases/tags/$INSTALLER_TAG")
     write_error "Failed to resolve version."
     exit 1
 fi
@@ -164,7 +162,7 @@ if [[ -z "$PKG_NAME" ]]; then
     exit 1
 fi
 
-ASSET_URL="https://github.com/$REPO/releases/download/$VERSION/$PKG_NAME"
+ASSET_URL="https://github.com/$REPO/releases/download/$INSTALLER_TAG/$PKG_NAME"
 TEMP_DIR=$(mktemp -d)
 PKG_PATH="$TEMP_DIR/$PKG_NAME"
 
