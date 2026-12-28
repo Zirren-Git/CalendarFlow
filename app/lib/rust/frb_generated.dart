@@ -76,7 +76,7 @@ class FlowCore
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
         stem: 'flow_core',
-        ioDirectory: '../rust/flow_core/target/release/',
+        ioDirectory: '.',
         webPrefix: 'pkg/',
         wasmBindgenName: 'wasm_bindgen',
       );

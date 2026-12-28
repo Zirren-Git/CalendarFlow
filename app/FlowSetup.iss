@@ -126,10 +126,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopShortcut}"; GroupDescription
 [Files]
 Source: "{#BaseDirRelease}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BaseDirRelease}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-; flutter_rust_bridge looks for flow_core.dll at
-; {app}\rust\flow_core\target\release\flow_core.dll (ioDirectory in frb_generated.dart).
-Source: "{#BaseDirRelease}\flow_core.dll"; DestDir: "{app}\rust\flow_core\target\release"; Flags: ignoreversion recursesubdirs createallsubdirs
-; NOTE: Don't use "Flags: ignoreversion" on any shared system files
+; flow_core.dll is copied by the wildcard above into {app}, next to flow.exe.
+; flutter_rust_bridge looks for it there (ioDirectory: '.').
 
 [Icons]
 ; The application is placed directly in the Start Menu so it appears in the
