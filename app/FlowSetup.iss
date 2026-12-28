@@ -58,7 +58,7 @@ DisableProgramGroupPage=yes
 ; for.
 PrivilegesRequired=lowest
 OutputDir=build\windows\{#MyAppArch}
-OutputBaseFilename=flux-windows-setup
+OutputBaseFilename=linwood-flow-windows-setup
 SetupIconFile={#RunnerSourceDir}\resources\{#MyAppIcon}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma
