@@ -283,10 +283,11 @@ begin
       Result := False;
     end;
   end;
-  if (WipePage <> nil) and (CurPageID = WipePage.ID) then
+  if (WipePage <> nil) and (CurPageID = WipePage.ID) then begin
     DoWipeData := False;
     for I := 0 to 1 do
       if WipePage.Values[I] then begin DoWipeData := I = 0; Break; end;
+  end;
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
