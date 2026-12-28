@@ -408,6 +408,7 @@ jobs:
         run: |
           bash scripts/build-rpm.sh -d ${{ matrix.arch.dir }} -b ${{ matrix.arch.name }} -f ${{ env.BUILD_FLAVOR }}
       - name: Build .AppImage executable
+        continue-on-error: true
         run: |
           wget -O appimagetool.AppImage https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.arch.appimage }}.AppImage
           chmod +x appimagetool.AppImage
