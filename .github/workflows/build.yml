@@ -664,7 +664,6 @@ jobs:
       - build-apk
       - build-windows
       - build-linux
-      - build-ipa
     steps:
       - name: ⬆️ Checkout
         uses: actions/checkout@v7
