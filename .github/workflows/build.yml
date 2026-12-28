@@ -230,6 +230,11 @@ jobs:
       - name: 🏭 Build Windows ARM64 offline
         if: ${{ matrix.arch.name == 'arm64' }}
         run: dart ../tools/build_offline.dart build --platform windows
+      - uses: dtolnay/rust-toolchain@stable
+      - name: 🦀 Build Rust core and copy the DLL
+        shell: pwsh
+        run: |
+          & ../tools/build_rust.ps1 -Windows -BuildRoot "build/windows/${{ matrix.arch.dir }}"
       - name: Build setup
         shell: pwsh
         run: |

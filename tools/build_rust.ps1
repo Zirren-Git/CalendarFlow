@@ -19,7 +19,10 @@ param(
     [switch]$HostDebug,
     [switch]$Android,
     [switch]$Windows,
-    [switch]$All
+    [switch]$All,
+    # Build output root for the Windows copy. Defaults to x64; CI passes the
+    # matrix arch directory so arm64 installers get the DLL too.
+    [string]$BuildRoot = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -73,7 +76,8 @@ if ($Windows) {
     $dll = Join-Path $rustDir 'target\release\flow_core.dll'
     if (-not (Test-Path $dll)) { throw "missing $dll" }
     # Copy next to every Flutter Windows build output so the runner finds it.
-    $buildRoot = Join-Path $repoRoot 'app\build\windows\x64'
+    $buildRoot = $BuildRoot
+    if (-not $buildRoot) { $buildRoot = Join-Path $repoRoot 'app\build\windows\x64' }
     if (Test-Path $buildRoot) {
         Get-ChildItem $buildRoot -Recurse -Filter '*.exe' |
             Where-Object { $_.Directory.Name -eq 'Release' -or $_.Directory.Name -eq 'Debug' } |
