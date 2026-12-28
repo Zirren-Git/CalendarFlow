@@ -1,15 +1,9 @@
 @echo off
 setlocal EnableDelayedExpansion
 
-:: INSTALL WINDOWS.cmd
-:: Unified Windows installer script for Flow.
+:: INSTALL-WINDOWS-v5.8.1.cmd
 :: Double-click to run the interactive menu.
 :: Windows installers (.exe) are built locally or from CI -- not in the GitHub release.
-::
-:: Usage:
-::   "INSTALL WINDOWS.cmd"          (interactive menu)
-::   "INSTALL WINDOWS.cmd" --installer "C:\path\to\linwood-flow-windows-setup.exe"
-::   "INSTALL WINDOWS.cmd" --uninstall
 
 title Flow - Windows Installer
 color 3F
@@ -48,6 +42,7 @@ if "%~1"=="" (
     if "%CHOICE%"=="1" goto :install
     if "%CHOICE%"=="2" goto :uninstall
     echo Goodbye!
+    pause
     goto :eof
 )
 
@@ -89,7 +84,7 @@ if not defined INSTALLER_PATH (
 if not defined INSTALLER_PATH (
     echo [X] No installer found.
     echo   > Build it locally (see LOCAL_BUILD_RULES.md) or download from CI artifacts.
-    echo   > Then run: "INSTALL WINDOWS.cmd" --installer "C:\path\to\linwood-flow-windows-setup.exe"
+    echo   > Then run: "INSTALL-WINDOWS-v5.8.1.cmd" --installer "C:\path\to\linwood-flow-windows-setup.exe"
     pause
     exit /b 1
 )
@@ -134,11 +129,15 @@ if %ERRORLEVEL% equ 0 (
             echo [!] flow.exe not found at expected path.
         )
     )
+    pause
+    goto :eof
 ) else (
     echo [X] Installer exited with code %ERRORLEVEL%.
+    echo   The Windows installer (.exe) may need to be built locally.
+    echo   See LOCAL_BUILD_RULES.md for instructions.
+    pause
     exit /b %ERRORLEVEL%
 )
-goto :eof
 
 :: ---- Uninstall ----
 :uninstall
@@ -155,6 +154,7 @@ if not defined NOPROMPT (
     set /p CONFIRM=  Uninstall Flow? [y/n] (default: y):
     if /i "%CONFIRM%"=="n" (
         echo Aborted.
+        pause
         goto :eof
     )
 )
@@ -164,6 +164,6 @@ if %ERRORLEVEL% equ 0 (
     echo [OK] Flow uninstalled successfully.
 ) else (
     echo [X] Uninstaller exited with code %ERRORLEVEL%.
-    exit /b %ERRORLEVEL%
 )
+pause
 goto :eof
