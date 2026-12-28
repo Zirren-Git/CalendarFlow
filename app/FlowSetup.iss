@@ -126,6 +126,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopShortcut}"; GroupDescription
 [Files]
 Source: "{#BaseDirRelease}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BaseDirRelease}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; flutter_rust_bridge looks for flow_core.dll at
+; {app}\rust\flow_core\target\release\flow_core.dll (ioDirectory in frb_generated.dart).
+Source: "{#BaseDirRelease}\flow_core.dll"; DestDir: "{app}\rust\flow_core\target\release"; Flags: ignoreversion createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
