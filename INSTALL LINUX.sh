@@ -15,9 +15,9 @@ set -euo pipefail
 
 REPO="Zirren-Git/CalendarFlow"
 API_BASE="https://api.github.com/repos/$REPO"
-# Linux installers (.deb, .rpm, .tar.gz, .snap) live in a separate release tagged v5.8.1-installers.
-# Scripts + APKs live in v5.8.1.
-INSTALLER_TAG="v5.8.1-installers"
+# Installers (Windows .exe, Linux deb/tar.gz/snap) live in the same release
+# tagged v5.8.1 as the scripts + APKs.
+INSTALLER_TAG="v5.8.1"
 
 UNINSTALL=0
 NOPROMPT=0

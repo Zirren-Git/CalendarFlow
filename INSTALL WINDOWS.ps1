@@ -22,9 +22,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = 'Zirren-Git/CalendarFlow'
 $apiBase = "https://api.github.com/repos/$repo"
-# Installers (Windows .exe) live in a separate release tagged v5.8.1-installers.
-# Scripts + APKs live in v5.8.1.
-$installerTag = 'v5.8.1-installers'
+# Installers (Windows .exe, Linux deb/tar.gz/snap) live in the same release
+# tagged v5.8.1 as the scripts + APKs.
+$installerTag = 'v5.8.1'
 
 function Write-Banner {
     Write-Host ""
