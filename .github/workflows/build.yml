@@ -667,10 +667,9 @@ jobs:
     steps:
       - name: ⬆️ Checkout
         uses: actions/checkout@v7
-        env:
-          CI_PAT: ${{ secrets.CI_PAT }}
         with:
-          token: ${{ env.CI_PAT }}
+          token: ${{ secrets.CI_PAT }}
+          fetch-depth: 0
       - name: Setup git
         id: setup
         run: |
