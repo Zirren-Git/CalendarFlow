@@ -1,7 +1,9 @@
 # INSTALL WINDOWS.ps1
-# Unified Windows installer for Flow.
-# Auto-detects architecture, downloads the correct installer from GitHub releases,
-# runs it, and offers uninstall.
+# Unified Windows installer script for Flow.
+#
+# Windows installers (.exe) are NOT in the GitHub release — they are built
+# locally or from CI. This script helps you run a locally built installer
+# or download one from a CI artifact.
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File "INSTALL WINDOWS.ps1"
@@ -12,7 +14,7 @@
 param(
     [switch]$Uninstall,
     [switch]$NoPrompt,
-    [string]$Version = '',
+    [string]$InstallerPath = '',
     [string]$Arch = 'auto',
     [string]$InstallDir = '',
     [switch]$DesktopShortcut = $true,
@@ -20,15 +22,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$repo = 'Zirren-Git/CalendarFlow'
-$apiBase = "https://api.github.com/repos/$repo"
-# Installers (Windows .exe, Linux deb/tar.gz/snap) live in the same release
-# tagged v5.8.1 as the scripts + APKs.
-$installerTag = 'v5.8.1'
 
 function Write-Banner {
     Write-Host ""
-    Write-Host "╔════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "╔═════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "║          Flow - Windows Installer          ║" -ForegroundColor Cyan
     Write-Host "╚═════════════════════════════════════════════╝" -ForegroundColor Cyan
     Write-Host ""
@@ -41,15 +38,16 @@ function Write-Error($msg) { Write-Host "  [X] $msg" -ForegroundColor Red }
 
 # ---- Detect architecture ----
 function Get-SystemArch {
-    if ([Environment]::Is64BitOperatingSystem) { return 'x86_64' }
+    if ([Environment]::Is64BitOperatingSystem) { return 'x64' }
     return 'x86'
 }
 
 if ($Arch -eq 'auto') { $Arch = Get-SystemArch }
 
 switch ($Arch) {
-    'x86_64' { $installerName = 'linwood-flow-windows-setup.exe' }
-    'arm64'  { $installerName = 'linwood-flow-windows-setup-arm64.exe' }
+    'x64'  { $installerName = 'linwood-flow-windows-setup.exe' }
+    'x86'  { $installerName = 'linwood-flow-windows-setup-arm64.exe' }  # arm64 installer for ARM64
+    'arm64' { $installerName = 'linwood-flow-windows-setup-arm64.exe' }
     default  { Write-Error "Unsupported architecture: $Arch"; exit 1 }
 }
 
@@ -78,23 +76,6 @@ if (-not $hasArgs) {
     }
 }
 
-# ---- Resolve version ----
-if (-not $Version) {
-    if ($Uninstall) {
-        $Version = 'v5.8.1'  # version not needed for uninstall
-    } else {
-        Write-Error "You must specify a version to install. Use -Version v5.8.1."
-        exit 1
-    }
-}
-
-if (-not $Uninstall) {
-    Write-Info "Resolving version $Version from installer release ($installerTag)..."
-    $release = Invoke-RestMethod -Uri "$apiBase/releases/tags/$installerTag" -Headers @{ Accept = 'application/vnd.github+json' } -ErrorAction Stop
-    Write-Info "Installer release tag: $installerTag"
-    Write-Host ""
-}
-
 # ---- Uninstall mode ----
 if ($Uninstall) {
     Write-Info "Uninstall mode enabled."
@@ -117,6 +98,37 @@ if ($Uninstall) {
     exit 0
 }
 
+# ---- Find or download installer ----
+if (-not $InstallerPath) {
+    # Look for a locally built installer
+    $candidates = @(
+        Join-Path $env:TEMP "flow-install\linwood-flow-windows-setup.exe",
+        Join-Path $env:TEMP "flow-install\linwood-flow-windows-setup-arm64.exe",
+        "C:\tools\CFlow\app\build\windows\x64\linwood-flow-windows-setup.exe",
+        "C:\tools\CFlow\app\build\windows\x64\linwood-flow-windows-setup-arm64.exe",
+    )
+    $InstallerPath = $null
+    foreach ($c in $candidates) {
+        if (Test-Path $c) { $InstallerPath = $c; break }
+    }
+    if (-not $InstallerPath) {
+        Write-Error "No installer found."
+        Write-Info "Build it locally (see LOCAL_BUILD_RULES.md) or download from CI artifacts."
+        Write-Info "Then pass the path: .\``"INSTALL WINDOWS.ps1``" -InstallerPath ``"C:\path\to\linwood-flow-windows-setup.exe``""
+        exit 1
+    }
+}
+
+if (-not (Test-Path $InstallerPath)) {
+    Write-Error "Installer not found: $InstallerPath"
+    exit 1
+}
+
+Write-Info "Using installer: $InstallerPath"
+$sizeMB = [math]::Round((Get-Item $InstallerPath).Length / 1MB, 2)
+Write-Success "$sizeMB MB"
+Write-Host ""
+
 # ---- Prompt for settings ----
 if (-not $NoPrompt) {
     Write-Host "Installation settings:" -ForegroundColor Yellow
@@ -129,17 +141,6 @@ if (-not $NoPrompt) {
     Write-Host ""
 }
 
-# ---- Download ----
-$assetUrl = "https://github.com/$repo/releases/download/$installerTag/$installerName"
-Write-Info "Downloading $installerName..."
-$tempDir = Join-Path $env:TEMP "flow-install-$Version"
-New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
-$installerPath = Join-Path $tempDir $installerName
-Invoke-WebRequest -Uri $assetUrl -OutFile $installerPath -ErrorAction Stop
-$sizeMB = [math]::Round((Get-Item $installerPath).Length / 1MB, 2)
-Write-Success "Downloaded $sizeMB MB"
-Write-Host ""
-
 # ---- Install ----
 Write-Info "Running installer..."
 $args = @('/VERYSILENT', '/NORESTART')
@@ -149,7 +150,7 @@ if (-not $DesktopShortcut) { $args += @('/TASKS=!desktopicon') }
 Write-Info "Arguments: $($args -join ' ')"
 Write-Host ""
 
-$proc = Start-Process -FilePath $installerPath -ArgumentList $args -Wait -PassThru -ErrorAction Stop
+$proc = Start-Process -FilePath $InstallerPath -ArgumentList $args -Wait -PassThru -ErrorAction Stop
 
 if ($proc.ExitCode -eq 0) {
     Write-Success "Flow installed successfully!"

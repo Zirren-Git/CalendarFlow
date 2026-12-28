@@ -1,34 +1,31 @@
 #!/usr/bin/env bash
 # INSTALL LINUX.sh
 # Unified Linux installer for Flow.
-# Auto-detects architecture, downloads the correct package from GitHub releases,
-# installs or uninstalls it with your chosen settings.
+#
+# Linux installers (.deb, .rpm, .tar.gz, .snap) are NOT in the GitHub release
+# — they are built locally or from CI. This script helps you run a locally
+# built installer.
 #
 # Usage:
 #   chmod +x "INSTALL LINUX.sh"
 #   ./ "INSTALL LINUX.sh"          (interactive menu)
 #   ./ "INSTALL LINUX.sh" --uninstall
+#   ./ "INSTALL LINUX.sh" --installer /path/to/linwood-flow-linux-x86_64.deb
 #
 # Everything is interactive. All defaults are safe.
 
 set -euo pipefail
 
-REPO="Zirren-Git/CalendarFlow"
-API_BASE="https://api.github.com/repos/$REPO"
-# Installers (Windows .exe, Linux deb/tar.gz/snap) live in the same release
-# tagged v5.8.1 as the scripts + APKs.
-INSTALLER_TAG="v5.8.1"
-
 UNINSTALL=0
 NOPROMPT=0
-VERSION=""
+INSTALLER_PATH=""
 ARCH_OVERRIDE=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --uninstall) UNINSTALL=1; shift ;;
         --no-prompt) NOPROMPT=1; shift ;;
-        --version) VERSION="$2"; shift 2 ;;
+        --installer) INSTALLER_PATH="$2"; shift 2 ;;
         --arch) ARCH_OVERRIDE="$2"; shift 2 ;;
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
@@ -63,25 +60,6 @@ ARCH="${ARCH_OVERRIDE:-$(detect_arch)}"
 write_banner
 write_info "Architecture: $ARCH"
 
-case "$ARCH" in
-    x86_64)
-        DEB_NAME="linwood-flow-linux-x86_64.deb"
-        TAR_NAME="linwood-flow-linux-x86_64.tar.gz"
-        SNAP_NAME="flux_5.3.0_amd64.snap"
-        RPM_NAME=""
-        ;;
-    arm64)
-        DEB_NAME="linwood-flow-linux-arm64.deb"
-        TAR_NAME="linwood-flow-linux-arm64.tar.gz"
-        SNAP_NAME="flux_5.3.0_arm64.snap"
-        RPM_NAME=""
-        ;;
-    *)
-        write_error "Unsupported architecture: $ARCH"
-        exit 1
-        ;;
-esac
-
 # ---- If no arguments at all, show interactive menu ----
 if [[ $# -eq 0 ]]; then
     echo "What would you like to do?"
@@ -96,21 +74,6 @@ if [[ $# -eq 0 ]]; then
         2) UNINSTALL=1 ;;
         *) write_info "Goodbye!"; exit 0 ;;
     esac
-fi
-
-# ---- Resolve version ----
-if [[ -z "$VERSION" ]]; then
-    if [[ "$UNINSTALL" -eq 1 ]]; then
-        VERSION="v5.8.1"  # version not needed for uninstall
-    else
-        write_error "You must specify a version to install. Use --version v5.8.1."
-        exit 1
-    fi
-fi
-
-if [[ "$UNINSTALL" -eq 0 ]]; then
-    write_info "Resolving version $VERSION from installer release ($INSTALLER_TAG)..."
-    RELEASE_JSON=$(curl -s -H "Accept: application/vnd.github+json" "$API_BASE/releases/tags/$INSTALLER_TAG")
 fi
 
 # ---- Uninstall mode ----
@@ -147,49 +110,64 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
     exit 0
 fi
 
+# ---- Find installer ----
+if [[ -z "$INSTALLER_PATH" ]]; then
+    # Look for a locally built installer
+    candidates=(
+        "$HOME/Downloads/linwood-flow-linux-${ARCH}.deb"
+        "$HOME/Downloads/linwood-flow-linux-${ARCH}.tar.gz"
+        "$HOME/Downloads/flux_5.3.0_$( [[ "$ARCH" == "x86_64" ]] && echo amd64 || echo arm64 ).snap"
+        "$HOME/.local/share/flow/linwood-flow-linux-${ARCH}.deb"
+        "$HOME/.local/share/flow/linwood-flow-linux-${ARCH}.tar.gz"
+        "$HOME/flow/build/linux/x64/linwood-flow-linux-x86_64.deb"
+        "$HOME/flow/build/linux/arm64/linwood-flow-linux-arm64.deb"
+        "$HOME/flow/build/linux/x64/linwood-flow-linux-x86_64.tar.gz"
+        "$HOME/flow/build/linux/arm64/linwood-flow-linux-arm64.tar.gz"
+    )
+    INSTALLER_PATH=""
+    for c in "${candidates[@]}"; do
+        if [[ -f "$c" ]]; then INSTALLER_PATH="$c"; break; fi
+    done
+    if [[ -z "$INSTALLER_PATH" ]]; then
+        write_error "No installer found."
+        write_info "Build it locally (see LOCAL_BUILD_RULES.md) or download from CI artifacts."
+        write_info "Then pass the path: ./"\''INSTALL LINUX.sh'\'' --installer /path/to/linwood-flow-linux-x86_64.deb"
+        exit 1
+    fi
+fi
+
+if [[ ! -f "$INSTALLER_PATH" ]]; then
+    write_error "Installer not found: $INSTALLER_PATH"
+    exit 1
+fi
+
+write_info "Using installer: $INSTALLER_PATH"
+
+# Determine method from extension
+case "$INSTALLER_PATH" in
+    *.deb)   INSTALL_METHOD="deb" ;;
+    *.rpm)   INSTALL_METHOD="rpm" ;;
+    *.snap)  INSTALL_METHOD="snap" ;;
+    *.tar.gz|*.tgz) INSTALL_METHOD="tar" ;;
+    *)
+        write_error "Unknown installer type: $INSTALLER_PATH"
+        exit 1
+        ;;
+esac
+
 # ---- Prompt for settings ----
-INSTALL_METHOD="deb"
 INSTALL_DIR=""
 LAUNCH_AFTER="y"
 
 if [[ "$NOPROMPT" -eq 0 ]]; then
     echo "Installation settings:"
-    read -rp "  Install method (deb/rpm/snap/tar) [deb]: " INSTALL_METHOD
-    INSTALL_METHOD="${INSTALL_METHOD:-deb}"
+    read -rp "  Install method ($INSTALL_METHOD) [current]: " INSTALL_METHOD_INPUT
+    INSTALL_METHOD="${INSTALL_METHOD_INPUT:-$INSTALL_METHOD}"
     read -rp "  Install directory [(default)]: " INSTALL_DIR
     read -rp "  Launch Flow after install? [y/n] (default: y): " LAUNCH_AFTER
     LAUNCH_AFTER="${LAUNCH_AFTER:-y}"
     echo ""
 fi
-
-# ---- Determine package ----
-case "$INSTALL_METHOD" in
-    deb)   PKG_NAME="$DEB_NAME" ;;
-    rpm)   PKG_NAME="$RPM_NAME" ;;
-    snap)  PKG_NAME="$SNAP_NAME" ;;
-    tar)   PKG_NAME="$TAR_NAME" ;;
-    *)
-        write_error "Unknown install method: $INSTALL_METHOD"
-        exit 1
-        ;;
-esac
-
-if [[ -z "$PKG_NAME" ]]; then
-    write_error "Package not available for $ARCH with method $INSTALL_METHOD."
-    exit 1
-fi
-
-ASSET_URL="https://github.com/$REPO/releases/download/$INSTALLER_TAG/$PKG_NAME"
-TEMP_DIR=$(mktemp -d)
-PKG_PATH="$TEMP_DIR/$PKG_NAME"
-
-echo "Downloading $PKG_NAME..."
-curl -sL -H "Accept: application/octet-stream" -o "$PKG_PATH" "$ASSET_URL"
-
-SIZE=$(stat -c%s "$PKG_PATH" 2>/dev/null || stat -f%z "$PKG_PATH")
-SIZE_MB=$((SIZE / 1048576))
-write_success "Downloaded ${SIZE_MB} MB"
-echo ""
 
 # ---- Install ----
 case "$INSTALL_METHOD" in
@@ -197,9 +175,9 @@ case "$INSTALL_METHOD" in
         write_info "Installing .deb package..."
         if command -v apt-get >/dev/null 2>&1; then
             sudo apt-get update -qq
-            sudo apt-get install -y "$PKG_PATH"
+            sudo apt-get install -y "$INSTALLER_PATH"
         elif command -v dpkg >/dev/null 2>&1; then
-            sudo dpkg -i "$PKG_PATH"
+            sudo dpkg -i "$INSTALLER_PATH"
             sudo apt-get install -f -y
         else
             write_error "Neither apt-get nor dpkg found."
@@ -209,11 +187,11 @@ case "$INSTALL_METHOD" in
     rpm)
         write_info "Installing .rpm package..."
         if command -v dnf >/dev/null 2>&1; then
-            sudo dnf install -y "$PKG_PATH"
+            sudo dnf install -y "$INSTALLER_PATH"
         elif command -v yum >/dev/null 2>&1; then
-            sudo yum install -y "$PKG_PATH"
+            sudo yum install -y "$INSTALLER_PATH"
         elif command -v rpm >/dev/null 2>&1; then
-            sudo rpm -i "$PKG_PATH"
+            sudo rpm -i "$INSTALLER_PATH"
         else
             write_error "No RPM package manager found."
             exit 1
@@ -222,7 +200,7 @@ case "$INSTALL_METHOD" in
     snap)
         write_info "Installing .snap package..."
         if command -v snap >/dev/null 2>&1; then
-            sudo snap install "$PKG_PATH"
+            sudo snap install "$INSTALLER_PATH"
         else
             write_error "snap not found."
             exit 1
@@ -232,7 +210,7 @@ case "$INSTALL_METHOD" in
         write_info "Extracting .tar.gz package..."
         TAR_DEST="${INSTALL_DIR:-$HOME/.local/share/flow}"
         mkdir -p "$TAR_DEST"
-        tar -xzf "$PKG_PATH" -C "$TAR_DEST"
+        tar -xzf "$INSTALLER_PATH" -C "$TAR_DEST"
         write_success "Extracted to $TAR_DEST"
         ;;
 esac
@@ -255,6 +233,3 @@ if [[ "$LAUNCH_AFTER" == "y" || "$LAUNCH_AFTER" == "Y" ]]; then
         write_warn "flow executable not found to launch automatically."
     fi
 fi
-
-# Cleanup
-rm -rf "$TEMP_DIR"
