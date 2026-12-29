@@ -1,0 +1,5 @@
+# Gradle build outputs
+.gradle/
+build/
+kotlin-js-store/
+local.properties
