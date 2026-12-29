@@ -185,7 +185,6 @@ class FlowSettingsMapper extends ClassMapperBase<FlowSettings> {
   static FlowSettingsMapper ensureInitialized() {
     if (_instance == null) {
       MapperContainer.globals.use(_instance = FlowSettingsMapper._());
-      MapperContainer.globals.useAll([ThemeModeMapper()]);
       SyncModeMapper.ensureInitialized();
       RemoteStorageMapper.ensureInitialized();
       ThemeDensityMapper.ensureInitialized();
@@ -203,13 +202,6 @@ class FlowSettingsMapper extends ClassMapperBase<FlowSettings> {
     _$locale,
     opt: true,
     def: defaultLocale,
-  );
-  static ThemeMode _$themeMode(FlowSettings v) => v.themeMode;
-  static const Field<FlowSettings, ThemeMode> _f$themeMode = Field(
-    'themeMode',
-    _$themeMode,
-    opt: true,
-    def: ThemeMode.system,
   );
   static bool _$nativeTitleBar(FlowSettings v) => v.nativeTitleBar;
   static const Field<FlowSettings, bool> _f$nativeTitleBar = Field(
@@ -573,7 +565,6 @@ class FlowSettingsMapper extends ClassMapperBase<FlowSettings> {
   @override
   final MappableFields<FlowSettings> fields = const {
     #locale: _f$locale,
-    #themeMode: _f$themeMode,
     #nativeTitleBar: _f$nativeTitleBar,
     #design: _f$design,
     #customPrimary: _f$customPrimary,
@@ -627,7 +618,6 @@ class FlowSettingsMapper extends ClassMapperBase<FlowSettings> {
   static FlowSettings _instantiate(DecodingData data) {
     return FlowSettings(
       locale: data.dec(_f$locale),
-      themeMode: data.dec(_f$themeMode),
       nativeTitleBar: data.dec(_f$nativeTitleBar),
       design: data.dec(_f$design),
       customPrimary: data.dec(_f$customPrimary),
@@ -766,7 +756,6 @@ abstract class FlowSettingsCopyWith<$R, $In extends FlowSettings, $Out>
   get skola24SavedFilters;
   $R call({
     String? locale,
-    ThemeMode? themeMode,
     bool? nativeTitleBar,
     String? design,
     String? customPrimary,
@@ -911,7 +900,6 @@ class _FlowSettingsCopyWithImpl<$R, $Out>
   @override
   $R call({
     String? locale,
-    ThemeMode? themeMode,
     bool? nativeTitleBar,
     String? design,
     String? customPrimary,
@@ -963,7 +951,6 @@ class _FlowSettingsCopyWithImpl<$R, $Out>
   }) => $apply(
     FieldCopyWithData({
       if (locale != null) #locale: locale,
-      if (themeMode != null) #themeMode: themeMode,
       if (nativeTitleBar != null) #nativeTitleBar: nativeTitleBar,
       if (design != null) #design: design,
       if (customPrimary != null) #customPrimary: customPrimary,
@@ -1030,7 +1017,6 @@ class _FlowSettingsCopyWithImpl<$R, $Out>
   @override
   FlowSettings $make(CopyWithData data) => FlowSettings(
     locale: data.get(#locale, or: $value.locale),
-    themeMode: data.get(#themeMode, or: $value.themeMode),
     nativeTitleBar: data.get(#nativeTitleBar, or: $value.nativeTitleBar),
     design: data.get(#design, or: $value.design),
     customPrimary: data.get(#customPrimary, or: $value.customPrimary),

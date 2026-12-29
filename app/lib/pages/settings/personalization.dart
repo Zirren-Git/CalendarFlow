@@ -10,7 +10,7 @@ import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:intl/intl.dart';
 import 'package:material_leap/material_leap.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
-import 'package:flow/helpers/theme_mode.dart';
+import 'package:flow/widgets/design_preview_card.dart';
 import 'package:flow/theme.dart';
 import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,38 +66,29 @@ final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
     ),
     'appearance': SettingsLeapSection(
       settings: [
-        SettingsLeapEnumSetting<FlowSettings, String>(
+        SettingsLeapCustomSetting<FlowSettings>(
           id: 'design',
           displayName: (context) => AppLocalizations.of(context).design,
           icon: PhosphorIconsLight.palette,
-          values: ['', ...getThemes()],
-          read: (state) => state.design,
-          write: (context, value) =>
-              context.read<SettingsCubit>().changeDesign(value),
-          // The design names are the scheme names, which are proper nouns in English.
-          // Localising them here keeps the row reading like the onboarding chips that
-          // introduce them, rather than mixing "Anpassad" and "Classic" in one screen.
-          valueLabel: (context, value) => value.isEmpty
-              ? AppLocalizations.of(context).systemDefault
-              : designDisplayName(context, value),
-          valueLeadingBuilder: (context, value) => _ThemeBox(
-            theme: getThemeData(
-              value,
-              false,
-              null,
-              null,
-              false,
-              // The custom design is only previewed correctly with the colours
-              // actually picked, so the box reads them rather than trusting the
-              // name to describe a palette.
-              customColorsFromSettings(
-                SettingsCubit.maybeOf(context)?.state.customPrimary ??
-                    kCustomDefaultPrimaryHex,
-                SettingsCubit.maybeOf(context)?.state.customAccent ??
-                    kCustomDefaultAccentHex,
+          // The design is the appearance control: each card shows the
+          // The custom setting draws its own tile, so the row title is
+          // part of the builder: a heading over the preview cards.
+          builder: (context, state) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  AppLocalizations.of(context).design,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
               ),
-              SettingsCubit.maybeOf(context)?.state.customGradient ?? false,
-            ),
+              DesignPreviewGrid(
+                selected: state.design,
+                onSelect: (value) =>
+                    context.read<SettingsCubit>().changeDesign(value),
+              ),
+            ],
           ),
         ),
         SettingsLeapCustomSetting<FlowSettings>(
@@ -152,17 +143,6 @@ final personalizationSettingsPage = SettingsLeapPage<FlowSettings>(
           descriptionBuilder: (context) =>
               AppLocalizations.of(context).eraseOnUpdateDescription,
           builder: (context, state) => const _EraseOnUpdateTile(),
-        ),
-        SettingsLeapEnumSetting<FlowSettings, ThemeMode>(
-          id: 'themeMode',
-          displayName: (context) => AppLocalizations.of(context).theme,
-          icon: PhosphorIconsLight.eye,
-          values: ThemeMode.values,
-          read: (state) => state.themeMode,
-          write: (context, value) =>
-              context.read<SettingsCubit>().changeThemeMode(value),
-          valueLabel: (context, value) => value.getDisplayString(context),
-          valueLeadingBuilder: (context, value) => PhosphorIcon(value.icon),
         ),
         SettingsLeapEnumSetting<FlowSettings, String>(
           id: 'locale',
@@ -292,72 +272,6 @@ class _ColorSettingTile extends StatelessWidget {
         final picked = await showColorPicker(context, initial: color);
         if (picked != null) onPicked(colorToHex(picked));
       },
-    );
-  }
-}
-
-class _ThemeBox extends StatelessWidget {
-  final ThemeData theme;
-  static const double size = 12;
-  const _ThemeBox({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    // 2x2 grid of colors
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(size),
-                ),
-              ),
-            ),
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.secondary,
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(size),
-                ),
-              ),
-            ),
-          ],
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(size),
-                ),
-              ),
-            ),
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.tertiary,
-                borderRadius: const BorderRadius.only(
-                  bottomRight: Radius.circular(size),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

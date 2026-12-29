@@ -72,20 +72,6 @@ enum ThemeDensity {
   };
 }
 
-final class ThemeModeMapper extends SimpleMapper<ThemeMode> {
-  const ThemeModeMapper();
-
-  @override
-  ThemeMode decode(Object value) {
-    return ThemeMode.values.byName(value.toString());
-  }
-
-  @override
-  String encode(ThemeMode value) {
-    return value.name;
-  }
-}
-
 @MappableEnum()
 enum CalendarView {
   list,
@@ -130,12 +116,10 @@ enum CalendarView {
   }
 }
 
-@MappableClass(includeCustomMappers: [ThemeModeMapper()])
+@MappableClass()
 class FlowSettings with FlowSettingsMappable, LeapSettings {
   static const String localeKey = 'locale';
   final String locale;
-  static const String themeModeKey = 'themeMode';
-  final ThemeMode themeMode;
   static const String nativeTitleBarKey = 'nativeTitleBar';
   @override
   final bool nativeTitleBar;
@@ -377,7 +361,6 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
 
   const FlowSettings({
     this.locale = defaultLocale,
-    this.themeMode = ThemeMode.system,
     this.nativeTitleBar = false,
     this.design = '',
     this.customPrimary = kCustomDefaultPrimaryHex,
@@ -437,9 +420,6 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
   });
 
   factory FlowSettings.fromPrefs(SharedPreferences prefs) => FlowSettings(
-    themeMode: ThemeMode.values.byName(
-      prefs.getString(themeModeKey) ?? 'system',
-    ),
     design: prefs.getString(designKey) ?? '',
     customPrimary: prefs.getString(customPrimaryKey) ?? kCustomDefaultPrimaryHex,
     customAccent: prefs.getString(customAccentKey) ?? kCustomDefaultAccentHex,
@@ -559,8 +539,6 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
     return '#${trimmed.substring(1).toUpperCase()}';
   }
 
-  Future<void> saveThemeMode(SharedPreferences prefs) =>
-      prefs.setString(themeModeKey, themeMode.name);
   Future<void> saveDesign(SharedPreferences prefs) =>
       prefs.setString(designKey, design);
   Future<void> saveCustomPrimary(SharedPreferences prefs) =>
@@ -670,7 +648,6 @@ class FlowSettings with FlowSettingsMappable, LeapSettings {
       prefs.setString(examColorKey, examColor);
 
   Future<void> save(SharedPreferences prefs) async {
-    await saveThemeMode(prefs);
     await saveDesign(prefs);
     await saveCustomPrimary(prefs);
     await saveCustomAccent(prefs);
@@ -773,11 +750,6 @@ class SettingsCubit extends Cubit<FlowSettings>
   ) async {
     final prefs = await SharedPreferences.getInstance();
     await save(prefs);
-  }
-
-  Future<void> changeThemeMode(ThemeMode mode) {
-    emit(state.copyWith(themeMode: mode));
-    return _runSave(state.saveThemeMode);
   }
 
   Future<void> changeDesign(String design) {

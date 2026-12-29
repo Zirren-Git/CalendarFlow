@@ -3,7 +3,7 @@ import 'package:flow/cubits/settings.dart';
 import 'package:flow/cubits/skola24.dart';
 import 'package:flow/helpers/notifications.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
-import 'package:flow/theme.dart';
+import 'package:flow/widgets/design_preview_card.dart';
 import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:material_ui/material_ui.dart';
@@ -501,8 +501,7 @@ class _AppearanceStep extends StatelessWidget {
       buildWhen: (previous, current) =>
           previous.design != current.design ||
           previous.customPrimary != current.customPrimary ||
-          previous.customAccent != current.customAccent ||
-          previous.themeMode != current.themeMode,
+          previous.customAccent != current.customAccent,
       builder: (context, state) => _StepScaffold(
         title: AppLocalizations.of(context).onboardingAppearanceTitle,
         description: AppLocalizations.of(context)
@@ -510,86 +509,19 @@ class _AppearanceStep extends StatelessWidget {
         icon: PhosphorIconsLight.palette,
         children: [
           Text(
-            AppLocalizations.of(context).theme,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: 8),
-          SegmentedButton<ThemeMode>(
-            segments: [
-              ButtonSegment(
-                value: ThemeMode.light,
-                icon: const PhosphorIcon(PhosphorIconsLight.sun),
-                tooltip: AppLocalizations.of(context).light,
-              ),
-              ButtonSegment(
-                value: ThemeMode.system,
-                icon: const PhosphorIcon(PhosphorIconsLight.circleHalf),
-                tooltip: AppLocalizations.of(context).systemDefault,
-              ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                icon: const PhosphorIcon(PhosphorIconsLight.moon),
-                tooltip: AppLocalizations.of(context).dark,
-              ),
-            ],
-            selected: {state.themeMode},
-            onSelectionChanged: (selection) =>
-                context.read<SettingsCubit>().changeThemeMode(selection.first),
-          ),
-          const SizedBox(height: 24),
-          Text(
             AppLocalizations.of(context).design,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            alignment: WrapAlignment.center,
-            children: [
-              // The curated palettes first, then the custom design, so the
-              // same list the settings show is the list this step offers.
-              for (final name in getThemes())
-                _DesignChip(
-                  name: name,
-                  selected: state.design == name,
-                  onTap: () => context.read<SettingsCubit>().changeDesign(name),
-                ),
-            ],
+          // The design is the appearance control: each preview card shows
+          // the design's real colours at its fixed brightness, so tapping
+          // a card is the whole decision.
+          DesignPreviewGrid(
+            selected: state.design,
+            onSelect: (name) =>
+                context.read<SettingsCubit>().changeDesign(name),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DesignChip extends StatelessWidget {
-  final String name;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _DesignChip({
-    required this.name,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(designDisplayName(context, name)),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      avatar: CircleAvatar(
-        // The custom design has no entry in the scheme list, so its swatch has
-        // to come from the colours actually picked rather than from a lookup.
-        backgroundColor: name == kCustomDesign
-            ? parseHexColor(
-                SettingsCubit.maybeOf(context)?.state.customPrimary ?? '',
-                kCustomDefaultPrimary,
-              )
-            : getFlexThemeColor(name, false).primary,
-        radius: 8,
       ),
     );
   }

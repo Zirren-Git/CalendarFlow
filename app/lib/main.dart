@@ -70,33 +70,24 @@ String? dataPath;
 // The Planner colour tokens are published by a Planner-owned inherited widget,
 // because the theme this app builds comes from `material_ui`, whose
 // `ThemeExtension` is a fork of Flutter's and cannot carry a token set that
-// extends Flutter's `ThemeExtension`. The brightness is resolved here, from
-// the mode the user picked and the mode the platform is in, which is the same
-// resolution `MaterialApp` makes for the theme itself.
+// extends Flutter's `ThemeExtension`. The brightness comes from the design
+// alone: a design is the single appearance control.
 Widget _plannerTokensFor(
   BuildContext context,
   Widget? child,
-  ThemeMode mode,
   String design,
   FlowCustomColors? customColors,
 ) {
-  final platform = MediaQuery.platformBrightnessOf(context);
-  final brightness = switch (mode) {
-    ThemeMode.light => Brightness.light,
-    ThemeMode.dark => Brightness.dark,
-    ThemeMode.system => platform,
-  };
-  // A custom design owns its colours, so it keeps the default tokens with the
-  // picked primary as the accent. Every other design reads its own palette,
-  // which is what makes a design change repaint the whole app.
-  final isDark = brightness == Brightness.dark;
+  // Brightness is a property of the design itself, so no platform mode is
+  // consulted here. A custom design owns its colours, so it keeps the light
+  // default tokens with the picked primary as the accent. Every other design
+  // reads its own palette, which is what makes a design change repaint the
+  // whole app.
   final colors = design == kCustomDesign && customColors != null
-      ? plannerSurfaces(brightness: brightness).copyWith(
+      ? plannerSurfaces(brightness: Brightness.light).copyWith(
           accent: customColors.primary,
         )
-      : isDark
-      ? plannerPaletteFor(design).dark()
-      : plannerPaletteFor(design).light();
+      : plannerTokensFor(design);
   return PlannerTheme(
     colors: colors,
     child: child ?? Container(),
@@ -461,7 +452,6 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
           previous.customPrimary != current.customPrimary ||
           previous.customAccent != current.customAccent ||
           previous.customGradient != current.customGradient ||
-          previous.themeMode != current.themeMode ||
           previous.locale != current.locale ||
           previous.density != current.density ||
           previous.highContrast != current.highContrast,
@@ -479,23 +469,12 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
           title: applicationName,
           theme: getThemeData(
             state.design,
-            false,
             state.density.toFlutter(),
             lightDynamic,
             state.highContrast,
             customColorsFromSettings(state.customPrimary, state.customAccent),
             state.customGradient,
           ),
-          darkTheme: getThemeData(
-            state.design,
-            true,
-            state.density.toFlutter(),
-            darkDynamic,
-            state.highContrast,
-            customColorsFromSettings(state.customPrimary, state.customAccent),
-            state.customGradient,
-          ),
-          themeMode: state.themeMode,
           // An empty locale means "follow the device language"; MaterialApp
           // then picks the supported locale that best matches. Substituting
           // the app's own default here made "System default" resolve to
@@ -514,7 +493,6 @@ final class _FlowAppState extends State<FlowApp> with WidgetsBindingObserver {
             return _plannerTokensFor(
               context,
               child,
-              state.themeMode,
               state.design,
               customColorsFromSettings(
                 state.customPrimary,

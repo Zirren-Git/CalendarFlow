@@ -110,25 +110,35 @@ FlexSchemeColor customFlexSchemeColor(FlowCustomColors colors, bool dark) =>
       brightness: dark ? Brightness.dark : Brightness.light,
     );
 
+/// The brightness a design paints in. The custom design always renders
+/// light: its colours are the user's own, and a fixed brightness keeps the
+/// design the single appearance control.
+Brightness designBrightness(String name) => name == kCustomDesign
+    ? Brightness.light
+    : plannerPaletteFor(name).brightness;
+
+/// Whether a design paints dark.
+bool isDarkDesign(String name) =>
+    designBrightness(name) == Brightness.dark;
+
 ThemeData getThemeData(
-  String name,
-  bool dark, [
+  String name, [
   VisualDensity? density,
   ColorScheme? overridden,
   bool highContrast = false,
   FlowCustomColors? customColors,
   bool customGradient = false,
 ]) {
+  // Brightness is a property of the design itself, never a caller choice.
+  final dark = isDarkDesign(name);
   final color = name == kCustomDesign && customColors != null
       ? customFlexSchemeColor(customColors, dark)
-      : getFlexThemeColor(name, dark);
+      : getFlexThemeColor(name);
   // The surfaces of this design: the palette's own canvas and card, or the
   // default tokens for a custom design, whose colours the user owns.
   final surfaces = name == kCustomDesign
-      ? plannerSurfaces(brightness: dark ? Brightness.dark : Brightness.light)
-      : (dark
-            ? plannerPaletteFor(name).dark()
-            : plannerPaletteFor(name).light());
+      ? plannerSurfaces(brightness: Brightness.light)
+      : plannerTokensFor(name);
   final override = overridden != null && name.isEmpty;
   ThemeData theme;
   if (dark) {
@@ -288,10 +298,8 @@ InputDecorationTheme defaultDropdownInputDecorationTheme() {
   return const InputDecorationTheme(filled: true);
 }
 
-FlexSchemeColor getFlexThemeColor(String name, bool dark) =>
-    plannerPaletteFor(name).scheme(
-      dark ? Brightness.dark : Brightness.light,
-    );
+FlexSchemeColor getFlexThemeColor(String name) =>
+    plannerPaletteFor(name).scheme(designBrightness(name));
 
 /// The design names the pickers offer: the seven curated palettes, then the
 /// custom design.

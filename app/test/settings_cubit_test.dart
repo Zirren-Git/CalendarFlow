@@ -2,7 +2,6 @@ import 'package:flow/api/storage/remote/model.dart';
 import 'package:flow/cubits/settings.dart';
 import 'package:flow/models/skola24_filter.dart';
 import 'package:flow_api/helpers/setup.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,7 +14,7 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     final cubit = SettingsCubit(preferences);
 
-    await cubit.changeThemeMode(ThemeMode.dark);
+    await cubit.changeDesign('cool');
     await cubit.changeLocale('de');
     await cubit.changeSyncMode(SyncMode.manual);
     await cubit.changeStartOfWeek(DateTime.monday);
@@ -24,7 +23,7 @@ void main() {
 
     final restored = SettingsCubit(await SharedPreferences.getInstance());
     addTearDown(restored.close);
-    expect(restored.state.themeMode, ThemeMode.dark);
+    expect(restored.state.design, 'cool');
     expect(restored.state.locale, 'de');
     expect(restored.state.syncMode, SyncMode.manual);
     expect(restored.state.startOfWeek, DateTime.monday);
@@ -105,13 +104,13 @@ void main() {
 
     final imported = const FlowSettings(
       locale: 'fr',
-      themeMode: ThemeMode.light,
+      design: 'cool',
       calendarView: CalendarView.month,
     );
     await cubit.importSettings(imported.toJson());
 
     expect(cubit.state.locale, 'fr');
-    expect(cubit.state.themeMode, ThemeMode.light);
+    expect(cubit.state.design, 'cool');
     expect(cubit.state.calendarView, CalendarView.month);
     expect(cubit.state.remotes, [remote]);
 

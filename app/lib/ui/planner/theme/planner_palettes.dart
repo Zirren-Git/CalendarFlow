@@ -12,7 +12,13 @@ import 'package:flutter/material.dart';
 
 import 'planner_theme.dart';
 
-/// One design: its colours, and the surfaces it paints in each brightness.
+/// One design: its colours, the surfaces it paints in each brightness, and
+/// the one brightness it paints in.
+///
+/// Every design has a fixed brightness: a design is the appearance control,
+/// so there is no separate light/dark switch to resolve. The palette still
+/// stores both colour sets, so a mode could be re-added later without
+/// touching the colour data.
 class PlannerPalette {
   const PlannerPalette({
     required this.id,
@@ -22,10 +28,14 @@ class PlannerPalette {
     required this.cardLight,
     required this.canvasDark,
     required this.cardDark,
+    required this.brightness,
   });
 
   /// The name the settings store. Proper noun, never localised.
   final String id;
+
+  /// The one brightness this design paints in, for every surface.
+  final Brightness brightness;
 
   /// The main colour: buttons, the selection wash, the interactive marks.
   final Color primary;
@@ -61,6 +71,12 @@ class PlannerPalette {
         card: cardDark,
       );
 
+  /// The tokens a screen reads for this design, at its fixed brightness.
+  /// This is the single resolution point: brightness is a property of the
+  /// design, never of a caller or the platform.
+  PlannerColors tokens() =>
+      brightness == Brightness.dark ? dark() : light();
+
   /// The full colour scheme for one brightness, derived the same way every
   /// other design is, so containers and error colours stay usable.
   FlexSchemeColor scheme(Brightness brightness) => FlexSchemeColor.from(
@@ -70,7 +86,8 @@ class PlannerPalette {
   );
 }
 
-/// The four light designs, in the order the pickers show them.
+/// The seven curated designs, in the order the pickers show them: the four
+/// light designs first, then the three dark ones.
 const List<PlannerPalette> plannerPalettes = <PlannerPalette>[
   // Warm white: a warm paper canvas with terracotta ink.
   PlannerPalette(
@@ -81,6 +98,7 @@ const List<PlannerPalette> plannerPalettes = <PlannerPalette>[
     cardLight: Color(0xFFFFFDF9),
     canvasDark: Color(0xFF1C1917),
     cardDark: Color(0xFF292420),
+    brightness: Brightness.light,
   ),
   // Cool: a calm steel-blue canvas, the design the app grew up with.
   PlannerPalette(
@@ -91,6 +109,7 @@ const List<PlannerPalette> plannerPalettes = <PlannerPalette>[
     cardLight: Color(0xFFFFFFFF),
     canvasDark: Color(0xFF151A22),
     cardDark: Color(0xFF1F2733),
+    brightness: Brightness.light,
   ),
   // Sakura: blossom pink on a soft blush canvas.
   PlannerPalette(
@@ -101,6 +120,7 @@ const List<PlannerPalette> plannerPalettes = <PlannerPalette>[
     cardLight: Color(0xFFFFFFFF),
     canvasDark: Color(0xFF1F1319),
     cardDark: Color(0xFF2C1C24),
+    brightness: Brightness.light,
   ),
   // Baby blue: a light sky canvas with a clear blue mark.
   PlannerPalette(
@@ -111,6 +131,7 @@ const List<PlannerPalette> plannerPalettes = <PlannerPalette>[
     cardLight: Color(0xFFFFFFFF),
     canvasDark: Color(0xFF101B26),
     cardDark: Color(0xFF182735),
+    brightness: Brightness.light,
   ),
   // AMOLED: pure black in the dark design, the cleanest white in the light.
   PlannerPalette(
@@ -121,6 +142,7 @@ const List<PlannerPalette> plannerPalettes = <PlannerPalette>[
     cardLight: Color(0xFFF6F7F9),
     canvasDark: Color(0xFF000000),
     cardDark: Color(0xFF101010),
+    brightness: Brightness.dark,
   ),
   // Graphite: the grey in-between, a slate canvas at rest.
   PlannerPalette(
@@ -131,6 +153,7 @@ const List<PlannerPalette> plannerPalettes = <PlannerPalette>[
     cardLight: Color(0xFFFFFFFF),
     canvasDark: Color(0xFF1A1D21),
     cardDark: Color(0xFF24282E),
+    brightness: Brightness.dark,
   ),
   // Midnight: the dark in-between, a deep navy that is not black.
   PlannerPalette(
@@ -141,11 +164,17 @@ const List<PlannerPalette> plannerPalettes = <PlannerPalette>[
     cardLight: Color(0xFFFFFFFF),
     canvasDark: Color(0xFF101528),
     cardDark: Color(0xFF1A2138),
+    brightness: Brightness.dark,
   ),
 ];
 
 /// The default id: the first light design, used when a stored name is gone.
 const String plannerDefaultPaletteId = 'warmWhite';
+
+/// The palette tokens for a stored design name, at that design's fixed
+/// brightness. An unknown name resolves to the default palette.
+PlannerColors plannerTokensFor(String id) =>
+    plannerPaletteFor(id).tokens();
 
 /// The palette a stored design name resolves to.
 ///

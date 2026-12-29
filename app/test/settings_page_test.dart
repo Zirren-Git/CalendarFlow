@@ -54,11 +54,13 @@ void main() {
       );
       await tester.tap(find.text('Open settings'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Theme');
+      // The design row is the appearance control. Searching for it opens
+      // the detail page, which shows the preview cards directly.
+      await tester.enterText(find.byType(TextField), 'Design');
       await tester.pumpAndSettle();
       await tester.tap(
         find
-            .ancestor(of: find.text('Theme'), matching: find.byType(ListTile))
+            .ancestor(of: find.text('Design'), matching: find.byType(ListTile))
             .first,
       );
       await tester.pumpAndSettle();
@@ -69,13 +71,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Theme').last);
+      await tester.ensureVisible(find.text('Midnight').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Dark').last);
+      await tester.tap(find.text('Midnight').last);
       await tester.pumpAndSettle();
-      expect(cubit.state.themeMode, ThemeMode.dark);
+      expect(cubit.state.design, 'midnight');
       final restored = SettingsCubit(await SharedPreferences.getInstance());
-      expect(restored.state.themeMode, ThemeMode.dark);
+      expect(restored.state.design, 'midnight');
       await restored.close();
       if (width == 400) {
         await tester.tap(find.byType(BackButton));
