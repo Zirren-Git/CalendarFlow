@@ -1,6 +1,7 @@
 import 'package:flow/pages/calendar/page.dart' show showCalendarCreate;
 import 'package:flow/pages/tasks/page.dart' show showTaskEditor;
 import 'package:flow/src/generated/i18n/app_localizations.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -78,7 +79,7 @@ class _QuickAddTile extends StatelessWidget {
     final theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(plannerCardRadius),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         child: Row(

@@ -1,4 +1,5 @@
 import 'package:flow/helpers/color.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -92,7 +93,7 @@ class EventCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: accent.withValues(alpha: _kCardTintAlpha),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(plannerCardRadius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

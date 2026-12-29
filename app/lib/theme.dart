@@ -260,6 +260,34 @@ ThemeData getThemeData(
       ),
     ),
     dividerTheme: DividerThemeData(color: surfaces.hairline),
+    // The iOS/macOS control language, set once for every screen: accent-
+    // tinted switches when on, pill segmented controls, pill chips with a
+    // hairline edge.
+    switchTheme: SwitchThemeData(
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? surfaces.accent
+            : surfaces.hairline,
+      ),
+      trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      thumbColor: WidgetStateProperty.all(surfaces.card),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        selectedBackgroundColor: plannerWash(surfaces.accent, alpha: 0.18),
+        selectedForegroundColor: surfaces.accent,
+        side: BorderSide(color: surfaces.hairline),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(plannerPillRadius),
+        ),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(plannerPillRadius),
+      ),
+      side: BorderSide(color: surfaces.hairline),
+    ),
     appBarTheme: AppBarThemeData(
       backgroundColor: surfaces.canvas,
       foregroundColor: surfaces.text,

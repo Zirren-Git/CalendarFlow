@@ -11,6 +11,7 @@ import 'package:flow/pages/tasks/page.dart';
 import 'package:flow/widgets/event_card.dart';
 import 'package:flow/widgets/navigation.dart';
 import 'package:flow/src/generated/i18n/app_localizations.dart';
+import 'package:flow/ui/planner/theme/planner_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -624,10 +625,10 @@ class _TasksSection extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Material(
               color: theme.colorScheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(plannerCardRadius),
               child: ListTile(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(plannerCardRadius),
                   side: BorderSide(color: theme.colorScheme.outlineVariant),
                 ),
                 onTap: () => onOpenTask(task),

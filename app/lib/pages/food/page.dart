@@ -82,13 +82,16 @@ class _FoodViewState extends State<_FoodView> {
             length: _foodCampuses.length,
             child: Column(
               children: [
-                TabBar(
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  tabs: [
-                    for (final campus in _foodCampuses)
-                      Tab(text: locationLabel(campus)),
-                  ],
+                // The campus tabs as pill buttons: the iOS/macOS segmented
+                // language, driven by the same tab controller as the views.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    plannerSpaceL,
+                    plannerSpaceM,
+                    plannerSpaceL,
+                    plannerSpaceS,
+                  ),
+                  child: _CampusPillTabs(count: _foodCampuses.length),
                 ),
                 Expanded(
                   child: TabBarView(
@@ -472,6 +475,63 @@ class _FoodMessage extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The campus tabs as one row of pills, bound to the ambient
+/// [DefaultTabController]. Selected pill: accent wash and accent text;
+/// unselected: card background and hairline edge.
+class _CampusPillTabs extends StatelessWidget {
+  final int count;
+
+  const _CampusPillTabs({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = DefaultTabController.of(context);
+    final colors = plannerColorsOf(context);
+    final theme = Theme.of(context);
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => Row(
+        children: [
+          for (var i = 0; i < count; i++) ...[
+            if (i > 0) const SizedBox(width: plannerSpaceS),
+            GestureDetector(
+              onTap: () => controller.animateTo(i),
+              child: AnimatedContainer(
+                duration: plannerPressDuration,
+                curve: plannerSpring,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: controller.index == i
+                      ? plannerWash(colors.accent, alpha: 0.18)
+                      : colors.card,
+                  borderRadius: BorderRadius.circular(plannerPillRadius),
+                  border: Border.all(
+                    color: controller.index == i
+                        ? colors.accent
+                        : colors.hairline,
+                  ),
+                ),
+                child: Text(
+                  locationLabel(_foodCampuses[i]),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: controller.index == i
+                        ? colors.accent
+                        : colors.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
