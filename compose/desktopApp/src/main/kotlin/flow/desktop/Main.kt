@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import flow.desktop.calendar.CalendarScreen
+import flow.desktop.notes.NotesHolder
+import flow.desktop.notes.NotesScreen
 import flow.desktop.settings.SettingsScreen
 import flow.desktop.dashboard.AppDataHolder
 import flow.desktop.dashboard.DashboardScreen
@@ -47,7 +49,10 @@ fun main() = application {
         // One tasks store for the whole app; default file under the temp
         // dir until the app shell phase provides a real data directory.
         val tasksHolder = remember { TasksHolder() }
-        FlowApp(holder, dataHolder, tasksHolder)
+        // One notes store for the whole app; default file under the temp
+        // dir until the app shell phase provides a real data directory.
+        val notesHolder = remember { NotesHolder() }
+        FlowApp(holder, dataHolder, tasksHolder, notesHolder)
     }
 }
 
@@ -55,6 +60,7 @@ private enum class Destination(val label: String) {
     Settings("Settings"),
     Dashboard("Dashboard"),
     Calendar("Calendar"),
+    Notes("Notes"),
     Tasks("Tasks"),
 }
 
@@ -64,6 +70,7 @@ private fun FlowApp(
     holder: SettingsStoreHolder,
     dataHolder: AppDataHolder,
     tasksHolder: TasksHolder,
+    notesHolder: NotesHolder,
 ) {
     val settings = holder.settings
     // Recomputed whenever the stored settings change, so tapping a design
@@ -97,6 +104,12 @@ private fun FlowApp(
                         icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
                         label = { Text(Destination.Calendar.label) },
                     )
+                    NavigationRailItem(
+                        selected = destination == Destination.Notes,
+                        onClick = { destination = Destination.Notes },
+                        icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                        label = { Text(Destination.Notes.label) },
+                    )
                     // Icons.Default.List lives in material-icons-extended,
                     // which the app does not depend on; DateRange stands in
                     // (same fallback the Dashboard entry uses).
@@ -118,6 +131,7 @@ private fun FlowApp(
                         Destination.Settings -> SettingsScreen(holder)
                         Destination.Dashboard -> DashboardScreen(dataHolder, design)
                         Destination.Calendar -> CalendarScreen(dataHolder, design, settings.startOfWeek)
+                        Destination.Notes -> NotesScreen(notesHolder, design)
                         // The screen reads holder.tasks and the design
                         // palette in composition, so state and design
                         // changes re-render it automatically.
