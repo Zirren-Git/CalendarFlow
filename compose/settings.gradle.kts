@@ -1,4 +1,4 @@
-pluginManagement {
+﻿pluginManagement {
     repositories {
         google()
         mavenCentral()
@@ -15,5 +15,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "flow-compose"
 include(":core")
+include(":data")
 include(":rustBridge")
 include(":desktopApp")
