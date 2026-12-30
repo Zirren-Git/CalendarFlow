@@ -1,5 +1,7 @@
-package flow.data
+﻿package flow.data
 
+import org.json.JSONObject
+import org.json.JSONString
 import java.sql.Connection
 import java.sql.DriverManager
 
@@ -41,8 +43,8 @@ data class QueuedRequest(
  * and the request itself serialised as JSON text (`data`).
  *
  * Queue semantics match the Dart service: rows come back in insertion order
- * (`created ASC`), there is no dedupe — the same request may be queued
- * twice, because the Dart app queues it again every failed send attempt —
+ * (`created ASC`), there is no dedupe â€” the same request may be queued
+ * twice, because the Dart app queues it again every failed send attempt â€”
  * and removal by row id returns whether a row was actually deleted. The
  * delete-after-success loop itself lives in the sync layer that uses this
  * queue, exactly as `RemoteService.synchronize` does on the Dart side.
@@ -145,150 +147,74 @@ class RequestQueueStore(filePath: String) : AutoCloseable {
 }
 
 /**
- * Minimal JSON (de)serialisation for [APIRequest], replacing the Dart
- * `dart_mappable` generated mapper. The stored shape is the flat object the
- * Dart mapper writes: id, method, authority, path, headers and body, in that
- * order. Only what this module writes is read back, so [decodeRequest] is a
- * small hand-written parser for exactly that shape rather than a general
- * JSON library — worth knowing if the stored format ever changes.
+ * Serialises [request] to the flat JSON object the Dart `dart_mappable`
+ * generated mapper (`app/lib/models/request.mapper.dart`) writes: id,
+ * method, authority, path, headers and body, in that order, with no
+ * whitespace â€” the shape `jsonEncode` produces.
+ *
+ * The values are held in a real `org.json` [JSONObject] (headers as a nested
+ * object), but the final string is assembled by hand in the Dart key order:
+ * `JSONObject` keeps its keys in a `HashMap`, so `JSONObject.toString()`
+ * emits them in an arbitrary, unspecified order. Note the escaping comes
+ * from org.json ([JSONObject.quote]); it matches Dart for the characters
+ * that matter here (quotes, backslashes, control characters).
  */
-internal fun encodeRequest(request: APIRequest): String = buildString {
-    append('{')
-    append("\"id\":").append(request.id)
-    append(",\"method\":").append(encodeString(request.method))
-    append(",\"authority\":").append(encodeString(request.authority))
-    append(",\"path\":").append(encodeString(request.path))
-    append(",\"headers\":{")
-    request.headers.entries.forEachIndexed { index, (key, value) ->
-        if (index > 0) append(',')
-        append(encodeString(key)).append(':').append(encodeString(value))
+internal fun encodeRequest(request: APIRequest): String {
+    val headers = JSONObject()
+    for ((key, value) in request.headers) {
+        headers.put(key, value)
     }
-    append("},\"body\":").append(encodeString(request.body))
-    append('}')
-}
-
-internal fun decodeRequest(json: String): APIRequest {
-    val objectValue = MiniJson(json).parseObject()
-    val headers = linkedMapOf<String, String>()
-    for ((key, value) in objectValue["headers"] as Map<*, *>) {
-        headers[key as String] = value as String
+    val json = JSONObject()
+        .put("id", request.id)
+        .put("method", request.method)
+        .put("authority", request.authority)
+        .put("path", request.path)
+        .put("headers", headers)
+        .put("body", request.body)
+    return buildString {
+        append("{\"id\":").append(json.getInt("id"))
+        append(",\"method\":").append(JSONObject.quote(json.getString("method")))
+        append(",\"authority\":").append(JSONObject.quote(json.getString("authority")))
+        append(",\"path\":").append(JSONObject.quote(json.getString("path")))
+        append(",\"headers\":").append(headersToString(json.getJSONObject("headers"), request.headers))
+        append(",\"body\":").append(JSONObject.quote(json.getString("body")))
+        append('}')
     }
-    return APIRequest(
-        id = (objectValue["id"] as Number).toInt(),
-        method = objectValue["method"] as String,
-        authority = objectValue["authority"] as String,
-        path = objectValue["path"] as String,
-        headers = headers,
-        body = objectValue["body"] as String,
-    )
-}
-
-private fun encodeString(value: String): String = buildString {
-    append('"')
-    for (character in value) {
-        when (character) {
-            '"' -> append("\\\"")
-            '\\' -> append("\\\\")
-            '\n' -> append("\\n")
-            '\r' -> append("\\r")
-            '\t' -> append("\\t")
-            else -> if (character < ' ') {
-                append("\\u%04x".format(character.code))
-            } else {
-                append(character)
-            }
-        }
-    }
-    append('"')
 }
 
 /**
- * A tiny recursive-descent JSON parser covering the subset the queue stores:
- * objects, strings, integers and (for the header map) nested objects. It is
- * deliberately minimal; only data written by [encodeRequest] is parsed.
+ * Renders the headers object in the insertion order of [order] (the caller's
+ * map), because `JSONObject` iteration order is undefined and Dart's
+ * `jsonEncode` preserves map order. Values are read back from [headers] so
+ * the object remains the single source of truth.
  */
-private class MiniJson(private val text: String) {
-    private var index = 0
-
-    fun parseObject(): Map<String, Any?> {
-        expect('{')
-        val result = linkedMapOf<String, Any?>()
-        skipWhitespace()
-        if (text[index] == '}') {
-            index++
-            return result
-        }
-        while (true) {
-            skipWhitespace()
-            val key = parseString()
-            expect(':')
-            result[key] = parseValue()
-            skipWhitespace()
-            when (text[index]) {
-                ',' -> index++
-                '}' -> {
-                    index++
-                    return result
-                }
-                else -> error("Bad JSON at $index")
-            }
-        }
+private fun headersToString(headers: JSONObject, order: Map<String, String>): String = buildString {
+    append('{')
+    order.keys.forEachIndexed { index, key ->
+        if (index > 0) append(',')
+        append(JSONObject.quote(key)).append(':').append(JSONObject.quote(headers.getString(key)))
     }
+    append('}')
+}
 
-    private fun parseValue(): Any? {
-        skipWhitespace()
-        val character = text[index]
-        return when {
-            character == '"' -> parseString()
-            character == '{' -> parseObject()
-            character == '-' || character.isDigit() -> parseNumber()
-            else -> error("Bad JSON value at $index")
-        }
+/**
+ * Parses a stored `data` value back into an [APIRequest]. Header keys come
+ * back in whatever order `JSONObject` yields them; the queue only ever
+ * compares or re-sends headers, never their order, so this is safe.
+ */
+internal fun decodeRequest(json: String): APIRequest {
+    val objectValue = JSONObject(json)
+    val headerValues = objectValue.getJSONObject("headers")
+    val headers = linkedMapOf<String, String>()
+    for (key in headerValues.keys()) {
+        headers[key] = headerValues.getString(key)
     }
-
-    private fun parseNumber(): Long {
-        val start = index
-        if (text[index] == '-') index++
-        while (index < text.length && text[index].isDigit()) index++
-        return text.substring(start, index).toLong()
-    }
-
-    private fun parseString(): String {
-        expect('"')
-        val builder = StringBuilder()
-        while (true) {
-            val character = text[index++]
-            when (character) {
-                '"' -> return builder.toString()
-                '\\' -> when (val escaped = text[index++]) {
-                    '"' -> builder.append('"')
-                    '\\' -> builder.append('\\')
-                    '/' -> builder.append('/')
-                    'n' -> builder.append('\n')
-                    'r' -> builder.append('\r')
-                    't' -> builder.append('\t')
-                    'b' -> builder.append('\u0008')
-                    'f' -> builder.append('\u000c')
-                    'u' -> {
-                        builder.append(text.substring(index, index + 4).toInt(16).toChar())
-                        index += 4
-                    }
-                    else -> error("Bad escape at ${index - 1}")
-                }
-                else -> builder.append(character)
-            }
-        }
-    }
-
-    private fun expect(character: Char) {
-        skipWhitespace()
-        if (index >= text.length || text[index] != character) {
-            error("Expected $character at $index")
-        }
-        index++
-    }
-
-    private fun skipWhitespace() {
-        while (index < text.length && text[index].isWhitespace()) index++
-    }
+    return APIRequest(
+        id = objectValue.getInt("id"),
+        method = objectValue.getString("method"),
+        authority = objectValue.getString("authority"),
+        path = objectValue.getString("path"),
+        headers = headers,
+        body = objectValue.getString("body"),
+    )
 }

@@ -99,4 +99,32 @@ class SyncQueueTest {
             assertEquals(2, store.getRequests().size)
         }
     }
+    @Test
+    fun storedDataMatchesDartJsonEncodeShape() {
+        // The exact string Dart's jsonEncode (via the dart_mappable
+        // generated mapper) would write for the default `request()`:
+        // keys in declaration order, no whitespace, headers nested.
+        val expected =
+            """{"id":-1,"method":"PUT","authority":"https://example.com",""" +
+                """"path":"/calendars/home","headers":{"Authorization":"Basic abc"},""" +
+                """"body":"body"}"""
+        val dbPath = java.nio.file.Files.createTempDirectory("flow-queue")
+            .resolve("requests.db").toAbsolutePath().toString()
+        RequestQueueStore(dbPath).use { store ->
+            store.addRequest(request())
+        }
+        // No public accessor exposes the raw `data` column, so read it
+        // straight from SQLite.
+        java.sql.DriverManager.getConnection("jdbc:sqlite:$dbPath").use { connection ->
+            val statement = connection.createStatement()
+            val rows = statement.executeQuery("SELECT data FROM request")
+            try {
+                assertTrue(rows.next())
+                assertEquals(expected, rows.getString("data"))
+            } finally {
+                rows.close()
+                statement.close()
+            }
+        }
+    }
 }
