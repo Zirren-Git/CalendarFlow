@@ -1,4 +1,4 @@
-﻿package flow.desktop
+package flow.desktop
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import flow.desktop.calendar.CalendarScreen
 import flow.desktop.settings.SettingsScreen
 import flow.desktop.dashboard.AppDataHolder
 import flow.desktop.dashboard.DashboardScreen
@@ -53,6 +54,7 @@ fun main() = application {
 private enum class Destination(val label: String) {
     Settings("Settings"),
     Dashboard("Dashboard"),
+    Calendar("Calendar"),
     Tasks("Tasks"),
 }
 
@@ -83,13 +85,17 @@ private fun FlowApp(
                         icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                         label = { Text(Destination.Settings.label) },
                     )
-                    // Dashboard itself lives in material-icons-extended, which
-                    // the app does not depend on; DateRange stands in for now.
                     NavigationRailItem(
                         selected = destination == Destination.Dashboard,
                         onClick = { destination = Destination.Dashboard },
                         icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
                         label = { Text(Destination.Dashboard.label) },
+                    )
+                    NavigationRailItem(
+                        selected = destination == Destination.Calendar,
+                        onClick = { destination = Destination.Calendar },
+                        icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                        label = { Text(Destination.Calendar.label) },
                     )
                     // Icons.Default.List lives in material-icons-extended,
                     // which the app does not depend on; DateRange stands in
@@ -111,6 +117,7 @@ private fun FlowApp(
                     when (destination) {
                         Destination.Settings -> SettingsScreen(holder)
                         Destination.Dashboard -> DashboardScreen(dataHolder, design)
+                        Destination.Calendar -> CalendarScreen(dataHolder, design, settings.startOfWeek)
                         // The screen reads holder.tasks and the design
                         // palette in composition, so state and design
                         // changes re-render it automatically.
