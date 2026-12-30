@@ -28,6 +28,8 @@ import flow.desktop.settings.SettingsScreen
 import flow.desktop.dashboard.AppDataHolder
 import flow.desktop.dashboard.DashboardScreen
 import flow.desktop.settings.SettingsStoreHolder
+import flow.desktop.tasks.TasksHolder
+import flow.desktop.tasks.TasksScreen
 import flow.desktop.theme.PlannerSpacing
 import flow.desktop.theme.designToMaterial
 import flow.desktop.theme.hairlineOn
@@ -41,18 +43,26 @@ fun main() = application {
         // dir until the app shell phase gives us a real data directory.
         val holder = remember { SettingsStoreHolder() }
         val dataHolder = remember { AppDataHolder() }
-        FlowApp(holder, dataHolder)
+        // One tasks store for the whole app; default file under the temp
+        // dir until the app shell phase provides a real data directory.
+        val tasksHolder = remember { TasksHolder() }
+        FlowApp(holder, dataHolder, tasksHolder)
     }
 }
 
 private enum class Destination(val label: String) {
     Settings("Settings"),
     Dashboard("Dashboard"),
+    Tasks("Tasks"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FlowApp(holder: SettingsStoreHolder, dataHolder: AppDataHolder) {
+private fun FlowApp(
+    holder: SettingsStoreHolder,
+    dataHolder: AppDataHolder,
+    tasksHolder: TasksHolder,
+) {
     val settings = holder.settings
     // Recomputed whenever the stored settings change, so tapping a design
     // preview card re-themes the window without a restart.
@@ -81,6 +91,15 @@ private fun FlowApp(holder: SettingsStoreHolder, dataHolder: AppDataHolder) {
                         icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
                         label = { Text(Destination.Dashboard.label) },
                     )
+                    // Icons.Default.List lives in material-icons-extended,
+                    // which the app does not depend on; DateRange stands in
+                    // (same fallback the Dashboard entry uses).
+                    NavigationRailItem(
+                        selected = destination == Destination.Tasks,
+                        onClick = { destination = Destination.Tasks },
+                        icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                        label = { Text(Destination.Tasks.label) },
+                    )
                 }
                 // Hairline between rail and content, per the design system.
                 VerticalDivider(color = hairlineOn(scheme.background))
@@ -92,6 +111,10 @@ private fun FlowApp(holder: SettingsStoreHolder, dataHolder: AppDataHolder) {
                     when (destination) {
                         Destination.Settings -> SettingsScreen(holder)
                         Destination.Dashboard -> DashboardScreen(dataHolder, design)
+                        // The screen reads holder.tasks and the design
+                        // palette in composition, so state and design
+                        // changes re-render it automatically.
+                        Destination.Tasks -> TasksScreen(tasksHolder, design)
                     }
                 }
             }
