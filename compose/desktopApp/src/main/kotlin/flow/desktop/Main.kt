@@ -1,49 +1,106 @@
 package flow.desktop
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import flow.core.Designs
-import uniffi.flow_core.helloWorld
+import flow.desktop.settings.SettingsScreen
+import flow.desktop.settings.SettingsStoreHolder
+import flow.desktop.theme.PlannerSpacing
+import flow.desktop.theme.designToMaterial
+import flow.desktop.theme.hairlineOn
+import flow.desktop.theme.resolveDesign
 
-/// The Phase 3 skeleton: one window, one design's colours, one Rust call.
-/// Every later phase replaces pieces of this with real screens.
+/// Phase 4: the window shell. The design picked in Settings drives the whole
+/// window live, because the settings state is read inside composition here.
 fun main() = application {
     Window(onCloseRequest = ::exitApplication, title = "Flow") {
-        val design = remember { Designs.forId(Designs.defaultId) }
-        val rust = remember { runCatching { helloWorld() } }
-        MaterialTheme {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = Color(design.canvas),
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+        // One store for the whole app; the default file lives under the temp
+        // dir until the app shell phase gives us a real data directory.
+        val holder = remember { SettingsStoreHolder() }
+        FlowApp(holder)
+    }
+}
+
+private enum class Destination(val label: String) {
+    Settings("Settings"),
+    Placeholder("Placeholder"),
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FlowApp(holder: SettingsStoreHolder) {
+    val settings = holder.settings
+    // Recomputed whenever the stored settings change, so tapping a design
+    // preview card re-themes the window without a restart.
+    val design = resolveDesign(settings)
+    val scheme = designToMaterial(design)
+    var destination by remember { mutableStateOf(Destination.Settings) }
+
+    MaterialTheme(colorScheme = scheme) {
+        Surface(modifier = Modifier.fillMaxSize(), color = scheme.background) {
+            Row(Modifier.fillMaxSize()) {
+                NavigationRail(
+                    containerColor = scheme.surface,
+                    contentColor = scheme.onSurface,
                 ) {
-                    Text(
-                        "Flow ${design.id} · ${design.brightness}",
-                        color = Color(design.primary),
-                        style = MaterialTheme.typography.headlineMedium,
+                    NavigationRailItem(
+                        selected = destination == Destination.Settings,
+                        onClick = { destination = Destination.Settings },
+                        icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                        label = { Text(Destination.Settings.label) },
                     )
-                    Text(
-                        rust.getOrDefault("Rust core did not load"),
-                        color = Color(design.card).let {
-                            if (design.brightness == flow.core.Brightness.Dark)
-                                Color(0xFFF1F5F9UL) else Color(0xFF0F172AUL)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
+                    // Dashboard itself lives in material-icons-extended, which
+                    // the app does not depend on; DateRange stands in for now.
+                    NavigationRailItem(
+                        selected = destination == Destination.Placeholder,
+                        onClick = { destination = Destination.Placeholder },
+                        icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                        label = { Text(Destination.Placeholder.label) },
                     )
+                }
+                // Hairline between rail and content, per the design system.
+                VerticalDivider(color = hairlineOn(scheme.background))
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxSize(),
+                ) {
+                    when (destination) {
+                        Destination.Settings -> SettingsScreen(holder)
+                        Destination.Placeholder -> Box(
+                            Modifier
+                                .fillMaxSize()
+                                .padding(PlannerSpacing.XL),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                "Dashboard comes in Phase 5",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
         }

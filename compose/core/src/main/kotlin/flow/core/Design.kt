@@ -1,4 +1,4 @@
-package flow.core
+﻿package flow.core
 
 /// The one brightness a design paints in. Ported from the Flutter palette
 /// model: a design is the appearance control, so there is no user-facing
@@ -60,24 +60,24 @@ object Designs {
             id = "amoled",
             primary = 0xFF3A82FFUL,
             secondary = 0xFF22C55EUL,
-            canvas = 0xFFFFFFFFUL,
-            card = 0xFFF6F7F9UL,
+            canvas = 0xFF000000UL,
+            card = 0xFF101010UL,
             brightness = Brightness.Dark,
         ),
         DesignPalette(
             id = "graphite",
             primary = 0xFF6E7B8BUL,
             secondary = 0xFF8FA3B8UL,
-            canvas = 0xFFF1F2F4UL,
-            card = 0xFFFFFFFFUL,
+            canvas = 0xFF1A1D21UL,
+            card = 0xFF24282EUL,
             brightness = Brightness.Dark,
         ),
         DesignPalette(
             id = "midnight",
             primary = 0xFF5C7CFAUL,
             secondary = 0xFF38BDF8UL,
-            canvas = 0xFFF1F4FBUL,
-            card = 0xFFFFFFFFUL,
+            canvas = 0xFF101528UL,
+            card = 0xFF1A2138UL,
             brightness = Brightness.Dark,
         ),
     )
