@@ -84,7 +84,7 @@ class EventRecordRepository(private val db: FlowDatabase) {
     )
 }
 
-private fun PreparedStatement.setBytesOrNull(index: Int, value: ByteArray?) {
+internal fun PreparedStatement.setBytesOrNull(index: Int, value: ByteArray?) {
     if (value == null) setNull(index, Types.BLOB) else setBytes(index, value)
 }
 

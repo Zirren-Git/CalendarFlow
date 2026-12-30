@@ -85,3 +85,79 @@ data class ProvenanceRecord(
         other is ProvenanceRecord && itemId.contentEquals(other.itemId)
     override fun hashCode(): Int = itemId.contentHashCode()
 }
+
+/** One note; `notebookId` and `parentId` are optional blob links. */
+data class NoteRecord(
+    val id: ByteArray,
+    val name: String = "",
+    val description: String? = null,
+    val status: String? = null,
+    val priority: Int = 0,
+    val notebookId: ByteArray? = null,
+    val parentId: ByteArray? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is NoteRecord && id.contentEquals(other.id)
+    override fun hashCode(): Int = id.contentHashCode()
+}
+
+/** One notebook, the folder notes live in. */
+data class NotebookRecord(
+    val id: ByteArray,
+    val name: String = "",
+    val description: String? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is NotebookRecord && id.contentEquals(other.id)
+    override fun hashCode(): Int = id.contentHashCode()
+}
+
+/** One label; `color` is the stored integer, as in Dart. */
+data class LabelRecord(
+    val id: ByteArray,
+    val name: String = "",
+    val description: String? = null,
+    val color: Int = 0,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is LabelRecord && id.contentEquals(other.id)
+    override fun hashCode(): Int = id.contentHashCode()
+}
+
+/** One resource, the room or tool records link to. */
+data class ResourceRecord(
+    val id: ByteArray,
+    val name: String = "",
+    val description: String? = null,
+    val address: String? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is ResourceRecord && id.contentEquals(other.id)
+    override fun hashCode(): Int = id.contentHashCode()
+}
+
+/** One user; `image` is the stored blob, null when unset. */
+data class UserRecord(
+    val id: ByteArray,
+    val name: String = "",
+    val email: String = "",
+    val description: String? = null,
+    val phone: String = "",
+    val image: ByteArray? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is UserRecord && id.contentEquals(other.id)
+    override fun hashCode(): Int = id.contentHashCode()
+}
+
+/** One group; `parentId` builds the group tree. */
+data class GroupRecord(
+    val id: ByteArray,
+    val name: String = "",
+    val description: String? = null,
+    val parentId: ByteArray? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is GroupRecord && id.contentEquals(other.id)
+    override fun hashCode(): Int = id.contentHashCode()
+}
