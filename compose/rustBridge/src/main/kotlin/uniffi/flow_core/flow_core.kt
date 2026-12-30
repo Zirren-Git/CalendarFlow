@@ -721,6 +721,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // For large crates we prevent `MethodTooLargeException` (see #2340)
 // N.B. the name of the extension is very misleading, since it is 
 // rather `InterfaceTooLargeException`, caused by too many methods 
@@ -739,6 +741,8 @@ internal interface IntegrityCheckingUniffiLib : Library {
     fun uniffi_flow_core_checksum_func_calendar_query_body(
 ): Short
 fun uniffi_flow_core_checksum_func_hello_world(
+): Short
+fun uniffi_flow_core_checksum_func_parse_ical(
 ): Short
 fun uniffi_flow_core_checksum_func_parse_quick_input(
 ): Short
@@ -794,6 +798,8 @@ internal interface UniffiLib : Library {
     fun uniffi_flow_core_fn_func_calendar_query_body(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_flow_core_fn_func_hello_world(uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_flow_core_fn_func_parse_ical(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_flow_core_fn_func_parse_quick_input(`input`: RustBuffer.ByValue,`nowEpochMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -933,6 +939,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_flow_core_checksum_func_hello_world() != 24739.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_flow_core_checksum_func_parse_ical() != 20014.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_flow_core_checksum_func_parse_quick_input() != 46613.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1024,6 +1033,29 @@ object NoPointer
 /**
  * @suppress
  */
+public object FfiConverterUByte: FfiConverter<UByte, Byte> {
+    override fun lift(value: Byte): UByte {
+        return value.toUByte()
+    }
+
+    override fun read(buf: ByteBuffer): UByte {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: UByte): Byte {
+        return value.toByte()
+    }
+
+    override fun allocationSize(value: UByte) = 1UL
+
+    override fun write(value: UByte, buf: ByteBuffer) {
+        buf.put(value.toByte())
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterLong: FfiConverter<Long, Long> {
     override fun lift(value: Long): Long {
         return value
@@ -1041,6 +1073,29 @@ public object FfiConverterLong: FfiConverter<Long, Long> {
 
     override fun write(value: Long, buf: ByteBuffer) {
         buf.putLong(value)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterBoolean: FfiConverter<Boolean, Byte> {
+    override fun lift(value: Byte): Boolean {
+        return value.toInt() != 0
+    }
+
+    override fun read(buf: ByteBuffer): Boolean {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: Boolean): Byte {
+        return if (value) 1.toByte() else 0.toByte()
+    }
+
+    override fun allocationSize(value: Boolean) = 1UL
+
+    override fun write(value: Boolean, buf: ByteBuffer) {
+        buf.put(lower(value))
     }
 }
 
@@ -1098,6 +1153,260 @@ public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
         val byteBuf = toUtf8(value)
         buf.putInt(byteBuf.limit())
         buf.put(byteBuf)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
+    override fun read(buf: ByteBuffer): ByteArray {
+        val len = buf.getInt()
+        val byteArr = ByteArray(len)
+        buf.get(byteArr)
+        return byteArr
+    }
+    override fun allocationSize(value: ByteArray): ULong {
+        return 4UL + value.size.toULong()
+    }
+    override fun write(value: ByteArray, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        buf.put(value)
+    }
+}
+
+
+
+/**
+ * A whole VCALENDAR payload.
+ */
+data class IcalDocument (
+    var `name`: kotlin.String?, 
+    var `items`: List<IcalEvent>, 
+    var `notes`: List<IcalTodo>
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeIcalDocument: FfiConverterRustBuffer<IcalDocument> {
+    override fun read(buf: ByteBuffer): IcalDocument {
+        return IcalDocument(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeIcalEvent.read(buf),
+            FfiConverterSequenceTypeIcalTodo.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: IcalDocument) = (
+            FfiConverterOptionalString.allocationSize(value.`name`) +
+            FfiConverterSequenceTypeIcalEvent.allocationSize(value.`items`) +
+            FfiConverterSequenceTypeIcalTodo.allocationSize(value.`notes`)
+    )
+
+    override fun write(value: IcalDocument, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`name`, buf)
+            FfiConverterSequenceTypeIcalEvent.write(value.`items`, buf)
+            FfiConverterSequenceTypeIcalTodo.write(value.`notes`, buf)
+    }
+}
+
+
+
+/**
+ * One VEVENT. `status` is the core's lower-case string:
+ * `confirmed` | `tentative` | `cancelled`.
+ */
+data class IcalEvent (
+    var `name`: kotlin.String, 
+    var `description`: kotlin.String, 
+    var `location`: kotlin.String, 
+    var `start`: IcalMoment?, 
+    var `end`: IcalMoment?, 
+    var `status`: kotlin.String, 
+    var `rrule`: IcalRrule?, 
+    /**
+     * EXDATE moments as epoch seconds (like the Dart `secondsSinceEpoch`).
+     */
+    var `exdates`: List<kotlin.Long>
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeIcalEvent: FfiConverterRustBuffer<IcalEvent> {
+    override fun read(buf: ByteBuffer): IcalEvent {
+        return IcalEvent(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalTypeIcalMoment.read(buf),
+            FfiConverterOptionalTypeIcalMoment.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalTypeIcalRrule.read(buf),
+            FfiConverterSequenceLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: IcalEvent) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`description`) +
+            FfiConverterString.allocationSize(value.`location`) +
+            FfiConverterOptionalTypeIcalMoment.allocationSize(value.`start`) +
+            FfiConverterOptionalTypeIcalMoment.allocationSize(value.`end`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalTypeIcalRrule.allocationSize(value.`rrule`) +
+            FfiConverterSequenceLong.allocationSize(value.`exdates`)
+    )
+
+    override fun write(value: IcalEvent, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`description`, buf)
+            FfiConverterString.write(value.`location`, buf)
+            FfiConverterOptionalTypeIcalMoment.write(value.`start`, buf)
+            FfiConverterOptionalTypeIcalMoment.write(value.`end`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalTypeIcalRrule.write(value.`rrule`, buf)
+            FfiConverterSequenceLong.write(value.`exdates`, buf)
+    }
+}
+
+
+
+/**
+ * A parsed iCal moment: epoch milliseconds plus whether it was UTC (`Z`).
+ * Mirrors `ical::IcalDateTime` (the flattened form the Dart layer expects).
+ */
+data class IcalMoment (
+    var `epochMs`: kotlin.Long, 
+    var `isUtc`: kotlin.Boolean
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeIcalMoment: FfiConverterRustBuffer<IcalMoment> {
+    override fun read(buf: ByteBuffer): IcalMoment {
+        return IcalMoment(
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: IcalMoment) = (
+            FfiConverterLong.allocationSize(value.`epochMs`) +
+            FfiConverterBoolean.allocationSize(value.`isUtc`)
+    )
+
+    override fun write(value: IcalMoment, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`epochMs`, buf)
+            FfiConverterBoolean.write(value.`isUtc`, buf)
+    }
+}
+
+
+
+/**
+ * A parsed RRULE line. `freq`: 0 daily, 1 weekly, 2 monthly, 3 yearly
+ * (kept as the core's raw numeric code). `by_week_days` uses Dart weekday
+ * numbers (1 = Monday .. 7 = Sunday).
+ */
+data class IcalRrule (
+    var `freq`: kotlin.UByte, 
+    var `interval`: kotlin.Long, 
+    var `count`: kotlin.Long, 
+    var `until`: IcalMoment?, 
+    var `byWeekDays`: kotlin.ByteArray, 
+    var `byMonthDays`: kotlin.ByteArray
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeIcalRrule: FfiConverterRustBuffer<IcalRrule> {
+    override fun read(buf: ByteBuffer): IcalRrule {
+        return IcalRrule(
+            FfiConverterUByte.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalTypeIcalMoment.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: IcalRrule) = (
+            FfiConverterUByte.allocationSize(value.`freq`) +
+            FfiConverterLong.allocationSize(value.`interval`) +
+            FfiConverterLong.allocationSize(value.`count`) +
+            FfiConverterOptionalTypeIcalMoment.allocationSize(value.`until`) +
+            FfiConverterByteArray.allocationSize(value.`byWeekDays`) +
+            FfiConverterByteArray.allocationSize(value.`byMonthDays`)
+    )
+
+    override fun write(value: IcalRrule, buf: ByteBuffer) {
+            FfiConverterUByte.write(value.`freq`, buf)
+            FfiConverterLong.write(value.`interval`, buf)
+            FfiConverterLong.write(value.`count`, buf)
+            FfiConverterOptionalTypeIcalMoment.write(value.`until`, buf)
+            FfiConverterByteArray.write(value.`byWeekDays`, buf)
+            FfiConverterByteArray.write(value.`byMonthDays`, buf)
+    }
+}
+
+
+
+/**
+ * One VTODO. `status` is the core's lower-case string:
+ * `todo` | `in_progress` | `done`.
+ */
+data class IcalTodo (
+    var `name`: kotlin.String, 
+    var `description`: kotlin.String, 
+    var `status`: kotlin.String, 
+    var `priority`: kotlin.Long
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeIcalTodo: FfiConverterRustBuffer<IcalTodo> {
+    override fun read(buf: ByteBuffer): IcalTodo {
+        return IcalTodo(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: IcalTodo) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`description`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterLong.allocationSize(value.`priority`)
+    )
+
+    override fun write(value: IcalTodo, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`description`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterLong.write(value.`priority`, buf)
     }
 }
 
@@ -1253,6 +1562,102 @@ public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
+    override fun read(buf: ByteBuffer): kotlin.String? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterString.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.String?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterString.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.String?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeIcalMoment: FfiConverterRustBuffer<IcalMoment?> {
+    override fun read(buf: ByteBuffer): IcalMoment? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeIcalMoment.read(buf)
+    }
+
+    override fun allocationSize(value: IcalMoment?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeIcalMoment.allocationSize(value)
+        }
+    }
+
+    override fun write(value: IcalMoment?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeIcalMoment.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeIcalRrule: FfiConverterRustBuffer<IcalRrule?> {
+    override fun read(buf: ByteBuffer): IcalRrule? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeIcalRrule.read(buf)
+    }
+
+    override fun allocationSize(value: IcalRrule?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeIcalRrule.allocationSize(value)
+        }
+    }
+
+    override fun write(value: IcalRrule?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeIcalRrule.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeQuickCategory: FfiConverterRustBuffer<QuickCategory?> {
     override fun read(buf: ByteBuffer): QuickCategory? {
         if (buf.get().toInt() == 0) {
@@ -1275,6 +1680,90 @@ public object FfiConverterOptionalTypeQuickCategory: FfiConverterRustBuffer<Quic
         } else {
             buf.put(1)
             FfiConverterTypeQuickCategory.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceLong: FfiConverterRustBuffer<List<kotlin.Long>> {
+    override fun read(buf: ByteBuffer): List<kotlin.Long> {
+        val len = buf.getInt()
+        return List<kotlin.Long>(len) {
+            FfiConverterLong.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.Long>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterLong.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.Long>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterLong.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeIcalEvent: FfiConverterRustBuffer<List<IcalEvent>> {
+    override fun read(buf: ByteBuffer): List<IcalEvent> {
+        val len = buf.getInt()
+        return List<IcalEvent>(len) {
+            FfiConverterTypeIcalEvent.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<IcalEvent>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeIcalEvent.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<IcalEvent>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeIcalEvent.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeIcalTodo: FfiConverterRustBuffer<List<IcalTodo>> {
+    override fun read(buf: ByteBuffer): List<IcalTodo> {
+        val len = buf.getInt()
+        return List<IcalTodo>(len) {
+            FfiConverterTypeIcalTodo.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<IcalTodo>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeIcalTodo.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<IcalTodo>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeIcalTodo.write(it, buf)
         }
     }
 }
@@ -1325,6 +1814,19 @@ public object FfiConverterSequenceTypeReportEntry: FfiConverterRustBuffer<List<R
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_flow_core_fn_func_hello_world(
         _status)
+}
+    )
+    }
+    
+
+        /**
+         * iCal parsing: the parser the Dart converter's logic was ported into.
+         * `text` is the raw VCALENDAR payload.
+         */ fun `parseIcal`(`text`: kotlin.String): IcalDocument {
+            return FfiConverterTypeIcalDocument.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flow_core_fn_func_parse_ical(
+        FfiConverterString.lower(`text`),_status)
 }
     )
     }
