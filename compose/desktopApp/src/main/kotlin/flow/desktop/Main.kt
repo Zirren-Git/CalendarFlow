@@ -1,4 +1,4 @@
-package flow.desktop
+﻿package flow.desktop
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import flow.desktop.settings.SettingsScreen
+import flow.desktop.dashboard.AppDataHolder
+import flow.desktop.dashboard.DashboardScreen
 import flow.desktop.settings.SettingsStoreHolder
 import flow.desktop.theme.PlannerSpacing
 import flow.desktop.theme.designToMaterial
@@ -38,18 +40,19 @@ fun main() = application {
         // One store for the whole app; the default file lives under the temp
         // dir until the app shell phase gives us a real data directory.
         val holder = remember { SettingsStoreHolder() }
-        FlowApp(holder)
+        val dataHolder = remember { AppDataHolder() }
+        FlowApp(holder, dataHolder)
     }
 }
 
 private enum class Destination(val label: String) {
     Settings("Settings"),
-    Placeholder("Placeholder"),
+    Dashboard("Dashboard"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FlowApp(holder: SettingsStoreHolder) {
+private fun FlowApp(holder: SettingsStoreHolder, dataHolder: AppDataHolder) {
     val settings = holder.settings
     // Recomputed whenever the stored settings change, so tapping a design
     // preview card re-themes the window without a restart.
@@ -73,10 +76,10 @@ private fun FlowApp(holder: SettingsStoreHolder) {
                     // Dashboard itself lives in material-icons-extended, which
                     // the app does not depend on; DateRange stands in for now.
                     NavigationRailItem(
-                        selected = destination == Destination.Placeholder,
-                        onClick = { destination = Destination.Placeholder },
+                        selected = destination == Destination.Dashboard,
+                        onClick = { destination = Destination.Dashboard },
                         icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
-                        label = { Text(Destination.Placeholder.label) },
+                        label = { Text(Destination.Dashboard.label) },
                     )
                 }
                 // Hairline between rail and content, per the design system.
@@ -88,18 +91,7 @@ private fun FlowApp(holder: SettingsStoreHolder) {
                 ) {
                     when (destination) {
                         Destination.Settings -> SettingsScreen(holder)
-                        Destination.Placeholder -> Box(
-                            Modifier
-                                .fillMaxSize()
-                                .padding(PlannerSpacing.XL),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                "Dashboard comes in Phase 5",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = scheme.onSurfaceVariant,
-                            )
-                        }
+                        Destination.Dashboard -> DashboardScreen(dataHolder, design)
                     }
                 }
             }

@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     kotlin("jvm")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.compose")
@@ -22,6 +22,7 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation(project(":core"))
+    implementation(project(":data"))
     implementation(project(":rustBridge"))
 }
 
