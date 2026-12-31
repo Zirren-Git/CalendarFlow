@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -25,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import flow.desktop.alarms.AlarmsHolder
+import flow.desktop.alarms.AlarmsScreen
 import flow.desktop.calendar.CalendarScreen
 import flow.desktop.food.FoodScreen
 import flow.desktop.notes.NotesHolder
@@ -54,7 +57,10 @@ fun main() = application {
         // One notes store for the whole app; default file under the temp
         // dir until the app shell phase provides a real data directory.
         val notesHolder = remember { NotesHolder() }
-        FlowApp(holder, dataHolder, tasksHolder, notesHolder)
+        // One alarms store for the whole app; default file under the temp
+        // dir until the app shell phase provides a real data directory.
+        val alarmsHolder = remember { AlarmsHolder() }
+        FlowApp(holder, dataHolder, tasksHolder, notesHolder, alarmsHolder)
     }
 }
 
@@ -63,6 +69,7 @@ private enum class Destination(val label: String) {
     Dashboard("Dashboard"),
     Calendar("Calendar"),
     Food("Food"),
+    Alarms("Alarms"),
     Notes("Notes"),
     Tasks("Tasks"),
 }
@@ -74,6 +81,7 @@ private fun FlowApp(
     dataHolder: AppDataHolder,
     tasksHolder: TasksHolder,
     notesHolder: NotesHolder,
+    alarmsHolder: AlarmsHolder,
 ) {
     val settings = holder.settings
     // Recomputed whenever the stored settings change, so tapping a design
@@ -117,6 +125,12 @@ private fun FlowApp(
                         label = { Text(Destination.Food.label) },
                     )
                     NavigationRailItem(
+                        selected = destination == Destination.Alarms,
+                        onClick = { destination = Destination.Alarms },
+                        icon = { Icon(Icons.Default.Notifications, contentDescription = null) },
+                        label = { Text(Destination.Alarms.label) },
+                    )
+                    NavigationRailItem(
                         selected = destination == Destination.Notes,
                         onClick = { destination = Destination.Notes },
                         icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
@@ -146,6 +160,7 @@ private fun FlowApp(
                         // The food screen reads the cached files itself and
                         // needs no holder; there is no fetching on purpose.
                         Destination.Food -> FoodScreen(design)
+                        Destination.Alarms -> AlarmsScreen(alarmsHolder, design)
                         Destination.Notes -> NotesScreen(notesHolder, design)
                         // The screen reads holder.tasks and the design
                         // palette in composition, so state and design
