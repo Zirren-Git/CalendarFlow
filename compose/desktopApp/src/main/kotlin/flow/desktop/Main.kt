@@ -1,4 +1,4 @@
-package flow.desktop
+﻿package flow.desktop
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import flow.desktop.calendar.CalendarScreen
+import flow.desktop.food.FoodScreen
 import flow.desktop.notes.NotesHolder
 import flow.desktop.notes.NotesScreen
 import flow.desktop.settings.SettingsScreen
@@ -60,6 +62,7 @@ private enum class Destination(val label: String) {
     Settings("Settings"),
     Dashboard("Dashboard"),
     Calendar("Calendar"),
+    Food("Food"),
     Notes("Notes"),
     Tasks("Tasks"),
 }
@@ -104,6 +107,15 @@ private fun FlowApp(
                         icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
                         label = { Text(Destination.Calendar.label) },
                     )
+                    // Favorite stands in for the canteen bowl icon: the app
+                    // does not depend on material-icons-extended, where the
+                    // bowl icon would live.
+                    NavigationRailItem(
+                        selected = destination == Destination.Food,
+                        onClick = { destination = Destination.Food },
+                        icon = { Icon(Icons.Default.Favorite, contentDescription = null) },
+                        label = { Text(Destination.Food.label) },
+                    )
                     NavigationRailItem(
                         selected = destination == Destination.Notes,
                         onClick = { destination = Destination.Notes },
@@ -131,6 +143,9 @@ private fun FlowApp(
                         Destination.Settings -> SettingsScreen(holder)
                         Destination.Dashboard -> DashboardScreen(dataHolder, design)
                         Destination.Calendar -> CalendarScreen(dataHolder, design, settings.startOfWeek)
+                        // The food screen reads the cached files itself and
+                        // needs no holder; there is no fetching on purpose.
+                        Destination.Food -> FoodScreen(design)
                         Destination.Notes -> NotesScreen(notesHolder, design)
                         // The screen reads holder.tasks and the design
                         // palette in composition, so state and design
