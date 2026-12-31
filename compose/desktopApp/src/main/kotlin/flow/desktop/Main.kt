@@ -32,6 +32,7 @@ import flow.desktop.calendar.CalendarScreen
 import flow.desktop.food.FoodScreen
 import flow.desktop.notes.NotesHolder
 import flow.desktop.notes.NotesScreen
+import flow.desktop.onboarding.OnboardingScreen
 import flow.desktop.settings.SettingsScreen
 import flow.desktop.dashboard.AppDataHolder
 import flow.desktop.dashboard.DashboardScreen
@@ -92,6 +93,12 @@ private fun FlowApp(
 
     MaterialTheme(colorScheme = scheme) {
         Surface(modifier = Modifier.fillMaxSize(), color = scheme.background) {
+            // First run: the onboarding wizard stands in for the whole
+            // window until onboarding is completed or skipped.
+            if (!settings.onboardingCompleted) {
+                OnboardingScreen(holder)
+                return@Surface
+            }
             Row(Modifier.fillMaxSize()) {
                 NavigationRail(
                     containerColor = scheme.surface,
