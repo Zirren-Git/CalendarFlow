@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import flow.bridge.RustLibrary
 import flow.desktop.alarms.AlarmsHolder
 import flow.desktop.alarms.AlarmsScreen
 import flow.desktop.calendar.CalendarScreen
@@ -47,6 +48,8 @@ import flow.desktop.theme.resolveDesign
 /// Phase 4: the window shell. The design picked in Settings drives the whole
 /// window live, because the settings state is read inside composition here.
 fun main() = application {
+    // Resolve the Rust core's native library before any bridge call.
+    RustLibrary.install()
     Window(onCloseRequest = ::exitApplication, title = "Flow") {
         // One store for the whole app; the default file lives under the temp
         // dir until the app shell phase gives us a real data directory.
