@@ -21,17 +21,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,9 +55,15 @@ import flow.core.DesignPalette
 import flow.core.Designs
 import flow.core.settings.FlowSettings
 import flow.desktop.settings.SettingsStoreHolder
+import flow.desktop.schools.GtcClass
+import flow.desktop.schools.GtcClassListClient
+import flow.desktop.schools.Skola24Class
+import flow.desktop.schools.Skola24ClassListClient
 import flow.desktop.theme.PlannerSpacing
 import flow.desktop.theme.hairlineOn
 import flow.desktop.theme.resolveDesign
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // First-run setup: language and appearance, the two steps the desktop app
 // can serve today.
@@ -67,8 +80,8 @@ import flow.desktop.theme.resolveDesign
 @Composable
 fun OnboardingScreen(holder: SettingsStoreHolder) {
     val settings = holder.settings
-    // Welcome, language, appearance.
-    val stepCount = 3
+    // Welcome, language, GTC class, Skola24 class, notifications, appearance.
+    val stepCount = 6
     var step by remember { mutableStateOf(0) }
 
     fun finish() {
@@ -86,6 +99,9 @@ fun OnboardingScreen(holder: SettingsStoreHolder) {
                 when (step) {
                     0 -> WelcomeStep()
                     1 -> LanguageStep(holder, settings)
+                    2 -> GtcClassStep(holder, settings)
+                    3 -> Skola24ClassStep(holder, settings)
+                    4 -> NotificationsStep(holder, settings)
                     else -> AppearanceStep(holder, settings)
                 }
             }
@@ -202,6 +218,168 @@ private fun LanguageStep(holder: SettingsStoreHolder, settings: FlowSettings) {
     }
 }
 
+/// The GTC class step. The class list is fetched once when the step opens,
+/// mirroring the Dart step's eager load; the choice is stored with the Dart
+/// `gtcClassCode` key.
+@Composable
+private fun GtcClassStep(holder: SettingsStoreHolder, settings: FlowSettings) {
+    val scheme = MaterialTheme.colorScheme
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var classes by remember { mutableStateOf(emptyList<GtcClass>()) }
+    LaunchedEffect(Unit) {
+        val result = withContext(Dispatchers.IO) {
+            runCatching { GtcClassListClient.fetchClasses() }
+        }
+        result.onSuccess { list ->
+            classes = list.sortedBy { it.displayName.lowercase() }
+        }
+        result.onFailure { error = it.message ?: "Could not load classes." }
+        loading = false
+    }
+    StepScaffold(
+        title = "Import your class schedule",
+        description = "Pick the class whose test schedule should be imported. You can change this later under Settings > Test schedule.",
+        // DateRange stands in for the Dart list-checks icon: the app does not
+        // depend on material-icons-extended.
+        icon = Icons.Default.DateRange,
+    ) {
+        Text(
+            "Optional - you can also import a schedule later.",
+            style = MaterialTheme.typography.bodySmall,
+            color = scheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        when {
+            loading -> CircularProgressIndicator(Modifier.padding(PlannerSpacing.XL))
+            error != null -> Text(
+                error!!,
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.error,
+                textAlign = TextAlign.Center,
+            )
+            classes.isEmpty() -> Text(
+                "No classes are currently available.",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            else -> for (item in classes) {
+                RadioRow(
+                    selected = settings.gtcClassCode == item.code,
+                    title = item.displayName,
+                    onSelect = { holder.update { it.copy(gtcClassCode = item.code) } },
+                )
+            }
+        }
+    }
+}
+
+/// The Skola24 class step, same shape as the GTC step. The Dart step stores
+/// the group name, so this one does too.
+@Composable
+private fun Skola24ClassStep(holder: SettingsStoreHolder, settings: FlowSettings) {
+    val scheme = MaterialTheme.colorScheme
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var classes by remember { mutableStateOf(emptyList<Skola24Class>()) }
+    LaunchedEffect(Unit) {
+        val result = withContext(Dispatchers.IO) {
+            runCatching { Skola24ClassListClient.fetchClasses() }
+        }
+        result.onSuccess { list ->
+            classes = list.sortedBy { it.groupName.lowercase() }
+        }
+        result.onFailure { error = it.message ?: "Could not load classes." }
+        loading = false
+    }
+    StepScaffold(
+        title = "Import your timetable",
+        description = "Pick the class whose Skola24 timetable should be imported, or enter a personal ID later to see one person's schedule. You can change this under Settings > GTC & GTG.",
+        // Refresh stands in for the Dart calendar-blank icon: the app does not
+        // depend on material-icons-extended.
+        icon = Icons.Default.Refresh,
+    ) {
+        when {
+            loading -> CircularProgressIndicator(Modifier.padding(PlannerSpacing.XL))
+            error != null -> Text(
+                error!!,
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.error,
+                textAlign = TextAlign.Center,
+            )
+            classes.isEmpty() -> Text(
+                "No classes are currently available.",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            else -> for (item in classes) {
+                RadioRow(
+                    selected = settings.skola24ClassCode == item.groupName,
+                    title = item.groupName,
+                    onSelect = { holder.update { it.copy(skola24ClassCode = item.groupName) } },
+                )
+            }
+        }
+    }
+}
+
+/// The notifications step. The Dart step asks the Android operating system
+/// for the notification permission in the same movement; desktop has no
+/// permission prompt, so the switch is the whole decision and the tray
+/// scheduler carries it from there.
+@Composable
+private fun NotificationsStep(holder: SettingsStoreHolder, settings: FlowSettings) {
+    StepScaffold(
+        title = "Notifications",
+        description = "Let Flow tell you before a lesson or an event starts. You can change this at any time in Settings.",
+        icon = Icons.Default.Notifications,
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Switch(
+                checked = settings.notificationsEnabled,
+                onCheckedChange = { enabled ->
+                    holder.update { it.copy(notificationsEnabled = enabled) }
+                },
+            )
+            Spacer(Modifier.width(PlannerSpacing.S))
+            Text(
+                "Deliver reminders",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Text(
+            "On desktop, reminders appear as system notifications while Flow is open.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/// One radio row: the selection dot plus its label, the same shape the Dart
+/// steps use.
+@Composable
+private fun RadioRow(
+    selected: Boolean,
+    title: String,
+    onSelect: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSelect)
+            .padding(vertical = PlannerSpacing.S),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+    }
+}
 /// The appearance step: the design picker, the same decision Settings makes,
 /// so the first screen the user sees already wears their choice.
 @OptIn(ExperimentalLayoutApi::class)

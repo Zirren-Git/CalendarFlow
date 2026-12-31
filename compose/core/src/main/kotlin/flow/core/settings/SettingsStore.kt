@@ -1,4 +1,4 @@
-package flow.core.settings
+﻿package flow.core.settings
 
 import java.util.Properties
 
@@ -22,6 +22,10 @@ data class FlowSettings(
     val notificationsEnabled: Boolean = true,
     val calendarView: String = "list",
     val onboardingCompleted: Boolean = false,
+    // The class picked in onboarding and Settings; the Dart keys are the
+    // same strings, so a stored choice reads in both apps.
+    val gtcClassCode: String = "",
+    val skola24ClassCode: String = "",
 ) {
     companion object {
         const val DEFAULT_LOCALE = "sv"
@@ -42,6 +46,8 @@ data class FlowSettings(
         const val KEY_NOTIFICATIONS = "notificationsEnabled"
         const val KEY_CALENDAR_VIEW = "calendarView"
         const val KEY_ONBOARDING_COMPLETED = "onboardingCompleted"
+        const val KEY_GTC_CLASS_CODE = "gtcClassCode"
+        const val KEY_SKOLA24_CLASS_CODE = "skola24ClassCode"
 
         private val HEX_COLOR = Regex("^#[0-9A-Fa-f]{6}$")
 
@@ -90,6 +96,8 @@ class SettingsStore(private val file: java.io.File) {
             notificationsEnabled = properties.getProperty(FlowSettings.KEY_NOTIFICATIONS).toBooleanSetting(default = true),
             calendarView = properties.getProperty(FlowSettings.KEY_CALENDAR_VIEW) ?: "list",
             onboardingCompleted = properties.getProperty(FlowSettings.KEY_ONBOARDING_COMPLETED).toBooleanSetting(),
+            gtcClassCode = properties.getProperty(FlowSettings.KEY_GTC_CLASS_CODE) ?: "",
+            skola24ClassCode = properties.getProperty(FlowSettings.KEY_SKOLA24_CLASS_CODE) ?: "",
         )
     }
 
@@ -108,6 +116,8 @@ class SettingsStore(private val file: java.io.File) {
         properties.setProperty(FlowSettings.KEY_NOTIFICATIONS, settings.notificationsEnabled.toString())
         properties.setProperty(FlowSettings.KEY_CALENDAR_VIEW, settings.calendarView)
         properties.setProperty(FlowSettings.KEY_ONBOARDING_COMPLETED, settings.onboardingCompleted.toString())
+        properties.setProperty(FlowSettings.KEY_GTC_CLASS_CODE, settings.gtcClassCode)
+        properties.setProperty(FlowSettings.KEY_SKOLA24_CLASS_CODE, settings.skola24ClassCode)
         file.parentFile?.mkdirs()
         file.outputStream().use { properties.store(it, "Flow settings") }
     }
