@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import flow.bridge.RustLibrary
 import flow.desktop.alarms.AlarmsHolder
+import flow.desktop.alarms.AlarmScheduler
 import flow.desktop.alarms.AlarmsScreen
 import flow.desktop.calendar.CalendarScreen
 import flow.desktop.food.FoodScreen
@@ -92,6 +94,18 @@ private fun FlowApp(
     // preview card re-themes the window without a restart.
     val design = resolveDesign(settings)
     val scheme = designToMaterial(design)
+    // The alarm scheduler runs for the lifetime of the window, not just while
+    // the Alarms screen is open: an alarm must ring on another tab too.
+    val alarmScheduler = remember {
+        AlarmScheduler(
+            alarms = { alarmsHolder.alarms },
+            notificationsEnabled = { holder.settings.notificationsEnabled },
+        )
+    }
+    DisposableEffect(alarmScheduler) {
+        alarmScheduler.start()
+        onDispose { alarmScheduler.stop() }
+    }
     var destination by remember { mutableStateOf(Destination.Settings) }
 
     MaterialTheme(colorScheme = scheme) {
