@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 13+ gates notifications behind this runtime permission. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The alarm rings at its exact time even when the app is closed, so
+         the scheduler needs the exact-alarm permission. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <application
+        android:allowBackup="false"
+        android:label="Flow">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- The OS wakes this receiver when an alarm falls due, which is what
+             makes the alarm ring with the app closed. -->
+        <receiver
+            android:name=".AlarmReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

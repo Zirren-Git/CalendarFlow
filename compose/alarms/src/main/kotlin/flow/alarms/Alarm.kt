@@ -1,4 +1,4 @@
-﻿package flow.desktop.alarms
+﻿package flow.alarms
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -104,6 +104,38 @@ class AlarmStore(private val file: File) {
         return notificationId
     }
 
+    /// Flips the active flag, saves, and returns the updated alarm so the
+    /// caller can re-hand it to the OS scheduler.
+    fun toggle(id: String): Alarm? =
+        mutate(id) { it.copy(isActive = !it.isActive) }
+
+    /// Postpones by [minutes] and re-activates, mirroring the Dart
+    /// `snoozeAlarm`: same id and notification id, date moved to now.
+    fun snooze(id: String, minutes: Int): Alarm? = mutate(id) {
+        it.copy(
+            date = System.currentTimeMillis() + minutes * 60_000L,
+            isActive = true,
+            snoozeMinutes = minutes,
+        )
+    }
+
+    /// Replaces the alarm with the same id, keeping its stored ids, the way
+    /// the Dart `changeAlarm` does.
+    fun change(id: String, alarm: Alarm): Alarm? = mutate(id) { existing ->
+        alarm.copy(id = existing.id, notificationId = existing.notificationId)
+    }
+
+    /// Removes the alarm with [id], mirroring the Dart `removeAlarm`.
+    fun remove(id: String) {
+        save(load().filterNot { it.id == id })
+    }
+    private fun mutate(id: String, transform: (Alarm) -> Alarm): Alarm? {
+        val alarms = load()
+        val existing = alarms.firstOrNull { it.id == id } ?: return null
+        val updated = normalizeAlarms(listOf(transform(existing))).first()
+        save(alarms.map { if (it.id == id) updated else it })
+        return updated
+    }
     companion object {
         fun defaultFile(): File = File(
             System.getProperty("java.io.tmpdir"),
@@ -116,3 +148,4 @@ class AlarmStore(private val file: File) {
 /// inactive alarm may sit at any date.
 fun isValidAlarmDate(date: Long, isActive: Boolean, now: Long): Boolean =
     !isActive || date > now
+

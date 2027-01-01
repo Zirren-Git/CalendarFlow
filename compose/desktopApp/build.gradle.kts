@@ -22,6 +22,7 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation(project(":core"))
+implementation(project(":alarms"))
     implementation(project(":data"))
     implementation(project(":rustBridge"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")

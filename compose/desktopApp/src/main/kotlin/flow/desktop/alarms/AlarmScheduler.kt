@@ -1,5 +1,7 @@
 ﻿package flow.desktop.alarms
 
+import flow.alarms.Alarm
+
 import java.awt.Color
 import java.awt.Font
 import java.awt.SystemTray
