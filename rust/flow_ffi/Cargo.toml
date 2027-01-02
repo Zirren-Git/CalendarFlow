@@ -1,0 +1,30 @@
+[package]
+name = "flow_ffi"
+version = "0.1.0"
+edition = "2021"
+description = "JNI/UniFFI bridge from the Compose Multiplatform app into flow_core."
+
+# cdylib: the .so/.dll loaded by Kotlin. staticlib/lib: for tests and linking.
+[lib]
+crate-type = ["cdylib", "staticlib", "lib"]
+
+[dependencies]
+flow_core = { path = "../flow_core" }
+# default-features = false disables the macro scaffolding; the JNI
+# scaffolding from build.rs replaces it.
+uniffi = { version = "0.33", default-features = false }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+chrono = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "cookies"] }
+uniffi-bindgen-kotlin-jni-runtime = "0.33"
+# Used only by the jni-bindgen binary below.
+uniffi-bindgen-kotlin-jni = "0.33"
+
+[build-dependencies]
+uniffi-bindgen-kotlin-jni = "0.33"
+
+# Generates the Kotlin JNI bindings:
+#   cargo run -p flow_ffi --bin jni-bindgen -- bindings src:flow_ffi <out-dir>
+[[bin]]
+name = "jni-bindgen"
+path = "jni-bindgen.rs"

@@ -1,5 +1,5 @@
 [workspace]
-members = ["flow_core"]
+members = ["flow_core", "flow_ffi"]
 resolver = "2"
 
 [profile.release]

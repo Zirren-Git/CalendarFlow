@@ -209,7 +209,8 @@ fn parse_rrule(value: &str) -> IcalRrule {
 
 /// Parse a VCALENDAR payload into structured data.
 pub fn parse_ical(text: &str) -> IcalDoc {
-    let lines = unfold(&text.split('\n').collect::<Vec<_>>());
+    // Strip a trailing CR so CRLF files parse like LF ones.
+    let lines = unfold(&text.split('\n').map(|l| l.strip_suffix('\r').unwrap_or(l)).collect::<Vec<_>>());
     let mut doc = IcalDoc { name: None, items: Vec::new(), notes: Vec::new() };
 
     let mut item: Option<IcalItem> = None;
