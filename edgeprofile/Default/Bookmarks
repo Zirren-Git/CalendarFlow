@@ -1,0 +1,69 @@
+{
+   "checksum": "e7d0137c016641064de141e7f3ad9be0",
+   "roots": {
+      "bookmark_bar": {
+         "children": [ {
+            "date_added": "13443315698029231",
+            "date_last_used": "0",
+            "guid": "56a17bea-032d-4d59-8572-ea41ef904b20",
+            "id": "9",
+            "name": "Lenovo Support",
+            "show_icon": false,
+            "source": "oem_preload",
+            "type": "url",
+            "url": "https://support.lenovo.com/"
+         }, {
+            "date_added": "13443315698029126",
+            "date_last_used": "0",
+            "guid": "4fddee38-8a01-4067-9972-1b41f5bfb0c9",
+            "id": "8",
+            "name": "Lenovo",
+            "show_icon": false,
+            "source": "oem_preload",
+            "type": "url",
+            "url": "https://www.lenovo.com/"
+         }, {
+            "date_added": "13443315698028745",
+            "date_last_used": "0",
+            "guid": "0676fdad-fe87-481a-b821-589c21c86bac",
+            "id": "7",
+            "name": "McAfee",
+            "show_icon": false,
+            "source": "oem_preload",
+            "type": "url",
+            "url": "https://consroute.mcafee.com/app?csrc=browserfav&affid=714&clicksrc=browserfav"
+         } ],
+         "date_added": "13443315697822612",
+         "date_last_used": "0",
+         "date_modified": "13443315698029231",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "Favorites bar",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "other": {
+         "children": [  ],
+         "date_added": "13443315697822614",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "Other favorites",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [  ],
+         "date_added": "13443315697822616",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "Mobile favorites",
+         "source": "unknown",
+         "type": "folder"
+      }
+   },
+   "version": 1
+}

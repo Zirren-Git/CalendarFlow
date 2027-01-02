@@ -393,7 +393,7 @@ impl std::fmt::Display for FoodError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             FoodError::Http(code) => write!(f, "The page returned {code}."),
-            FoodError::NoMenu => write!(f, "The canteen page did not contain a menu."),
+            FoodError::NoMenu => write!(f, "Ingen lunchmeny just nu. Restaurangen serverar catering."),
             FoodError::Transport(msg) => write!(f, "Canteen transport failed: {msg}"),
         }
     }
