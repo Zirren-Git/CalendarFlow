@@ -1,7 +1,7 @@
 ; CalendarFlow Windows installer.
 [Setup]
 AppName=CalendarFlow
-AppVersion=5.8.1
+AppVersion=6.0.0
 AppPublisher=CalendarFlow
 DefaultDirName={autopf}\CalendarFlow
 DefaultGroupName=CalendarFlow

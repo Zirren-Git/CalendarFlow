@@ -16,8 +16,8 @@ android {
         applicationId = "org.calendarflow"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 60000
+        versionName = "6.0.0"
     }
 
     buildFeatures {
